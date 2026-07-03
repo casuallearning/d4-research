@@ -1,0 +1,2330 @@
+{
+ "chain_corpus": [
+  {
+   "affix": "Ring_Unique_Sorc_103_x2",
+   "desc": "Sorc crit ring (+ Talisman_Charm twin). Pyromancy crit-DAMAGE vs Healthy [Affix_Value_1|%x|] AND Pyromancy crit-CHANCE vs Injured [Affix_Value_2|%x|]. Both brackets x-marked so the scanner SEES both, but crit-CHANCE is NOT a damage mult and must be EXCLUDED. THE canonical 'crit-chance then crit-damage' case \u2014 the only one where the chance bracket is x-marked instead of |%+|.",
+   "n_damage_mults": 1,
+   "chain_summary": "2 x-brackets in, ONE emitted: keep [Affix_Value_1] (crit-DAMAGE, scope='Pyromancy Critical Strike' = Skill_Fire INTERSECT crit-damage bucket); drop [Affix_Value_2] (crit-CHANCE, non-damage). Regression: chain emission must NOT promote crit-chance to a second mult."
+  },
+  {
+   "affix": "legendary_barb_025",
+   "desc": "Gohr's-style WW crit ramp: Whirlwind crit-CHANCE and crit-DAMAGE both increased by [Affix_Value_1|%x|] per second channeled, up to [Affix_Value_1*Affix_Value_2|%x|]. br0 packs crit-chance(non-damage, exclude)+crit-damage(real)+shared Affix_Value; br1 is the SAME mult's ramp ceiling.",
+   "n_damage_mults": 1,
+   "chain_summary": "Hybrid: split crit-chance out of the merged scope string 'Strike Chance and Critical Strike', keep crit-DAMAGE half scoped to Whirlwind (specific_skill) INTERSECT crit bucket, route br1 to ramp_ceiling. Net ONE damage mult. Worst current scope-string artifact."
+  },
+  {
+   "affix": "legendary_paladin_040",
+   "desc": "Spending Health grants [Affix_Value_2*100|1%|] crit-CHANCE (additive, |1%| NOT x-marked) and [Affix_Value_1*100|%x|] crit-DAMAGE. #1 currently emits NOTHING (the |1%| chance bracket is additive/invisible AND the |%x| damage clause fails _match_damage_clause: verb 'grants you' sits far from the bracket, tail 'Critical Strike Damage for 4 seconds' unrecognized).",
+   "n_damage_mults": 1,
+   "chain_summary": "ONE mult: [Affix_Value_1*100] crit-DAMAGE, scope='Critical Strike' bucket. The chance bracket is additive (not x-marked) so it never enters the chain anyway. Regression also covers the #1 grammar miss \u2014 chain emission must recover this single mult."
+  },
+  {
+   "affix": "legendary_necro_066",
+   "desc": "Corpse Skills gain [Affix_Value_1|+%|] crit-CHANCE (additive |+%|) and [Affix_Value_2|x%|] crit-DAMAGE. Sibling legendary_necro_038 uses escaped \\[+\\]/\\[x\\] syntax invisible to _XMARK_BRACKET (crit-damage caught only via scan_set_tier_mults _ESCAPED_X).",
+   "n_damage_mults": 1,
+   "chain_summary": "ONE mult after excluding additive crit-CHANCE: [Affix_Value_2] crit-DAMAGE, scope='Critical Strike (Corpse)' = Skill_Primary_Corpse INTERSECT crit bucket. Confirms #1's single break is already CORRECT here; chain emission must not regress to two."
+  },
+  {
+   "affix": "S05_BSK_Malignant_Generic_002",
+   "desc": "You deal [Affix_Value_1|1%x|] increased DoT per distinct CC on target. Unstoppable enemies and Staggered Bosses take [Affix_Value_1*2|%x|] increased DoT from you INSTEAD. Cross-class (Sorc/Druid/Barb/Rogue all harvested it). 'instead' = mutually-exclusive enemy-class branch.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, both scope=None (global DoT), tagged MUTUALLY_EXCLUSIVE: br0=per-CC-stack ramp, br1=alternate (br0*2) that REPLACES br0 vs Unstoppable/Staggered. Engine must model as max(br0,br1) per target class, NEVER product. #1 emits only br0."
+  },
+  {
+   "affix": "s01_orb_rare_generic_003",
+   "desc": "DoT increased by [Affix_Value_1|1%x|] per distinct CC. Unstoppable/Staggered INSTEAD take [Affix_Value_2|%x|] (INDEPENDENT roll, not br0*2). #1 currently emits the SECOND bracket and drops the first \u2014 order-fragile because br0's 'for each different CC' clause fails _match_damage_clause.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, both scope=None, MUTUALLY_EXCLUSIVE: br0=per-CC ramp [Affix_Value_1], br1=alternate [Affix_Value_2] (independent). Sibling of Malignant_002 but proves #1's 'first damage clause wins' is unordered \u2014 chain emission must emit BOTH in desc order and never product them."
+  },
+  {
+   "affix": "legendary_necro_104",
+   "desc": "Darkness Skills deal [Affix_Value_1|1%x|] increased damage to Crowd Controlled enemies and [Affix_Value_1|1%x|] increased damage to Elites. 'These bonuses can stack.' Two GENUINE stacking mults, same scope.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, both scope='Darkness' (resolves via tag DISPLAY name -> Skill_Shadow), both STACK (independent conditions CC vs Elite). #1 keeps br0 (scope=Darkness) and DROPS br1 (mis-scopes to None). Cleanest two-stacking-scoped case."
+  },
+  {
+   "affix": "1HSword_Unique_Barb_103",
+   "desc": "You gain [Affix_Value_1|1%x|] increased damage per damaging Skill equipped, and an additional [Affix_Value_1*2|1%x|] for 15s when each of those Skills is used. (S10/Charm twins use *3 on br1.) Both global, both per-unit, they STACK.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, both scope=None, per_unit set, STACK: br0=per-equipped-damaging-skill, br1=on-use uptime-gated (br0*2). #1 keeps br0 only. Regression: both emitted, both global-multipliable (no scope to resolve), uptime flagged."
+  },
+  {
+   "affix": "Gloves_Unique_Barb_100_x2",
+   "desc": "Double Swing's initial sweep deals [Affix_Value_1*100|1%x|] increased damage; subsequent swings deal [Affix_Value_1*200|1%x|] increased damage. Two per-hit-phase mults of one specific skill.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, both scope='Double Swing' (specific_skill -> Barbarian_DoubleSwing) but DIFFERENT hit-instances (initial vs subsequent). #1 emits br0 with scope=None (possessive subject not captured). Regression: both resolve to the SAME power path, listed/applied at that path, not global."
+  },
+  {
+   "affix": "Gloves_Unique_Necro_104",
+   "desc": "Skeleton Warriors deal [Affix_Value_1*100|x%|] increased damage. Commanding them onto a target increases the damage that target takes from your Skeleton Warriors by [Affix_Value_1*100|x%|]. Two Minion-scoped mults.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, both scope='Minion' (skill_tag -> Skill_Primary_Minion): br0=skeleton dmg, br1=commanded-target dmg-taken. #1 emits one. Both apply to the Minion path; the commanded-target half is a dmg-taken debuff that still multiplies Minion output."
+  },
+  {
+   "affix": "legendary_rogue_150_x2",
+   "desc": "You deal [Affix_Value_1|%x|] increased damage to Vulnerable enemies, and [Affix_Value_1*0.3636|x%|] increased damage to Knocked Down enemies. Two UNRELATED scoped mults in one sentence.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, DIFFERENT scopes: br0 scope='Vulnerable' (bucket, resolvable), br1 scope='Knocked Down' (enemy-state, UNRESOLVABLE -> list). #1 drops br1. Cleanest mixed-resolvability case: br0 applied to vuln bucket, br1 listed."
+  },
+  {
+   "affix": "legendary_rogue_011",
+   "desc": "Cutthroat Skills deal [Affix_Value_1|x%|] increased damage. This bonus increases to [Affix_Value_1*1.2727|x%|] against Injured enemies. (siblings _100 Marksman/Healthy, _147 Grenade/CC.)",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, SAME scope='Cutthroat' (skill_tag -> Skill_Cutthroat), SUPERSEDE: br1 REPLACES br0 when Injured (br1=br0*1.2727). #1 emits br0 only (br1 fails _match_damage_clause \u2014 no 'damage' word after it). Model max() under condition, not product. NOTE: 'increases to' is supersede, distinct from 'up to' ramp."
+  },
+  {
+   "affix": "legendary_druid_104_x2",
+   "desc": "Tempest Roar form passive: Human [(0.4+Affix_Value_1)*100|x%|] dmg to Distant; Werewolf [(0.4+Affix_Value_1)*100|x%|] crit-DAMAGE to Close; Werebear [(0.3+Affix_Value_1)*100|x%|] dmg while Resolve. Three form-gated mults.",
+   "n_damage_mults": 3,
+   "chain_summary": "THREE mults: br0 scope=None(Distant cond), br1 scope='Critical Strike'(Werewolf+Close cond), br2 scope=None(Werebear+Resolve cond). #1 emits only Human/br0. Form conditions are mutually-exclusive (only one shapeshift active) \u2014 emit all three condition-gated; engine selects by active form."
+  },
+  {
+   "affix": "S05_BSK_Malignant_Necro_001",
+   "desc": "While active Minions: Summons deal [Affix_Value_2|%x|] increased damage. While NO active Minions: you deal [Affix_Value_2|%x|] increased damage. Mutually-exclusive minion-state branches, shared roll.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, MUTUALLY_EXCLUSIVE by minion state: br0 scope='Summons'(->Skill_Primary_Minion), br1 scope=None(global). Same Affix_Value_2. Emit both condition-gated; engine selects by build (minion vs minionless). Never product."
+  },
+  {
+   "affix": "legendary_spiritborn_018_x1",
+   "desc": "Centipede Skills deal [Affix_Value_1*100|1%x|] increased damage, further increased to [Affix_Value_2*100|1%x|] against Crowd Controlled enemies. 'further increased to' is SUPERSEDE not 'up to' ramp (ramp_ceiling=None).",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults, SAME scope='Centipede' (skill_tag -> Skill_Spirit_Soil), SUPERSEDE: br1(independent roll Affix_Value_2) replaces br0 vs CC. #1 DROPS br1 entirely (no ramp_ceiling, no clause). Confirms 'further increased to' needs its own supersede anchor distinct from _RAMP."
+  },
+  {
+   "affix": "Helm_Unique_Necro_100",
+   "desc": "Crit Strikes with Bone Spear form echoes dealing [Affix_Value_1*100|%x|] of normal damage. Bone Spear deals [Affix_Value_2|%x|] increased crit-DAMAGE. (S10 twin reorders the brackets.) Echo is a derived-payload (% of Bone Spear damage), crit-damage is a real mult.",
+   "n_damage_mults": 2,
+   "chain_summary": "TWO mults: br0 scope='Bone Spear'(specific_skill, derived-payload % flag), br1 scope='Critical Strike (Bone Spear)'(crit bucket INTERSECT specific_skill). Both apply to the Bone Spear path. Regression also pins order-independence (S10 twin reorders)."
+  },
+  {
+   "affix": "Quarterstaff_Unique_Spiritborn_001",
+   "desc": "Focus Skills increase the damage of your Potency Skills by [Affix_Value_1|x%|] for 8s, up to [Affix_Value_1*5|x%|]. RAMP CONTRAST: br1 is 'up to' ceiling = SAME mult, not a second mult.",
+   "n_damage_mults": 1,
+   "chain_summary": "ONE mult: scope='Potency'(skill_tag -> Skill_Primary_Potency), br1 routed to ramp_ceiling. RAMP guard regression \u2014 chain emission must NOT promote the 'up to' ceiling to a second chain entry (distinguish _RAMP from supersede)."
+  },
+  {
+   "affix": "legendary_warlock_009_x2",
+   "desc": "Each hit with Demonology Skills increases Demonology damage by [Affix_Value_1|x1%|] for 10s, up to [20*Affix_Value_1|x%|]. RAMP, both scoped Demonology.",
+   "n_damage_mults": 1,
+   "chain_summary": "ONE mult: scope='Demonology'(skill_tag -> Skill_Demonology), br1 ('up to 20x') -> ramp_ceiling. Warlock has ZERO genuine multi-mult chains \u2014 every 2-bracket Warlock affix is base+ceiling RAMP. Pins the RAMP-stays-one invariant."
+  },
+  {
+   "affix": "2HSword_Unique_Warlock_001",
+   "desc": "Hitting with a Core Skill increases damage taken by [Affix_Value_1*100|%x|] per Skill, up to [3*Affix_Value_1*100|%x|]. #1 captures scope=None; the real scope is Core (oblique '...with a Core Skill').",
+   "n_damage_mults": 1,
+   "chain_summary": "ONE mult: RAMP (br1->ramp_ceiling), scope='Core'(skill_tag -> Skill_Primary_Core) RECOVERED from the oblique subject far from the bracket. Pins the oblique-subject scope-recovery the resolver must add (scope currently dropped to None)."
+  },
+  {
+   "affix": "legendary_generic_126",
+   "desc": "Casting an Ultimate increases Ultimate damage by [Affix_Value_1|1%x|], up to [Affix_Value_1*10|%x|]. At 10 stacks Cooldowns reset. Cross-class (every harvest saw it). RAMP, scope Ultimate.",
+   "n_damage_mults": 1,
+   "chain_summary": "ONE mult: scope='Ultimate'(skill_tag -> Skill_Primary_Ultimate), br1->ramp_ceiling. Canonical cross-class RAMP control case \u2014 must stay ONE mult on every class (Sorc/Druid/Barb/Necro/SB/Pal/Warlock all listed it)."
+  },
+  {
+   "affix": "Ring_Unique_Generic_101 / X2_Transfiguration_Mythic_StarlessSkies",
+   "desc": "Spending Primary Resource increases your damage by [Affix_Value_1|%x|] for 3s, up to [Affix_Value_1*5|%x|]. Starless Skies mythic, global. RAMP.",
+   "n_damage_mults": 1,
+   "chain_summary": "ONE mult: scope=None (global), br1->ramp_ceiling. PINNED ANCHOR DEPENDENCY: Banished-era test asserts Starless scores its ceiling 0.5 in worn_product. Chain emission must keep this ONE global mult at its ramp ceiling \u2014 splitting it doubles worn_product and breaks the 25.9 anchor."
+  }
+ ],
+ "scope_resolution_map": [
+  {
+   "category": "specific_skill",
+   "rule": "Resolve scope STRING -> a power SNO via a name index built from kb/graph/powers.py PowerNode.name (filename stem). Resolution order: (1) normalize string \u2014 strip trailing possessive 's (Ground Stomp's->Ground Stomp, Boulder's->Boulder, Smoke Grenade's), singularize plurals (Earthquakes->Earthquake, Charged Bolts->ChargedBolt), strip trailing trigger noise (' Casts'); (2) collapse to CamelCase and match against <Class>_<Name> power files (Pulverize->Druid_Pulverize, Upheaval->Barbarian_Upheaval); (3) DISPLAY-NAME ALIAS table for renames where the file name differs (Mighty Throw->X1_Barbarian_WeaponThrow; Smoke Grenade->Rogue_SmokeBomb; Charged Bolts->Sorcerer_ChargedBolt); (4) Warlock Demonform-Variant renames resolve via a per-skill tag token Skill_Warlock_<CamelCase> carried by exactly ONE base power (Dread Claws->Skill_Warlock_DreadClaws->Warlock_ShadowShred, Doom->Skill_Warlock_Doom->Warlock_HexCast \u2014 17 such 1:1 maps); (5) split compound clauses on ' and '/', '/'or ' into a SKILL SET (Ice Spikes and Meteorites->{Sorcerer_IceSpike, Sorcerer_Meteor/MiniMeteorite}; 'Charge, Leap, or Kick'->{Barbarian_Charge,Leap,Kick}; #1 mis-captures comma-lists to the TAIL 'or Kick'/'or Dust Devils' \u2014 the full clause must be recovered before split). GATE: resolve specific_skill ONLY against the BUILD'S class power set; a Druid build must never resolve a Sorcerer_Fireball-scoped mult (cross-class classFilter leak).",
+   "examples": [
+    "Pulverize->Druid_Pulverize",
+    "Upheaval->Barbarian_Upheaval",
+    "Bone Spear->Necromancer_BoneSpear",
+    "Rapid Fire->Rogue_RapidFire",
+    "Mighty Throw->X1_Barbarian_WeaponThrow",
+    "Dread Claws->Skill_Warlock_DreadClaws->Warlock_ShadowShred",
+    "Charge, Leap, or Kick->{Barbarian_Charge,Barbarian_Leap,Barbarian_Kick}",
+    "Pestilent Swarms->Spiritborn_Swarm",
+    "Blessed Hammer->Paladin_BlessedHammer"
+   ],
+   "count": 40
+  },
+  {
+   "category": "skill_tag",
+   "rule": "Resolve scope STRING -> a Skill_* / Skill_Primary_* token, then apply to every power whose PowerNode.primary_tag or PowerNode.tags contains that token. Three sub-rules: (1) generic family slots map directly: Basic->Skill_Primary_Basic, Core->Skill_Primary_Core, Ultimate->Skill_Primary_Ultimate; (2) class-specific families map by name: Pyromancy->Skill_Fire, Frost->Skill_Cold, Shock->Skill_Lightning (Sorc); Werewolf->Skill_Wolf, Werebear->Skill_Bear, Storm->Skill_Nature_Magic_Storm, Earth->Skill_Nature_Magic_Earth, Companion->Skill_Companion* (Druid); Marksman->Skill_Marksman, Cutthroat->Skill_Cutthroat, Grenade->Skill_Grenade, Imbuement->Skill_Primary_Imbuements (Rogue); Bone->Skill_Bone, Blood->Skill_Blood, Corpse->Skill_Primary_Corpse, Minion/Summon/Summons->Skill_Primary_Minion (Necro); Centipede->Skill_Spirit_Soil, Eagle->Skill_Spirit_Sky, Gorilla->Skill_Spirit_Forest, Jaguar->Skill_Spirit_Plains, Potency->Skill_Primary_Potency, Incarnate->Skill_Incarnate (SB); Demonology->Skill_Demonology, Abyss->Skill_Abyss, Hellfire->Skill_Hellfire, Occult->Skill_Occult, Archfiend->Skill_Primary_Archfiend (Warlock); Zealot->Skill_Zealot, Juggernaut->Skill_Juggernaut, Disciple->Skill_Disciple (Paladin); (3) DISPLAY-NAME resolution for tokens whose display name differs from the token (Darkness->Skill_Shadow \u2014 string-equality would MISS this). GROUND TRUTH: the set-seal formulas Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(GBID) embed the tag GBID directly (d4data group 56) \u2014 the seal universe is the canonical tag map. Compound 'Trap and Grenade'/'Shadow and Cold' split on ' and ' into a tag UNION. NOTE plural folds (no change to target). Some sub-power scopes (Stun Grenades->Subpower_StunGrenades, Arrow Storms->Subpower_ArrowStorm, Dancing Bolt->Subpower_DruidDancingBolt, Desecrated Ground->Subpower_DesecratedGround) are tag tokens, not standalone powers.",
+   "examples": [
+    "Pyromancy->Skill_Fire",
+    "Darkness->Skill_Shadow (display-name, not string-equality)",
+    "Werewolf->Skill_Wolf",
+    "Demonology->Skill_Demonology (seal GBID 850110203)",
+    "Ultimate->Skill_Primary_Ultimate",
+    "Centipede->Skill_Spirit_Soil",
+    "Minion/Summon/Summons->Skill_Primary_Minion",
+    "Trap and Grenade->Skill_Trap UNION Skill_Grenade"
+   ],
+   "count": 60
+  },
+  {
+   "category": "damage_type",
+   "rule": "Resolve scope STRING -> an eDamageType element (PowerNode.damage_type raw int: 0=Physical,1=Fire,2=Lightning,3=Cold,4=Poison,5=Shadow,6=Holy). Apply the mult to the Damage_Type element pool (the shared Multiplicative_Damage_Type_Percent_Bonus(<element>) attr \u2014 elements are a TYPE PARAM, NOT named Damage_<Element>). LOAD-BEARING SPLIT: damage_type (raw element) is DISTINCT from skill_tag \u2014 the Sorc set-seal universe proves it: Fire/Cold/Lightning (Search_Fire/Cold/Lightning element) are SEPARATE affixes from Pyromancy/Frost/Shock (Skill_Fire/Cold/Lightning tag). A resolver that collapses Fire->Pyromancy over-applies. DoT keyword sub-types fold to their element: Burning->Fire-over-time(Search_Burn), Bleeding->Bleed-DoT, Poisoning->Poison(4). Compound scopes split on ' and ': 'Shadow and Cold'->{5,3}, 'Holy and Fire'->{6,1}, 'Corrupting and Frostbite'->partial (Corrupting~Shadow-DoT, Frostbite~Cold/Chill \u2014 only partially element-resolvable, mark UNRESOLVABLE and list). 'Non-Physical' = the multi-element COMPLEMENT (all elements except 0), apply to every non-Physical pool \u2014 NOT a single element. Possessive 'Lightning's' strips to Lightning(2).",
+   "examples": [
+    "Fire->element 1",
+    "Lightning->element 2",
+    "Poison/Poisoning->element 4",
+    "Shadow->element 5",
+    "Holy->element 6",
+    "Shadow and Cold->{5,3}",
+    "Non-Physical->complement of 0",
+    "Burning->Fire-over-time"
+   ],
+   "count": 18
+  },
+  {
+   "category": "bucket",
+   "rule": "Resolve scope STRING -> an existing damage bucket in kb/graph/buckets.py and apply the mult to that bucket's component only (never the whole product). Critical Strike / Critical Strikes (fold plural -> singular) -> the crit-DAMAGE bucket (Multiplicative_Crit_Damage_Percent op-7 for aspect/seal 'x%'; Bucketed_Multiplicative_Crit_Damage additive for gear '+%' \u2014 route by attr operator; NEVER crit CHANCE). Vulnerable -> Multiplicative_Vulnerable_Health_Damage_Bonus (op-7). Overpower -> Overpower damage bucket. Possessive/buff prefixes strip to the bucket (Lupine Ferocity's Critical Strike->Critical Strike; the prefix is a buff-condition). COMPOUND two-axis: 'Pyromancy Critical Strike' / 'Critical Strike (Bone Spear)' / Whirlwind-crit decompose into (skill_tag or specific_skill) INTERSECT (crit bucket) \u2014 applies only to crit hits of that skill path; requires multi-axis path support. None (global) -> the op-7 global x% multiplier chain (no qualifier) \u2014 the only scope that legitimately multiplies the whole product; the majority of hits (e.g. 87/134 Sorc).",
+   "examples": [
+    "Critical Strike / Critical Strikes->crit-damage bucket",
+    "Vulnerable->Multiplicative_Vulnerable_Health_Damage_Bonus",
+    "Overpower->Overpower damage bucket",
+    "Pyromancy Critical Strike->Skill_Fire INTERSECT crit bucket",
+    "None->global x% chain"
+   ],
+   "count": 12
+  },
+  {
+   "category": "unresolvable",
+   "rule": "NO skill/tag/element/bucket path -> CARRY as a listed remainder, NEVER fold into any product (the conservative discipline; better an unscoped-but-listed mult than a garbage global multiply). Five sub-classes: (1) bespoke transient pools \u2014 'Stored' (absorb-and-erupt per-second ramp, s01_orb_rare_generic_002), 'Berserking's' (mult-on-the-buff's-own-bonus, not a player damage path); (2) pronoun/determiner capture artifacts \u2014 'This' (Willpower-scaled pull payload), 'Skills' (generic = global, _clean_scope should null it), 'Stored'/'Fire Skill Casts' grammar leaks; (3) enemy-state conditionals with no damage-path target \u2014 'Knocked Down', 'Burning' (enemy-state), 'Inner Sight'; (4) archetype/Oath names with NO engine skill-tag \u2014 'Judicator' (Oath only, no Skill_Judicator), 'Wing Strike'/'Falling Star' (no Paladin_ power file), named unique summons 'Abodian'/'Laalish'/'Command Fallen' (pet SNOs, no power file/tag); (5) CROSS-CLASS LEAKAGE \u2014 a scope that resolves to ANOTHER class's power (Fireball=Sorc, Upheaval=Barb, Rapid Fire=Rogue, Summon=Necro, Zealot=Paladin) when the host affix only includes this class via a broad classFilter. For (5) the recommended gate: trust a specific_skill scope only if the affix's own class (or classFilter-single-bit / <Class>_ name prefix) matches the build's class; otherwise list/drop. 'Justice'->Skill_Primary_Justice is a SOFT resolution (no Skill_Justice family tag; collides with the Justice talent branch) \u2014 flag rather than trust.",
+   "examples": [
+    "Stored (absorb-pool ramp)",
+    "Knocked Down / Inner Sight (enemy-state)",
+    "Judicator (Oath, no Skill_Judicator)",
+    "Berserking's (mult-on-buff)",
+    "Fireball/Upheaval/Rapid Fire (cross-class leak on non-matching build)",
+    "Abodian/Laalish (unique summon SNOs)"
+   ],
+   "count": 25
+  }
+ ],
+ "multi_bracket_by_class": {
+  "Sorcerer": [
+   {
+    "affix": "Ring_Unique_Sorc_103_x2 (Tal Rasha-style Pyromancy crit ring; also its Talisman_Charm_Affix_Ring_Unique_Sorc_103_x2 twin)",
+    "desc": "Your Pyromancy Critical Strike Damage is increased by [Affix_Value_1|%x|] against Healthy enemies and your Pyromancy Critical Strike Chance is increased by [Affix_Value_2|%x|] against Injured enemies. (THE canonical 'crit-chance THEN crit-damage' case: both brackets are x-marked |%x| so #1 sees both, but #1 keeps only the FIRST damage clause [Affix_Value_1, crit DAMAGE] and drops [Affix_Value_2, crit CHANCE]. crit CHANCE is NOT a damage mult and must be excluded from the chain entirely \u2014 so the correct collapsed chain is the SINGLE crit-damage mult.)",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|%x|]  (Pyromancy Critical Strike DAMAGE, vs Healthy)",
+      "mult_type": "global_multiplicative",
+      "scope": "Pyromancy Critical Strike"
+     }
+    ]
+   },
+   {
+    "affix": "S05_BSK_Malignant_Generic_002 (Sorc-included, S05 Malignant; CC-DoT mult)",
+    "desc": "You deal [Affix_Value_1|1%x|] increased damage over time to enemies for each different Crowd Control effect they're afflicted by. Unstoppable enemies and Staggered Bosses take [Affix_Value_1*2|%x|] increased damage over time from you instead. (TWO genuinely distinct damage mults that #1 collapses to one break: the first is the live scan hit [Affix_Value_1, per-CC-stack DoT], the second is a MUTUALLY-EXCLUSIVE alternate [Affix_Value_1*2] that REPLACES the first vs Unstoppable/Staggered targets. #1 emits the first and silently drops the alternate. Note: scan currently mislabels the first as flat/no-per_unit because the 'for each different Crowd Control effect' phrase isn't an adjacent _PER_UNIT match.)",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|]  (DoT, per different CC effect on the target)",
+      "mult_type": "global_multiplicative_per_stack",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_1*2|%x|]  (DoT, ALTERNATE: replaces above vs Unstoppable/Staggered)",
+      "mult_type": "global_multiplicative_conditional_alternate",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "s01_orb_rare_generic_003 (Sorc-included S01 orb; CC-DoT mult, sibling of the Malignant one)",
+    "desc": "Your damage over time effects are increased by [Affix_Value_1|1%x|] for each different Crowd Control effect on the target. Unstoppable monsters and Staggered bosses instead take [Affix_Value_2|%x|] increased damage from your damage over time effects. (Same two-mult shape as S05_BSK_Malignant_Generic_002 but with an INDEPENDENT roll [Affix_Value_2] for the alternate. #1 actually keeps the SECOND bracket here [Affix_Value_2] and drops the first [Affix_Value_1] \u2014 because the first bracket's clause ('for each different Crowd Control effect') failed _match_damage_clause, exposing that #1's 'first damage clause' is order-fragile, not semantic.)",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|]  (DoT, per different CC effect \u2014 DROPPED by #1)",
+      "mult_type": "global_multiplicative_per_stack",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_2|%x|]  (DoT, ALTERNATE vs Unstoppable/Staggered \u2014 the one #1 emits)",
+      "mult_type": "global_multiplicative_conditional_alternate",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_generic_126 (Sorc-included Ultimate ramp aspect)",
+    "desc": "Casting an Ultimate Skill increases your Ultimate damage by [Affix_Value_1|1%x|], up to [Affix_Value_1*10|%x|]. At 10 stacks, your Cooldowns and this bonus are reset. (NOT a true 2-mult chain \u2014 base+CEILING of ONE ramp mult. #1 already collapses this correctly: it emits one DescMult with ramp_ceiling='Affix_Value_1*10', scope='Ultimate'. Listed here to confirm #2 must NOT treat the ceiling bracket as a second independent mult.)",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|] base, ramping up to [Affix_Value_1*10|%x|] (ONE mult; ceiling is the sustained value)",
+      "mult_type": "global_multiplicative_ramp",
+      "scope": "Ultimate"
+     }
+    ]
+   },
+   {
+    "affix": "Ring_Unique_Generic_101 / X2_Transfiguration_Mythic_StarlessSkies (Starless Skies mythic, Sorc-included)",
+    "desc": "Spending your Primary Resource reduces the Resource cost of your Skills and increases your damage by [Affix_Value_1|%x|] for 3 seconds, up to [Affix_Value_1*5|%x|]. (Again base+CEILING of ONE global ramp mult, not two mults. #1 collapses correctly via ramp_ceiling='Affix_Value_1*5'. Listed to confirm #2 keeps it single. Scope is global None.)",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|%x|] base, ramping up to [Affix_Value_1*5|%x|] (ONE global mult; ceiling sustained)",
+      "mult_type": "global_multiplicative_ramp",
+      "scope": "None"
+     }
+    ]
+   }
+  ],
+  "Druid": [
+   {
+    "affix": "legendary_druid_104_x2",
+    "desc": "Tempest Roar-style per-form passive: Human: [(0.4+Affix_Value_1)*100|x%|] increased damage to Distant enemies. Werewolf: [(0.4+Affix_Value_1)*100|x%|] increased Critical Strike Damage to Close enemies. Werebear: [(0.3+Affix_Value_1)*100|x%|] increased damage while you have Resolve.",
+    "expected_chain": [
+     {
+      "bracket": "[(0.4+Affix_Value_1)*100|x%|] increased damage to Distant enemies",
+      "mult_type": "x% global (conditional: Distant enemies)",
+      "scope": "None"
+     },
+     {
+      "bracket": "[(0.4+Affix_Value_1)*100|x%|] increased Critical Strike Damage to Close enemies",
+      "mult_type": "x% (conditional: Close enemies)",
+      "scope": "Critical Strike"
+     },
+     {
+      "bracket": "[(0.3+Affix_Value_1)*100|x%|] increased damage while you have Resolve",
+      "mult_type": "x% global (conditional: Resolve)",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "1HTotem_Unique_Druid_01_x2",
+    "desc": "Dire Werewolf totem: Dire Werewolves gain [Affix_Value_1*100|%x|] Critical Strike Damage, [Affix_Value_1*100|%x|] bonus Poisoning damage and Spirit Cost Reduction instead of Armor. #1 emits ONLY the Poisoning bracket and silently drops the Critical Strike Damage bracket.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|%x|] Critical Strike Damage",
+      "mult_type": "%x",
+      "scope": "Critical Strike"
+     },
+     {
+      "bracket": "[Affix_Value_1*100|%x|] bonus Poisoning damage",
+      "mult_type": "%x",
+      "scope": "Poisoning"
+     }
+    ]
+   },
+   {
+    "affix": "Ring_Unique_Druid_05_x2",
+    "desc": "Poison Werewolf ring: Gain [Affix_Value_1*100|x%|] bonus Poisoning damage. Direct/Poison damage from Werewolf Skills gain a bonus derived from crit/attack-speed. Two display readouts at the end ('Current Direct Damage bonus' |%x|, 'Current Poison Damage bonus' |x%|) are the resolved derived mults. #1 emits only the base Poisoning bracket.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|x%|] bonus Poisoning damage",
+      "mult_type": "x%",
+      "scope": "Poisoning"
+     },
+     {
+      "bracket": "Current Direct Damage bonus [Min((DOT_DPS_Bonus_Percent+...+Bucketed_Multiplicative_DoT_Damage)*0.5*100,50)|%x|]",
+      "mult_type": "%x (derived, ceiling 50%, Werewolf direct damage)",
+      "scope": "Werewolf"
+     },
+     {
+      "bracket": "Current Poison Damage bonus [Min((Attack_Speed_Percent_Bonus_Total+Cast_Speed+Crit_Percent_Base+Crit_Percent_Bonus)*100,50)|x%|]",
+      "mult_type": "x% (derived from haste+crit, ceiling 50%, Werewolf poison damage)",
+      "scope": "Werewolf"
+     }
+    ]
+   },
+   {
+    "affix": "Ring_Unique_Druid_03_x2",
+    "desc": "Earth Skills deal [Affix_Value_1*100|x%|] bonus Critical Strike damage. This bonus is increased to [Affix_Value_1*2*100|x%|] with at least 4 stacks of Overpower (passively gained). SUPERSEDE case: the two brackets are tiers of ONE mult, not a chain. The second value (2x base) REPLACES the first when 4+ OP stacks held. Chain collapses to one \u2014 the conditional ceiling tier.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*2*100|x%|] bonus Critical Strike damage (ceiling tier, with 4+ Overpower stacks; supersedes base [Affix_Value_1*100|x%|])",
+      "mult_type": "x% (conditional: 4+ Overpower stacks)",
+      "scope": "Critical Strike"
+     }
+    ]
+   },
+   {
+    "affix": "2HMace_Unique_Druid_100_x2",
+    "desc": "Pulverize deals [Affix_Value_1*100|x%|] bonus damage. This damage bonus is increased to [Affix_Value_1*2*100|x%|] if the target was pulled towards you, is Unstoppable or a Boss. SUPERSEDE case: two tiers of ONE Pulverize-scoped mult; the 2x value replaces the base under the boss/pulled condition.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*2*100|x%|] bonus damage (ceiling tier, target pulled/Unstoppable/Boss; supersedes base [Affix_Value_1*100|x%|])",
+      "mult_type": "x% specific-skill (conditional: pulled/Unstoppable/Boss)",
+      "scope": "Pulverize"
+     }
+    ]
+   },
+   {
+    "affix": "S05_BSK_Malignant_Generic_002",
+    "desc": "You deal [Affix_Value_1|1%x|] increased damage over time per Crowd Control effect. Unstoppable enemies and Staggered Bosses take [Affix_Value_1*2|%x|] increased damage over time from you INSTEAD. Two brackets are mutually-exclusive enemy-class branches of one DoT mult (the 'instead' fork replaces the per-CC ramp for Unstoppable/Staggered targets), so it collapses to one mult per target class, not a multiplied chain.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|] increased damage over time (per Crowd Control effect on target)",
+      "mult_type": "1%x global DoT (per-CC-stack ramp)",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_1*2|%x|] increased damage over time (INSTEAD, vs Unstoppable/Staggered Bosses)",
+      "mult_type": "%x global DoT (conditional/mutually-exclusive branch)",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "s01_orb_rare_generic_003",
+    "desc": "Your damage over time effects are increased by [Affix_Value_1|1%x|] per CC effect on the target. Unstoppable monsters and Staggered bosses INSTEAD take [Affix_Value_2|%x|] increased damage from your DoT. Same mutually-exclusive-branch shape as S05_BSK_Malignant_Generic_002 (two separate Affix_Values). #1 currently emits the SECOND bracket (first is dropped by the polarity/clause anchor).",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|] (DoT increased per CC effect on target)",
+      "mult_type": "1%x global DoT (per-CC-stack ramp)",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_2|%x|] (INSTEAD, vs Unstoppable/Staggered Bosses)",
+      "mult_type": "%x global DoT (conditional/mutually-exclusive branch)",
+      "scope": "None"
+     }
+    ]
+   }
+  ],
+  "Barbarian": [
+   {
+    "affix": "legendary_barb_025 (Gohr's-style WW crit ramp)",
+    "desc": "Whirlwind's Critical Strike Chance and Critical Strike Damage are increased by [Affix_Value_1|%x|] for each second it is channeled, up to [Affix_Value_1*Affix_Value_2|%x|]. COLLAPSE: #1 captures scope 'Strike Chance and Critical Strike' because br0 modifies BOTH crit-CHANCE (non-damage, must be EXCLUDED) and crit-DAMAGE (the real mult) with a shared Affix_Value_1; br1 is that same mult's ceiling (already routed to ramp_ceiling). #2 must split crit-chance out and scope the crit-damage half to Whirlwind. Net = ONE damage mult.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|%x|] Critical Strike Damage (ramps to ceiling [Affix_Value_1*Affix_Value_2])",
+      "mult_type": "multiplicative (x%)",
+      "scope": "Whirlwind crit-damage path"
+     }
+    ]
+   },
+   {
+    "affix": "1HSword_Unique_Barb_103 (+ S10_1HSword_Unique_Barb_103, Talisman_Charm_Affix_1HSword_Unique_Barb_103)",
+    "desc": "You gain [Affix_Value_1|1%x|] increased damage for each damaging Skill you have equipped, and an additional [Affix_Value_1*2|1%x|] for 15 seconds when each of those Skills are used. COLLAPSE: #1 keeps ONLY br0 (per-equipped, per_unit='damaging Skill') and DROPS br1 (the on-use bonus) entirely. True 2-mult chain, both global, both per-unit, they stack. S10/Charm twins use *3 on br1.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|] per damaging Skill equipped",
+      "mult_type": "multiplicative (x%), per-unit (per equipped damaging skill)",
+      "scope": "None (global)"
+     },
+     {
+      "bracket": "[Affix_Value_1*2|1%x|] additional, 15s per skill used",
+      "mult_type": "multiplicative (x%), per-unit (per skill used, uptime-gated)",
+      "scope": "None (global)"
+     }
+    ]
+   },
+   {
+    "affix": "Gloves_Unique_Barb_100_x2 (Double Swing gloves)",
+    "desc": "Double Swing's initial sweep deals [Affix_Value_1*100|1%x|] increased damage and applies Vulnerable. Subsequent swings deals [Affix_Value_1*200|1%x|] increased damage and grants Berserking for 3 seconds. COLLAPSE: #1 keeps br0 with scope=None (the possessive subject 'Double Swing's' was not captured) and drops br1. Both scope to Barbarian_DoubleSwing but apply to DIFFERENT hit-instances (initial sweep vs subsequent swings) \u2014 a per-hit-phase split, not a global stack.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|1%x|] initial sweep",
+      "mult_type": "multiplicative (x%)",
+      "scope": "Double Swing (initial-sweep hit-instance)"
+     },
+     {
+      "bracket": "[Affix_Value_1*200|1%x|] subsequent swings",
+      "mult_type": "multiplicative (x%)",
+      "scope": "Double Swing (subsequent-swing hit-instance)"
+     }
+    ]
+   },
+   {
+    "affix": "S05_BSK_Malignant_Generic_002 (CC-DoT malignant heart; s01_orb_rare_generic_003 same shape)",
+    "desc": "You deal [Affix_Value_1|1%x|] increased damage over time to enemies for each different Crowd Control effect they're afflicted by. Unstoppable enemies and Staggered Bosses take [Affix_Value_1*2|%x|] increased damage over time from you instead. COLLAPSE: #1 keeps br0 (scope=None) and drops br1. The two are MUTUALLY EXCLUSIVE ('instead') \u2014 a target-state branch, not a stacking chain. #2 should emit both as alternative tiers and never multiply them together.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|] DoT per distinct CC on target",
+      "mult_type": "multiplicative (x%), per-unit (per CC type)",
+      "scope": "DoT damage (vs CC'd target)"
+     },
+     {
+      "bracket": "[Affix_Value_1*2|%x|] DoT vs Unstoppable/Staggered, REPLACES br0",
+      "mult_type": "multiplicative (x%), replaces-tier (alternative, not additive)",
+      "scope": "DoT damage (vs Unstoppable/Staggered)"
+     }
+    ]
+   },
+   {
+    "affix": "RAMP CONTRAST: legendary_barb_040 / legendary_generic_126 / X2_Transfiguration_Mythic_StarlessSkies / Ring_Unique_Generic_101 / Boots_Unique_Barb_100_x2",
+    "desc": "Base+ceiling pattern, e.g. legendary_barb_040: 'your Charge, Leap, or Kick deals [Affix_Value_1|1%x|] increased damage for 5 seconds, up to [Affix_Value_1*Affix_Value_2|%x|].' CONTRAST: br1 is the SAME mult's ceiling, not a second multiplier. #1 ALREADY handles this correctly (br0 sets ramp_ceiling = br1's formula). #2 must NOT promote the ceiling to a second chain entry. Listed so the extractor distinguishes ramp-ceiling (one mult) from the genuine 2-mult chains above.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|..x|] base, up to [Affix_Value_1*k] ceiling",
+      "mult_type": "multiplicative (x%), ramping to ceiling",
+      "scope": "varies (Brawling skill-set / Ultimate tag / global)"
+     }
+    ]
+   }
+  ],
+  "Rogue": [
+   {
+    "affix": "legendary_rogue_011",
+    "desc": "Cutthroat Skills deal [Affix_Value_1|x%|] increased damage. This bonus increases to [Affix_Value_1*1.2727|x%|] against Injured enemies.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|x%|]",
+      "mult_type": "multiplicative",
+      "scope": "Cutthroat"
+     },
+     {
+      "bracket": "[Affix_Value_1*1.2727|x%|]",
+      "mult_type": "multiplicative",
+      "scope": "Cutthroat (against Injured enemies)"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_rogue_100",
+    "desc": "Marksman Skills deal [Affix_Value_1|x%|] increased damage. This bonus increases to [Affix_Value_1*1.4545|x%|] against Healthy enemies.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|x%|]",
+      "mult_type": "multiplicative",
+      "scope": "Marksman"
+     },
+     {
+      "bracket": "[Affix_Value_1*1.4545|x%|]",
+      "mult_type": "multiplicative",
+      "scope": "Marksman (against Healthy enemies)"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_rogue_147_x2",
+    "desc": "Grenade Skills deal [Affix_Value_1|x%|] increased damage. This bonus increases to [Affix_Value_1*1.5|1x%|] against Crowd Controlled enemies.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|x%|]",
+      "mult_type": "multiplicative",
+      "scope": "Grenade"
+     },
+     {
+      "bracket": "[Affix_Value_1*1.5|1x%|]",
+      "mult_type": "multiplicative",
+      "scope": "Grenade (against Crowd Controlled enemies)"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_rogue_150_x2",
+    "desc": "You deal [Affix_Value_1|%x|] increased damage to Vulnerable enemies, and [Affix_Value_1*0.3636|x%|] increased damage to Knocked Down enemies.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|%x|]",
+      "mult_type": "multiplicative",
+      "scope": "Vulnerable"
+     },
+     {
+      "bracket": "[Affix_Value_1*0.3636|x%|]",
+      "mult_type": "multiplicative",
+      "scope": "Knocked Down"
+     }
+    ]
+   },
+   {
+    "affix": "S05_BSK_Rogue_002",
+    "desc": "You deal [Affix_Value_1|%x|] increased damage to enemies marked by Inner Sight. While Inner Sight is full, you gain [0.5*Affix_Value_1|%x|] increased damage.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|%x|]",
+      "mult_type": "multiplicative",
+      "scope": "Inner Sight (marked enemies)"
+     },
+     {
+      "bracket": "[0.5*Affix_Value_1|%x|]",
+      "mult_type": "multiplicative",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "S05_BSK_Malignant_Generic_002",
+    "desc": "You deal [Affix_Value_1|1%x|] increased damage over time to enemies for each different Crowd Control effect they're afflicted by. Unstoppable enemies and Staggered Bosses take [Affix_Value_1*2|%x|] increased damage over time from you instead.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|]",
+      "mult_type": "multiplicative",
+      "scope": "DoT (per distinct CC, ramp)"
+     },
+     {
+      "bracket": "[Affix_Value_1*2|%x|]",
+      "mult_type": "multiplicative",
+      "scope": "DoT (vs Unstoppable/Staggered, replaces)"
+     }
+    ]
+   },
+   {
+    "affix": "s01_orb_rare_generic_003",
+    "desc": "Your damage over time effects are increased by [Affix_Value_1|1%x|] for each different Crowd Control effect on the target. Unstoppable monsters and Staggered bosses instead take [Affix_Value_2|%x|] increased damage from your damage over time effects.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|]",
+      "mult_type": "multiplicative",
+      "scope": "DoT (per distinct CC, ramp)"
+     },
+     {
+      "bracket": "[Affix_Value_2|%x|]",
+      "mult_type": "multiplicative",
+      "scope": "DoT (vs Unstoppable/Staggered, replaces)"
+     }
+    ]
+   },
+   {
+    "affix": "1HDagger_Unique_Rogue_003_x2",
+    "desc": "Dealing 2 different types of Non-Physical damage increases the Potency of your Imbuement Skills by [Affix_Value_1|%x|] and Non-Physical damage by [Affix_Value_1|%x|] for 8 seconds. Basic Skills are now Imbueable.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|%x|] (Imbuement Potency)",
+      "mult_type": "multiplicative",
+      "scope": "Imbuement"
+     },
+     {
+      "bracket": "[Affix_Value_1|%x|] (Non-Physical damage)",
+      "mult_type": "multiplicative",
+      "scope": "Non-Physical"
+     }
+    ]
+   },
+   {
+    "affix": "Gloves_Unique_Rogue_002_x2",
+    "desc": "...For each stack of Momentum, you gain: [Affix_Value_1|2%|] Maximum Energy / [Affix_Value_1|2x%|] Energy Regeneration / [Affix_Value_1*2|2x%|] Increased Damage",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*2|2x%|]",
+      "mult_type": "multiplicative",
+      "scope": "None (per Momentum stack, pool-gated)"
+     }
+    ]
+   }
+  ],
+  "Necromancer": [
+   {
+    "affix": "legendary_necro_104",
+    "desc": "Your Darkness Skills deal [Affix_Value_1|1%x|] increased damage to Crowd Controlled enemies and [Affix_Value_1|1%x|] increased damage to Elites. These bonuses can stack.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1%x|] increased damage to Crowd Controlled enemies",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Darkness"
+     },
+     {
+      "bracket": "[Affix_Value_1|1%x|] increased damage to Elites",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Darkness"
+     }
+    ]
+   },
+   {
+    "affix": "S05_BSK_Malignant_Necro_001",
+    "desc": "While you have active Minions, your Summons deal [Affix_Value_2|%x|] increased damage, but each Minion Drains [Affix_Value_1||] Essence per second. While you have no active Minions, you deal [Affix_Value_2|%x|] increased damage, but 14 Essence Drains per second.",
+    "expected_chain": [
+     {
+      "bracket": "While active Minions: your Summons deal [Affix_Value_2|%x|] increased damage",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Summons"
+     },
+     {
+      "bracket": "While no active Minions: you deal [Affix_Value_2|%x|] increased damage",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "Gloves_Unique_Necro_104",
+    "desc": "Skeleton Warriors cleave with their attacks and deal [Affix_Value_1*100|x%|] increased damage. Commanding them onto a target increases the damage that target takes from your Skeleton Warriors by [Affix_Value_1*100|x%|].",
+    "expected_chain": [
+     {
+      "bracket": "Skeleton Warriors deal [Affix_Value_1*100|x%|] increased damage",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Minion"
+     },
+     {
+      "bracket": "Commanded target takes [Affix_Value_1*100|x%|] increased damage from your Skeleton Warriors",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Minion"
+     }
+    ]
+   },
+   {
+    "affix": "Helm_Unique_Necro_100",
+    "desc": "Critical Strikes with Bone Spear form an echo that bursts, dealing [Affix_Value_1*100|%x|] of its normal damage. Bone Spear deals [Affix_Value_2|%x|] increased Critical Strike Damage.",
+    "expected_chain": [
+     {
+      "bracket": "echo bursts dealing [Affix_Value_1*100|%x|] of normal damage",
+      "mult_type": "x% (op-7 multiplicative; derived-payload, % of Bone Spear damage)",
+      "scope": "Bone Spear"
+     },
+     {
+      "bracket": "Bone Spear deals [Affix_Value_2|%x|] increased Critical Strike Damage",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Critical Strike (Bone Spear)"
+     }
+    ]
+   },
+   {
+    "affix": "S10_Helm_Unique_Necro_100",
+    "desc": "Bone Spear deals [Affix_Value_2|%x|] more Critical Strike Damage. Casting it forms echoes that deal [Affix_Value_1*100|%x|] of its normal damage.",
+    "expected_chain": [
+     {
+      "bracket": "Bone Spear deals [Affix_Value_2|%x|] more Critical Strike Damage",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Critical Strike (Bone Spear)"
+     },
+     {
+      "bracket": "echoes deal [Affix_Value_1*100|%x|] of normal damage",
+      "mult_type": "x% (op-7 multiplicative; derived-payload, % of Bone Spear damage)",
+      "scope": "Bone Spear"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_necro_119",
+    "desc": "Consuming a Corpse increases your damage by [Affix_Value_1|%x|] for 5 seconds, up to [Affix_Value_1*5|%x|].",
+    "expected_chain": [
+     {
+      "bracket": "increases your damage by [Affix_Value_1|%x|] per stack (base)",
+      "mult_type": "x% (op-7 multiplicative; per-stack)",
+      "scope": "None"
+     },
+     {
+      "bracket": "up to [Affix_Value_1*5|%x|] (ramp ceiling)",
+      "mult_type": "x% (op-7 multiplicative; ceiling = base x5)",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_necro_066",
+    "desc": "Your Corpse Skills gain [Affix_Value_1|+%|] increased Critical Strike Chance and [Affix_Value_2|x%|] increased Critical Strike Damage.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_2|x%|] increased Critical Strike Damage",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Critical Strike (Corpse)"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_necro_038",
+    "desc": "Your Corpse and Bone Skills gain 5%\\[+\\] increased Critical Strike Chance and [Affix_Value_1|%x|] increased Critical Strike Damage.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|%x|] increased Critical Strike Damage",
+      "mult_type": "x% (op-7 multiplicative)",
+      "scope": "Critical Strike (Corpse and Bone)"
+     }
+    ]
+   },
+   {
+    "affix": "Talisman_SetPower_Necro02_01",
+    "desc": "Quintessence increases your Critical Strike Chance by 10%\\[+\\] and your Critical Strike Damage by 50%\\[x\\]. (escaped x-marks -> seen by scan_set_tier_mults, not the bracket detector)",
+    "expected_chain": [
+     {
+      "bracket": "Critical Strike Damage by 50%\\[x\\]",
+      "mult_type": "x% (op-7 multiplicative; escaped-x set tier)",
+      "scope": "Critical Strike"
+     }
+    ]
+   }
+  ],
+  "Spiritborn": [
+   {
+    "affix": "legendary_spiritborn_018_x1",
+    "desc": "Centipede Skills deal [Affix_Value_1*100|1%x|] increased damage, further increased to [Affix_Value_2*100|1%x|] against Crowd Controlled enemies.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|1%x|]",
+      "mult_type": "multiplicative_x",
+      "scope": "Centipede"
+     },
+     {
+      "bracket": "[Affix_Value_2*100|1%x|]",
+      "mult_type": "multiplicative_x",
+      "scope": "Centipede"
+     }
+    ]
+   },
+   {
+    "affix": "Quarterstaff_Unique_Spiritborn_001",
+    "desc": "Your base Focus Skills benefit from all their Upgrades, and they increase the damage of your Potency Skills by [Affix_Value_1|x%|] for 8 seconds, up to [Affix_Value_1*5|x%|].",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|x%|]",
+      "mult_type": "multiplicative_x",
+      "scope": "Potency"
+     },
+     {
+      "bracket": "[Affix_Value_1*5|x%|]",
+      "mult_type": "multiplicative_x",
+      "scope": "Potency"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_spiritborn_004_x1",
+    "desc": "Hitting enemies with Jaguar Skills increases the damage they take from you by [Affix_Value_1*100|2%x|], up to [Affix_Value_1*100*100|2%x|].",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|2%x|]",
+      "mult_type": "multiplicative_x",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_1*100*100|2%x|]",
+      "mult_type": "multiplicative_x",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_spiritborn_052",
+    "desc": "Enemies you kill while an Ultimate Skill is active grants a stack of Supremacy, each increasing your damage by [Affix_Value_1*100|x%1|], up to [Affix_Value_1*10*100|x%1|]. ...",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|x%1|]",
+      "mult_type": "multiplicative_x",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_1*10*100|x%1|]",
+      "mult_type": "multiplicative_x",
+      "scope": "None"
+     }
+    ]
+   }
+  ],
+  "Paladin": [
+   {
+    "affix": "legendary_paladin_040",
+    "desc": "Spending Health on a Skill grants you [Affix_Value_2*100|1%|] Critical Strike Chance and [Affix_Value_1*100|%x|] Critical Strike Damage for 4 seconds.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|%x|] Critical Strike Damage",
+      "mult_type": "Multiplicative_Crit_Damage_Percent (op-7 separate global multiplier)",
+      "scope": "Critical Strike"
+     }
+    ]
+   },
+   {
+    "affix": "1HSword_Unique_Paladin_002",
+    "desc": "Dealing direct damage grants [Affix_Value_1|2%x|] increased Critical Strike Damage for each enemy hit within 10 seconds, up to [50*Affix_Value_1|%x|]. (third bracket [Affix_Value_2||] is a Life heal, non-damage)",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|2%x|] base per-hit Critical Strike Damage",
+      "mult_type": "Multiplicative_Crit_Damage_Percent (op-7 separate global multiplier; per-hit ramp coefficient)",
+      "scope": "Critical Strike"
+     },
+     {
+      "bracket": "[50*Affix_Value_1|%x|] ceiling Critical Strike Damage",
+      "mult_type": "Multiplicative_Crit_Damage_Percent (op-7; ramp CEILING = base*50)",
+      "scope": "Critical Strike"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_paladin_005",
+    "desc": "While in Arbiter, kills grant [Affix_Value_1*100|1%x|] increased Vulnerable damage, up to a maximum of [50*Affix_Value_1*100|%x|].",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|1%x|] base per-kill Vulnerable damage",
+      "mult_type": "Multiplicative_Vulnerable_Health_Damage_Bonus (op-7 separate global multiplier; per-kill ramp coefficient)",
+      "scope": "Vulnerable"
+     },
+     {
+      "bracket": "[50*Affix_Value_1*100|%x|] ceiling Vulnerable damage",
+      "mult_type": "Multiplicative_Vulnerable_Health_Damage_Bonus (op-7; ramp CEILING = base*50)",
+      "scope": "Vulnerable"
+     }
+    ]
+   }
+  ],
+  "Warlock": [
+   {
+    "affix": "legendary_warlock_009_x2",
+    "desc": "Each hit with Demonology Skills increases the damage you deal with Demonology Skills by [Affix_Value_1|x1%|] for 10 seconds, up to [20*Affix_Value_1|x%|]. (per-stack ramp: bracket #1 is the per-hit rate, bracket #2 is the 20-stack ceiling; BOTH scoped to Demonology)",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|x1%|] (per-hit base rate)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Demonology"
+     },
+     {
+      "bracket": "[20*Affix_Value_1|x%|] (ceiling = 20x base)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Demonology"
+     }
+    ]
+   },
+   {
+    "affix": "2HMace_Unique_Warlock_001",
+    "desc": "...Attacking enemies with no active Ultimate Skill builds up your Ultimate Skill damage by [Affix_Value_1*100|%x|], up to [Affix_Value_1*100*20|x%|]. (ramp: base build-up rate + 20x ceiling, both scoped to Ultimate). #1 collapses to ramp_ceiling only.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|%x|] (per-stack build-up)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Ultimate"
+     },
+     {
+      "bracket": "[Affix_Value_1*100*20|x%|] (ceiling = 20x)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Ultimate"
+     }
+    ]
+   },
+   {
+    "affix": "Talisman_Charm_Affix_2HMace_Unique_Warlock_001",
+    "desc": "Charm twin of 2HMace_Unique_Warlock_001 (5 Ranks vs 15): Ultimate Skill damage builds by [Affix_Value_1*100|%x|], up to [Affix_Value_1*100*20|x%|]. Same base+ceiling ramp, scope Ultimate.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|%x|] (per-stack build-up)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Ultimate"
+     },
+     {
+      "bracket": "[Affix_Value_1*100*20|x%|] (ceiling = 20x)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Ultimate"
+     }
+    ]
+   },
+   {
+    "affix": "2HSword_Unique_Warlock_001",
+    "desc": "Hitting enemies with a Core Skill increases the damage they take from you by [Affix_Value_1*100|%x|] per Skill, up to [3*Affix_Value_1*100|%x|]. (per-Core-skill ramp, 3-skill ceiling). #1 captures scope=None; the real scope is Core (the affix says 'with a Core Skill').",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|%x|] (per Core-skill base)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Core"
+     },
+     {
+      "bracket": "[3*Affix_Value_1*100|%x|] (3-skill ceiling)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Core"
+     }
+    ]
+   },
+   {
+    "affix": "Talisman_Charm_Affix_2HSword_Unique_Warlock_001",
+    "desc": "Charm twin of 2HSword_Unique_Warlock_001: damage taken builds [Affix_Value_1*100|%x|] per Core Skill, up to [3*Affix_Value_1*100|%x|]. Same base+ceiling ramp, scope Core.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|%x|] (per Core-skill base)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Core"
+     },
+     {
+      "bracket": "[3*Affix_Value_1*100|%x|] (3-skill ceiling)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Core"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_warlock_002_x2",
+    "desc": "While in Demonform, you deal [Affix_Value_1|x1%|] increased damage for every Demon or enemy Close to you, up to [20*Affix_Value_1|x%|]. (per-unit ramp; #1 emits per_unit='Demon or enemy Close to' + ramp_ceiling, scope=None global). 20-count ceiling.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|x1%|] (per-Close-demon/enemy base)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     },
+     {
+      "bracket": "[20*Affix_Value_1|x%|] (ceiling = 20 units)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_warlock_015_x2",
+    "desc": "Making an enemy Vulnerable increases the damage you do to them by [Affix_Value_1*100|1x%|], up to [20*Affix_Value_1*100|x%|]. (per-Vulnerable-application ramp; the trigger is Vulnerable but the mult is general 'damage to them'). #1 collapses to ramp_ceiling, scope=None.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|1x%|] (base per application)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     },
+     {
+      "bracket": "[20*Affix_Value_1*100|x%|] (ceiling = 20x)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_warlock_006_x2",
+    "desc": "While moving, gain [Affix_Value_1|1x%|] increased damage for 2 seconds, up to [Affix_Value_1*5|x%|]. (time-ramp while moving; base tick + 5x ceiling, global scope). #1 collapses to ramp_ceiling.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1x%|] (per-tick base, while moving)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_1*5|x%|] (ceiling = 5x)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "legendary_warlock_007_x2",
+    "desc": "While standing still, gain [Affix_Value_1|1x%|] increased damage against Distant enemies for 2 seconds, up to [Affix_Value_1*5|x%|]. (time-ramp; base tick + 5x ceiling, conditional on standing/Distant). #1 collapses to ramp_ceiling.",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1|1x%|] (per-tick base, while still)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     },
+     {
+      "bracket": "[Affix_Value_1*5|x%|] (ceiling = 5x)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "None"
+     }
+    ]
+   },
+   {
+    "affix": "Gloves_Unique_Warlock_004",
+    "desc": "Apocalypse deals up to [Affix_Value_1*100|x%|] increased damage when cast in Sigil of Chaos. Single x-bracket BUT a 'deals up to' ramp on a specific skill (Apocalypse). #1 already reads this as one mult; included because the 'up to' makes it the ceiling end of a ramp whose base (Sigil-of-Chaos uptime) is implicit. Scope = Apocalypse (specific skill).",
+    "expected_chain": [
+     {
+      "bracket": "[Affix_Value_1*100|x%|] (ramp ceiling, gated on Sigil of Chaos)",
+      "mult_type": "global_multiplicative_x",
+      "scope": "Apocalypse"
+     }
+    ]
+   }
+  ]
+ },
+ "all_scope_resolutions": {
+  "Sorcerer": [
+   {
+    "scope": "None (global)",
+    "category": "bucket",
+    "d4data_target": "global_multiplicative (the separate op-7 'x%' global multiplier chain \u2014 Multiplicative_* / |%x| with no qualifier; applies to all of the player's damage). 87/134 sorc-included scan hits are global.",
+    "resolvable": true
+   },
+   {
+    "scope": "Pyromancy",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Fire (skillTags token, display name 'Pyromancy'). e.g. legendary_sorc_008_x2, Amulet_Unique_Sorc_103_x2, Talisman_SealAffix_Set_Sorcerer_01_PyromancyDamage. Apply to powers tagged Skill_Fire.",
+    "resolvable": true
+   },
+   {
+    "scope": "Shock",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Lightning (skillTags token, display name 'Shock'). e.g. Ring_Unique_Sorc_102, legendary_sorc_121_x2, Talisman_SealAffix_Set_Sorcerer_03_ShockSkillDamage.",
+    "resolvable": true
+   },
+   {
+    "scope": "Frost",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Cold (skillTags token, display name 'Frost'). e.g. S05_BSK_Sorcerer_001_x2, Talisman_SealAffix_Set_Sorcerer_02_FrostSkillDamage.",
+    "resolvable": true
+   },
+   {
+    "scope": "Fire",
+    "category": "damage_type",
+    "d4data_target": "Fire element (raw damage-type; tag token Search_Fire). DISTINCT from Pyromancy/Skill_Fire \u2014 the seal universe proves the split: Talisman_SealAffix_Set_Sorcerer_01_FireDamage (element) vs _01_PyromancyDamage (skill tag) are separate affixes. Apply to the Fire damage-type pool, not the Pyromancy skill-tag set.",
+    "resolvable": true
+   },
+   {
+    "scope": "Lightning",
+    "category": "damage_type",
+    "d4data_target": "Lightning element (Search_Lightning). e.g. S10_Ring_Unique_Sorc_102, Talisman_SealAffix_Set_Sorcerer_03_LightningDamage. Distinct from Shock/Skill_Lightning.",
+    "resolvable": true
+   },
+   {
+    "scope": "Cold",
+    "category": "damage_type",
+    "d4data_target": "Cold element (Search_Cold). e.g. Talisman_SealAffix_Set_Sorcerer_02_ColdDamage. Distinct from Frost/Skill_Cold.",
+    "resolvable": true
+   },
+   {
+    "scope": "Burning",
+    "category": "damage_type",
+    "d4data_target": "Burning DoT damage-type (tag token Search_Burn, display name 'Burning'). e.g. Ring_Unique_Sorc_104_x2 ('increased Burning damage'). Sub-type of Fire-over-time.",
+    "resolvable": true
+   },
+   {
+    "scope": "Ball Lightning",
+    "category": "specific_skill",
+    "d4data_target": "Sorcerer_BallLightning (power SNO). Source 1HFocus_Unique_Sorc_100. Also seal-rank affix Talisman_SealAffix_Set_Sorcerer_04_BallLightningRanks references this skill.",
+    "resolvable": true
+   },
+   {
+    "scope": "Fireball",
+    "category": "specific_skill",
+    "d4data_target": "Sorcerer_Fireball (power SNO). Source 2HStaff_Unique_Sorc_002.",
+    "resolvable": true
+   },
+   {
+    "scope": "Meteor",
+    "category": "specific_skill",
+    "d4data_target": "Sorcerer_Meteor (power SNO). Source Helm_Unique_Sorc_100.",
+    "resolvable": true
+   },
+   {
+    "scope": "Ice Shards",
+    "category": "specific_skill",
+    "d4data_target": "Sorcerer_IceShards (power SNO). Source Helm_Unique_Sorc_101.",
+    "resolvable": true
+   },
+   {
+    "scope": "Charged Bolts",
+    "category": "specific_skill",
+    "d4data_target": "Sorcerer_ChargedBolt (power SNO \u2014 note d4data filename is singular 'ChargedBolt' vs the plural scope string 'Charged Bolts'; resolver must singularize/normalize). Source 2HStaff_Unique_Sorc_100.",
+    "resolvable": true
+   },
+   {
+    "scope": "Conjuration",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Conjuration (skillTags token; also a skillCategories[0] entry for Sorcerer). Source legendary_sorc_039_x2.",
+    "resolvable": true
+   },
+   {
+    "scope": "Mastery",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Mastery (skillTags token; skillCategories[0] entry). Source legendary_sorc_107_x2.",
+    "resolvable": true
+   },
+   {
+    "scope": "Enchantment",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Enchantment (skillTags token). Source Talisman_SealAffix_Set_Sorcerer_05_EnchantmentDamage (its formula attr is Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag, confirming tag-scoped).",
+    "resolvable": true
+   },
+   {
+    "scope": "Core",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Core (skillTags token). Source Talisman_SealAffix_Set_Sorcerer_05_CoreSkillDamage. (Cross-class generic tag.)",
+    "resolvable": true
+   },
+   {
+    "scope": "Basic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Basic (skillTags token). Source S05_BSK_Generic_004, Talisman_SealAffix_Set_Generic_08_BasicSkillDamage. (Cross-class generic tag.)",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate (skillTags token; skillCategories[0] entry). Source legendary_generic_126 (the Ultimate ramp).",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Critical Strike DAMAGE bucket \u2014 additive Bucketed_Multiplicative_Crit_Damage_* (gear/temper '+%') OR the op-7 global Multiplicative_Crit_Damage_Percent (aspect/seal 'x%'); resolver routes by attr op. NOT crit CHANCE. Source 2HSword_Unique_Generic_001, X2_Transfiguration_Mythic_Grandfather. (Generic, cross-class.)",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strikes",
+    "category": "bucket",
+    "d4data_target": "Same Critical Strike DAMAGE bucket as 'Critical Strike' \u2014 pluralization artifact of _clean_scope; resolver must fold 'Critical Strikes' -> 'Critical Strike'. Source Amulet_Unique_Generic_101 ('Your Critical Strikes deal [x] increased damage per stack of Overpower'), S05_BSK_Generic_009.",
+    "resolvable": true
+   },
+   {
+    "scope": "Pyromancy Critical Strike",
+    "category": "skill_tag",
+    "d4data_target": "COMPOUND two-axis scope: skill_tag Skill_Fire (Pyromancy) INTERSECTED with the Critical Strike DAMAGE bucket. Source Ring_Unique_Sorc_103_x2. Resolver should decompose into (tag=Skill_Fire) AND (bucket=Critical Strike Damage); applies only to crit hits of Pyromancy skills. Resolvable but requires multi-axis path support.",
+    "resolvable": true
+   },
+   {
+    "scope": "Ice Spikes and Meteorites",
+    "category": "specific_skill",
+    "d4data_target": "COMPOUND skill set: Sorcerer_IceSpike + Sorcerer_Meteor/Sorcerer_MiniMeteorite (power SNOs; 'Meteorites' = the mini-meteor proc of Meteor). Source legendary_sorc_116_x2. Resolver must split on ' and ' into two specific-skill targets.",
+    "resolvable": true
+   },
+   {
+    "scope": "Fire Skill Casts",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Fire (Pyromancy) \u2014 the damage path is Fire skills; 'Casts' is trigger noise _clean_scope failed to strip (only ' Skill(s)' is stripped, not ' Skill Casts'). Source legendary_fireUser_001_x2 ('your Fire Skill Casts deal [x] increased damage'). Resolvable after the scope normalizer drops the trailing 'Casts'.",
+    "resolvable": true
+   },
+   {
+    "scope": "Summon",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Summoning (token, display 'Summon'). BUT source legendary_necro_136 is a Necromancer aspect (Sorc only appears via a broad classFilter); not a real Sorcerer-producible scope. Resolvable as a tag, flag as cross-class noise.",
+    "resolvable": true
+   },
+   {
+    "scope": "Stored",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 'Stored damage' is a bespoke absorb-and-erupt mechanic (s01_orb_rare_generic_002: 'absorbed damage erupts... Stored damage is increased by [x] per second'). No skill/tag/element/bucket path; the value is a per-second ramp on a transient pool. LIST, never multiply.",
+    "resolvable": false
+   },
+   {
+    "scope": "Blood",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 Necromancer 'Blood' skill tag; source Pants_Unique_Necro_102 is a Necro item with a broad classFilter, not Sorcerer-producible. No Sorcerer damage path. Cross-class noise: list/discard for Sorcerer.",
+    "resolvable": false
+   },
+   {
+    "scope": "Rapid Fire",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 Rogue skill (no Sorcerer_RapidFire power exists). Source 2HBow_Unique_Rogue_001. Cross-class classFilter leak, not Sorcerer-producible.",
+    "resolvable": false
+   },
+   {
+    "scope": "Upheaval",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 Barbarian skill (no Sorcerer power). Source 2HMace_Unique_Barb_001. Cross-class classFilter leak.",
+    "resolvable": false
+   }
+  ],
+  "Druid": [
+   {
+    "scope": "Shred",
+    "category": "specific_skill",
+    "d4data_target": "Druid_Shred_NEW",
+    "resolvable": true
+   },
+   {
+    "scope": "Returning Tornadoes",
+    "category": "specific_skill",
+    "d4data_target": "Druid_Tornado",
+    "resolvable": true
+   },
+   {
+    "scope": "Pulverize",
+    "category": "specific_skill",
+    "d4data_target": "Druid_Pulverize",
+    "resolvable": true
+   },
+   {
+    "scope": "Ravens",
+    "category": "specific_skill",
+    "d4data_target": "Druid_Ravens",
+    "resolvable": true
+   },
+   {
+    "scope": "Dancing Bolt",
+    "category": "specific_skill",
+    "d4data_target": "Druid_DancingBolts (tag Subpower_DruidDancingBolt)",
+    "resolvable": true
+   },
+   {
+    "scope": "Boulder's",
+    "category": "specific_skill",
+    "d4data_target": "Druid_Boulder",
+    "resolvable": true
+   },
+   {
+    "scope": "Companion",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Companion (Skill_Companion_Raven/Skill_Companion_Wolf/Skill_Primary_Companion); seal Talisman_SealAffix_Set_Druid_05_Damage_Category_Companion uses Per_Skill_Tag",
+    "resolvable": true
+   },
+   {
+    "scope": "Storm",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Nature_Magic_Storm (FILTER_Build_Druid_Storm); seal Per_Skill_Tag(1417890049) = Storm Skill",
+    "resolvable": true
+   },
+   {
+    "scope": "Earth",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Nature_Magic_Earth (FILTER_Build_Druid_Earth)",
+    "resolvable": true
+   },
+   {
+    "scope": "Nature Magic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Nature_Magic (parent of Skill_Nature_Magic_Earth + Skill_Nature_Magic_Storm)",
+    "resolvable": true
+   },
+   {
+    "scope": "Versatile",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Versatile; seal Per_Skill_Tag(1455363277) = Versatile Skill",
+    "resolvable": true
+   },
+   {
+    "scope": "Werewolf",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Wolf (FILTER_Build_Druid_Wolf / Druid_Skill_Default_Shapeshift_Wolf)",
+    "resolvable": true
+   },
+   {
+    "scope": "Werebear",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Bear (FILTER_Build_Druid_Bear / Druid_Skill_Default_Shapeshift_Bear)",
+    "resolvable": true
+   },
+   {
+    "scope": "Human",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Human (Druid_Skill_Default_Shapeshift_Human)",
+    "resolvable": true
+   },
+   {
+    "scope": "Basic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Basic",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate",
+    "resolvable": true
+   },
+   {
+    "scope": "Lightning",
+    "category": "damage_type",
+    "d4data_target": "eDamageType=2 (Lightning); confirmed via Druid_Cataclysm/Druid_LightningStorm dmg_type 2",
+    "resolvable": true
+   },
+   {
+    "scope": "Physical",
+    "category": "damage_type",
+    "d4data_target": "eDamageType=0 (Physical); confirmed via Druid_Boulder/Druid_Claw dmg_type 0",
+    "resolvable": true
+   },
+   {
+    "scope": "Poison",
+    "category": "damage_type",
+    "d4data_target": "eDamageType=4 (Poison); confirmed via Druid_Rabies/Druid_VineCreeper dmg_type 4",
+    "resolvable": true
+   },
+   {
+    "scope": "Poisoning",
+    "category": "damage_type",
+    "d4data_target": "eDamageType=4 (Poison) over-time variant; same element as 'Poison' (Poisoning = the DoT keyword, Search_Poison tag)",
+    "resolvable": true
+   },
+   {
+    "scope": "Non-Physical",
+    "category": "damage_type",
+    "d4data_target": "complement of eDamageType=0 (Fire/Lightning/Cold/Poison/Shadow); Search_NonPhysical tag \u2014 multi-element set, not a single element",
+    "resolvable": true
+   },
+   {
+    "scope": "Fireball",
+    "category": "specific_skill",
+    "d4data_target": "Sorcerer_Fireball (cross-class Generic/Sorc unique 2HStaff_Unique_Sorc_002 caught by Druid classFilter only as Generic; not a Druid skill)",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket (Crit_Damage / Multiplicative_Crit_Damage_Percent; Search_Critical)",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strikes",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket (same as 'Critical Strike'; plural surface form \u2014 normalize to one target)",
+    "resolvable": true
+   },
+   {
+    "scope": "Lupine Ferocity's Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket, gated to the Lupine Ferocity Key Passive buff (S10_Amulet_Unique_Druid_101); possessive prefix is a buff-condition, not a separate path \u2014 resolves to Critical Strike",
+    "resolvable": true
+   },
+   {
+    "scope": "Summon",
+    "category": "skill_tag",
+    "d4data_target": "cross-class (legendary_necro_136, Necromancer Summon tag) \u2014 caught only via Generic-style classFilter overlap; Druid analogue is Companion, not Summon",
+    "resolvable": true
+   },
+   {
+    "scope": "Stored",
+    "category": "unresolvable",
+    "d4data_target": "?",
+    "resolvable": false
+   },
+   {
+    "scope": "This",
+    "category": "unresolvable",
+    "d4data_target": "?",
+    "resolvable": false
+   },
+   {
+    "scope": "Rapid Fire",
+    "category": "specific_skill",
+    "d4data_target": "Rogue_RapidFire (cross-class Rogue unique 2HBow_Unique_Rogue_001; not a Druid skill, Generic classFilter overlap)",
+    "resolvable": true
+   },
+   {
+    "scope": "Upheaval",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_Upheaval (cross-class Barb unique 2HMace_Unique_Barb_001; not a Druid skill)",
+    "resolvable": true
+   }
+  ],
+  "Barbarian": [
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Multiplicative_Crit_Damage_Percent (op-7 global crit-dmg mult bucket); standard gear crit sums into Bucketed_Multiplicative_Crit_Damage additive bucket. Descs say 'Critical Strike Damage' (Grandfather, 2HSword_Unique_Generic_001, Ring_Unique_Barb_100).",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strikes",
+    "category": "bucket",
+    "d4data_target": "Multiplicative_Crit_Damage_Percent \u2014 'Critical Strikes deal [x] increased damage' (Amulet_Unique_Generic_101 per-Overpower; S05_BSK_Generic_009). Same crit-damage bucket; plural is same path.",
+    "resolvable": true
+   },
+   {
+    "scope": "Fire",
+    "category": "damage_type",
+    "d4data_target": "Fire element -> Multiplicative_Damage_Type_Percent_Bonus[Fire] (Helm_Unique_Barb_101 x1/x2, legendary_burningUser_001_x2).",
+    "resolvable": true
+   },
+   {
+    "scope": "Vulnerable",
+    "category": "bucket",
+    "d4data_target": "Multiplicative_Vulnerable_Health_Damage_Bonus (op-7 vuln mult bucket); confirmed by Talisman_SealAffix_Set_Barbarian_04_VulnerableDamage formula being literally this attr.",
+    "resolvable": true
+   },
+   {
+    "scope": "Overpower",
+    "category": "bucket",
+    "d4data_target": "Overpower-damage bucket -> Overpower_Damage_Bonus_Per_Stack / Multiplicative_Overpower_Damage (legendary_barb_104 'increased Overpower damage').",
+    "resolvable": true
+   },
+   {
+    "scope": "Bleeding",
+    "category": "damage_type",
+    "d4data_target": "Bleed DoT -> Multiplicative_DOT_DPS_Bonus_Percent_Per_Damage_Type (Talisman_SealAffix_Set_Barbarian_04_BleedDamage formula). DoT damage-type (Bleeding) member.",
+    "resolvable": true
+   },
+   {
+    "scope": "Basic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Basic (tag GBID -954965341, group 56) \u2014 embedded in Talisman_SealAffix_Set_Barbarian_03_BasicSkillDamage formula Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-954965341).",
+    "resolvable": true
+   },
+   {
+    "scope": "Core",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Core (tag, group 56) \u2014 Amulet_Unique_Barb_104_x2 'Core or Weapon Mastery'.",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate (tag, group 56) \u2014 legendary_generic_126 'Ultimate damage'.",
+    "resolvable": true
+   },
+   {
+    "scope": "Ancient",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Ancient (tag GBID -2005545408, group 56) \u2014 Talisman_SealAffix_Set_Barbarian_05_AncientSkillDamage formula Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-2005545408).",
+    "resolvable": true
+   },
+   {
+    "scope": "Weapon Mastery",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Weapon_Mastery (tag GBID -2052962417, group 56) \u2014 Talisman_SealAffix_Set_Barbarian_03_WeaponMasteryDamage formula. Covers DeathBlow/Rupture/SteelGrasp.",
+    "resolvable": true
+   },
+   {
+    "scope": "Brawling",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Brawling (tag, group 56) \u2014 legendary_barb_020 'increased Brawling Skill damage'. Covers Charge/Leap/Kick.",
+    "resolvable": true
+   },
+   {
+    "scope": "or Kick",
+    "category": "specific_skill",
+    "d4data_target": "MULTI-SKILL list mis-captured: full clause 'Charge, Leap, or Kick' -> {Barbarian_Charge 204662, Barbarian_Leap 196545, Barbarian_Kick 199516} (group 29). #1 grabbed only the comma-list TAIL 'or Kick' = Barbarian_Kick. Full list = the Brawling-tag skill set.",
+    "resolvable": true
+   },
+   {
+    "scope": "Upheaval",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_Upheaval (power SNO 202484, group 29) \u2014 2HMace_Unique_Barb_001.",
+    "resolvable": true
+   },
+   {
+    "scope": "Hammer of the Ancients",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_HammeroftheAncients (power SNO 213673, group 29) \u2014 Chest_Unique_Barb_102_x2.",
+    "resolvable": true
+   },
+   {
+    "scope": "Iron Maelstrom",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_IronMaelstrom (power SNO 217175, group 29) \u2014 Amulet_Unique_Barb_101_x2.",
+    "resolvable": true
+   },
+   {
+    "scope": "Ground Stomp's",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_GroundStomp (power SNO 186358, group 29) \u2014 Boots_Unique_Barb_100_x2 possessive. Strip trailing 's to resolve.",
+    "resolvable": true
+   },
+   {
+    "scope": "Mighty Throw",
+    "category": "specific_skill",
+    "d4data_target": "X1_Barbarian_WeaponThrow (Mighty Throw's internal power name; no Barbarian_MightyThrow file exists) \u2014 legendary_barb_117_x1. Needs display-name->internal-name alias.",
+    "resolvable": true
+   },
+   {
+    "scope": "Earthquakes",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_Earthquake (power SNO 1031902, group 29) \u2014 legendary_barb_117. Plural->singular normalize.",
+    "resolvable": true
+   },
+   {
+    "scope": "or Dust Devils",
+    "category": "specific_skill",
+    "d4data_target": "MULTI-SKILL list mis-captured: full clause 'Iron Shrapnel, Earthquakes, or Dust Devils' -> {Barbarian_IronShrapnel 2503081, Barbarian_Earthquake 1031902, Barbarian_DustDevils 1031625} (group 29). legendary_barb_006_x2. #1 grabbed only tail 'or Dust Devils' = Barbarian_DustDevils.",
+    "resolvable": true
+   },
+   {
+    "scope": "Rupture",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_Rupture (power SNO 215027, group 29) \u2014 Talisman_SealAffix_Set_Barbarian_04_RuptureDamage formula Multiplicative_Power_Damage_Percent_Bonus(215027) embeds the SNO directly.",
+    "resolvable": true
+   },
+   {
+    "scope": "Berserking's",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 Amulet_Unique_Barb_102_x2 'Berserking's damage bonus is increased by [x]'. Scales the Berserk BUFF's own damage-bonus magnitude (Barbarian_Proc_Berserk SNO 213812), a mult-on-a-mult, NOT a damage path the player deals. No bucket/tag/skill target \u2014 LIST, never multiply globally.",
+    "resolvable": false
+   },
+   {
+    "scope": "Burning",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 on 2HMace_Unique_Barb_001 'Burning enemies' is an ENEMY-STATE condition, not a player damage path; the other 'Burning' hits are cross-class leakage (legendary_sorc_100/102). Maps to no player damage member \u2014 LIST as conditional.",
+    "resolvable": false
+   },
+   {
+    "scope": "Skills",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 1HSword_Unique_Barb_101 'your Skills deal [x] per point of Fury'. Generic 'Skills' == global; _clean_scope should null it. Per-resource (per point of Fury) pricing dominates; treat as global/None, not a skill-tag.",
+    "resolvable": false
+   },
+   {
+    "scope": "Stored",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 s01_orb_rare_generic_002: dangling qualifier capture ('stored ... damage'), not a damage path. Garbage scope -> should be None (global) or listed.",
+    "resolvable": false
+   },
+   {
+    "scope": "Fire Skill Casts",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 legendary_fireUser_001_x2 'your Fire Skill Casts deal [x]'. Barbarian has no native Fire skill tag; fires only with Fire conversion active (Helm_Unique_Barb_101). Fire-element + cast hybrid with no clean Barb tag/element member absent conversion context \u2014 LIST conditionally.",
+    "resolvable": false
+   },
+   {
+    "scope": "Strike Chance and Critical Strike",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 legendary_barb_025 merged-bracket artifact: scope conflates crit-CHANCE (non-damage) + crit-DAMAGE. As a STRING it is unresolvable; #2 must split it, drop crit-chance, and resolve the crit-damage half to the crit bucket scoped to Whirlwind (see multi_bracket_chains).",
+    "resolvable": false
+   },
+   {
+    "scope": "next Agility / Pyromancy / Fireball / Hydra / Lightning Spear / Earth Spike / Lightning Bolts / Shred / Crackling Energy / Rapid Fire / Shadow / Shadow and Cold / Desecrated Ground / Summon / Disciple / Judicator / Zealot / Vulnerable enemies",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 CROSS-CLASS LEAKAGE: from legendary_sorc_*/necro_*/druid_*/paladin_*/rogue_* uniques whose broad fAllowedForPlayerClass arrays include Barbarian but reference non-Barb skills/keywords (Fireball/Hydra=Sorc, Shred=Druid, Zealot=Paladin, RapidFire=Rogue, etc.). For a Barbarian decompose these are NOT equippable damage paths \u2014 filter OUT before resolution (or list as cross-class, never multiply).",
+    "resolvable": false
+   }
+  ],
+  "Rogue": [
+   {
+    "scope": "Marksman",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Marksman",
+    "resolvable": true
+   },
+   {
+    "scope": "Cutthroat",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Cutthroat",
+    "resolvable": true
+   },
+   {
+    "scope": "Trap",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Trap",
+    "resolvable": true
+   },
+   {
+    "scope": "Grenade",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Grenade",
+    "resolvable": true
+   },
+   {
+    "scope": "Trap and Grenade",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Trap + Skill_Grenade (compound; apply union)",
+    "resolvable": true
+   },
+   {
+    "scope": "Core",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Core",
+    "resolvable": true
+   },
+   {
+    "scope": "Basic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Basic",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate",
+    "resolvable": true
+   },
+   {
+    "scope": "Agility",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Agility",
+    "resolvable": true
+   },
+   {
+    "scope": "Imbuement",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Imbuements",
+    "resolvable": true
+   },
+   {
+    "scope": "Shade",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Shade",
+    "resolvable": true
+   },
+   {
+    "scope": "Reload",
+    "category": "skill_tag",
+    "d4data_target": "Keyword_Reload",
+    "resolvable": true
+   },
+   {
+    "scope": "Stun Grenades",
+    "category": "skill_tag",
+    "d4data_target": "Subpower_StunGrenades",
+    "resolvable": true
+   },
+   {
+    "scope": "Arrow Storms",
+    "category": "skill_tag",
+    "d4data_target": "Subpower_ArrowStorm",
+    "resolvable": true
+   },
+   {
+    "scope": "Rapid Fire",
+    "category": "specific_skill",
+    "d4data_target": "Rogue_RapidFire",
+    "resolvable": true
+   },
+   {
+    "scope": "Dance of Knives",
+    "category": "specific_skill",
+    "d4data_target": "Rogue_DanceOfKnives",
+    "resolvable": true
+   },
+   {
+    "scope": "Death Trap",
+    "category": "specific_skill",
+    "d4data_target": "Rogue_DeathTrap",
+    "resolvable": true
+   },
+   {
+    "scope": "Smoke Grenade's",
+    "category": "specific_skill",
+    "d4data_target": "Rogue_SmokeBomb",
+    "resolvable": true
+   },
+   {
+    "scope": "Cold",
+    "category": "damage_type",
+    "d4data_target": "Cold (element)",
+    "resolvable": true
+   },
+   {
+    "scope": "Shadow",
+    "category": "damage_type",
+    "d4data_target": "Shadow (element)",
+    "resolvable": true
+   },
+   {
+    "scope": "Poison",
+    "category": "damage_type",
+    "d4data_target": "Poison (element)",
+    "resolvable": true
+   },
+   {
+    "scope": "Physical",
+    "category": "damage_type",
+    "d4data_target": "Physical (element)",
+    "resolvable": true
+   },
+   {
+    "scope": "Non-Physical",
+    "category": "damage_type",
+    "d4data_target": "all non-Physical elements (Cold+Shadow+Poison+Fire+Lightning); compound element scope",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket (Crit_Damage / Multiplicative_Crit_Damage_Percent families)",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strikes",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket (Crit_Damage family) \u2014 same as 'Critical Strike', plural variant",
+    "resolvable": true
+   },
+   {
+    "scope": "Vulnerable",
+    "category": "bucket",
+    "d4data_target": "Vulnerable bucket (Vulnerable_Health_Damage_Bonus / Multiplicative_ twin)",
+    "resolvable": true
+   },
+   {
+    "scope": "Stored",
+    "category": "unresolvable",
+    "d4data_target": "?",
+    "resolvable": false
+   },
+   {
+    "scope": "Knocked Down",
+    "category": "unresolvable",
+    "d4data_target": "? (enemy-state conditional, no damage-path target \u2014 list, do not multiply globally)",
+    "resolvable": false
+   },
+   {
+    "scope": "Inner Sight (marked enemies)",
+    "category": "unresolvable",
+    "d4data_target": "? (target-mark conditional; no damage bucket \u2014 list)",
+    "resolvable": false
+   }
+  ],
+  "Necromancer": [
+   {
+    "scope": "Blood Lance",
+    "category": "specific_skill",
+    "d4data_target": "Necromancer_BloodLance",
+    "resolvable": true
+   },
+   {
+    "scope": "Bone Spirit",
+    "category": "specific_skill",
+    "d4data_target": "Necromancer_BoneSpirit",
+    "resolvable": true
+   },
+   {
+    "scope": "Corpse Explosion",
+    "category": "specific_skill",
+    "d4data_target": "Necromancer_CorpseExplosion",
+    "resolvable": true
+   },
+   {
+    "scope": "Sever",
+    "category": "specific_skill",
+    "d4data_target": "Necromancer_Sever",
+    "resolvable": true
+   },
+   {
+    "scope": "Bone",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Bone",
+    "resolvable": true
+   },
+   {
+    "scope": "Blood",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Blood",
+    "resolvable": true
+   },
+   {
+    "scope": "Corpse",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Corpse",
+    "resolvable": true
+   },
+   {
+    "scope": "Basic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Basic",
+    "resolvable": true
+   },
+   {
+    "scope": "Core",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Core",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate",
+    "resolvable": true
+   },
+   {
+    "scope": "Minion",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Minion (alt Search_Minion)",
+    "resolvable": true
+   },
+   {
+    "scope": "Summon",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Minion (token Skill_Primary_Summoning, display 'Summon')",
+    "resolvable": true
+   },
+   {
+    "scope": "Summons",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Minion (= 'Summon'/'Minion' family; plural same target)",
+    "resolvable": true
+   },
+   {
+    "scope": "Darkness",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Shadow (d4data token whose display name IS 'Darkness' = Necro Shadow+Cold skill family)",
+    "resolvable": true
+   },
+   {
+    "scope": "Desecrated Ground",
+    "category": "skill_tag",
+    "d4data_target": "Subpower_DesecratedGround",
+    "resolvable": true
+   },
+   {
+    "scope": "Shadow",
+    "category": "damage_type",
+    "d4data_target": "Shadow element (attr family Damage_Type_Percent_Bonus / Multiplicative_Damage_Type_Percent_Bonus, type=Shadow; also Skill_Shadow imbue)",
+    "resolvable": true
+   },
+   {
+    "scope": "Cold",
+    "category": "damage_type",
+    "d4data_target": "Cold element (Damage_Type_Percent_Bonus / Multiplicative_*, type=Cold; Cold_Imbued_Skill_Damage_Percent_Bonus)",
+    "resolvable": true
+   },
+   {
+    "scope": "Physical",
+    "category": "damage_type",
+    "d4data_target": "Physical element (Damage_Type_Percent_Bonus, type=Physical; cf. NonPhysical_Damage_Percent_Bonus)",
+    "resolvable": true
+   },
+   {
+    "scope": "Shadow and Cold",
+    "category": "damage_type",
+    "d4data_target": "Shadow + Cold (compound: SPLIT into two damage_type targets, both elements; not a single path)",
+    "resolvable": true
+   },
+   {
+    "scope": "Corrupting and Frostbite",
+    "category": "damage_type",
+    "d4data_target": "Corrupting (Shadow-DOT keyword, ~Search_ShadowDOT) + Frostbite (Cold/Chill keyword, Keyword_Chill_Frozen) (compound: SPLIT; both are conditional-DoT keyword scopes, only partially element-resolvable)",
+    "resolvable": false
+   },
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket (Crit_Damage_Percent additive / Multiplicative_Crit_Damage_Percent op-7)",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strikes",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket (plural -> same Crit_Damage bucket)",
+    "resolvable": true
+   },
+   {
+    "scope": "Stored",
+    "category": "unresolvable",
+    "d4data_target": "?",
+    "resolvable": false
+   },
+   {
+    "scope": "Fireball",
+    "category": "specific_skill",
+    "d4data_target": "Sorcerer_Fireball (cross-class leakage: all-class-true classFilter on a Sorc unique; not a Necro path)",
+    "resolvable": true
+   },
+   {
+    "scope": "Rapid Fire",
+    "category": "specific_skill",
+    "d4data_target": "Rogue_RapidFire (cross-class leakage: all-class classFilter on a Rogue unique; not a Necro path)",
+    "resolvable": true
+   },
+   {
+    "scope": "Upheaval",
+    "category": "specific_skill",
+    "d4data_target": "Barbarian_Upheaval (cross-class leakage: all-class classFilter on a Barb unique; not a Necro path)",
+    "resolvable": true
+   }
+  ],
+  "Spiritborn": [
+   {
+    "scope": "Centipede",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Spirit_Soil",
+    "resolvable": true
+   },
+   {
+    "scope": "Eagle",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Spirit_Sky",
+    "resolvable": true
+   },
+   {
+    "scope": "Gorilla",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Spirit_Forest",
+    "resolvable": true
+   },
+   {
+    "scope": "Jaguar",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Spirit_Plains",
+    "resolvable": true
+   },
+   {
+    "scope": "Incarnate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Incarnate",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate",
+    "resolvable": true
+   },
+   {
+    "scope": "Potency",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Potency",
+    "resolvable": true
+   },
+   {
+    "scope": "Poison",
+    "category": "damage_type",
+    "d4data_target": "eDamageType=4 (Poison)",
+    "resolvable": true
+   },
+   {
+    "scope": "Lightning",
+    "category": "damage_type",
+    "d4data_target": "eDamageType=2 (Lightning)",
+    "resolvable": true
+   },
+   {
+    "scope": "Pestilent Swarms",
+    "category": "specific_skill",
+    "d4data_target": "Spiritborn_Swarm",
+    "resolvable": true
+   },
+   {
+    "scope": "Soar",
+    "category": "specific_skill",
+    "d4data_target": "Spiritborn_Soar_Override",
+    "resolvable": true
+   },
+   {
+    "scope": "Rushing Claw",
+    "category": "specific_skill",
+    "d4data_target": "S12_Wanderer_Spiritborn_RushingClaw",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Critical Strike Damage (crit-damage bucket; per-Vigor coeff)",
+    "resolvable": true
+   },
+   {
+    "scope": "Vulnerable",
+    "category": "bucket",
+    "d4data_target": "Multiplicative_Vulnerable_Health_Damage_Bonus (op-7)",
+    "resolvable": true
+   },
+   {
+    "scope": "Skills",
+    "category": "unresolvable",
+    "d4data_target": "?",
+    "resolvable": false
+   },
+   {
+    "scope": "None",
+    "category": "bucket",
+    "d4data_target": "global (additive/x-mult player-output, no scope)",
+    "resolvable": true
+   }
+  ],
+  "Paladin": [
+   {
+    "scope": "None (global/unscoped)",
+    "category": "bucket",
+    "d4data_target": "global multiplicative bucket (no damage-path restriction; e.g. Gloves_Unique_Paladin_002 'increased damage to Unstoppable enemies', Amulet_Unique_Paladin_003) \u2014 apply to whole multiplicative chain",
+    "resolvable": true
+   },
+   {
+    "scope": "Blessed Hammer",
+    "category": "specific_skill",
+    "d4data_target": "Paladin_BlessedHammer",
+    "resolvable": true
+   },
+   {
+    "scope": "Blessed Shield",
+    "category": "specific_skill",
+    "d4data_target": "Paladin_BlessedShield",
+    "resolvable": true
+   },
+   {
+    "scope": "Shield Bash",
+    "category": "specific_skill",
+    "d4data_target": "Paladin_ShieldBash",
+    "resolvable": true
+   },
+   {
+    "scope": "Spear of the Heavens",
+    "category": "specific_skill",
+    "d4data_target": "Paladin_SpearOfTheHeavens",
+    "resolvable": true
+   },
+   {
+    "scope": "Zeal",
+    "category": "specific_skill",
+    "d4data_target": "Paladin_Zeal",
+    "resolvable": true
+   },
+   {
+    "scope": "Advance",
+    "category": "specific_skill",
+    "d4data_target": "Paladin_Advance_lunge",
+    "resolvable": true
+   },
+   {
+    "scope": "Judgement",
+    "category": "specific_skill",
+    "d4data_target": "Keyword_Judgement (Judgement is the Judicator Oath debuff/spear set; GBID Keyword_Judgement + Judgement_Spears, no single Paladin_Judgement.pow.json \u2014 resolves to the Judgement keyword/skill, not a lone power SNO)",
+    "resolvable": true
+   },
+   {
+    "scope": "Wing Strike",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 no Paladin_WingStrike power file exists in the Paladin_ power set (Arbiter-form attack, sub-power not captured). LIST, do not multiply.",
+    "resolvable": false
+   },
+   {
+    "scope": "Falling Star",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 only Mount_Dismount_PALADIN_FALLINGSTAR / S12_Wanderer_Paladin_FallingStar exist; no clean main-skill Paladin_FallingStar.pow.json in the graph's Paladin_ set. LIST, do not multiply.",
+    "resolvable": false
+   },
+   {
+    "scope": "Zealot",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Zealot (7 carriers: Advance_lunge, Offensive_Aura, PreTrailZeal, Sacrifice, Trinity, ...)",
+    "resolvable": true
+   },
+   {
+    "scope": "Juggernaut",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Juggernaut (9 carriers: Punish, ShieldBash, ShieldCharge, Fortress, Defensive_Aura, ...)",
+    "resolvable": true
+   },
+   {
+    "scope": "Disciple",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Disciple (5 carriers: Brandish, Condemn, Impale, Disciple_of_Justice, ...)",
+    "resolvable": true
+   },
+   {
+    "scope": "Judicator",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 NO Skill_Judicator tag on any power file. Judicator is an Oath/archetype only (GBID Archetype_Paladin_Judicator_Signature/Support, Paladin_Offensive_Judicator). Cannot resolve to an engine skill-tag damage path. LIST, do not multiply.",
+    "resolvable": false
+   },
+   {
+    "scope": "Justice",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Justice (slot family: Condemn, Consecration, Purify, SpearOfTheHeavens) \u2014 NOTE soft: no Skill_Justice family tag exists; 'Justice Skills' best-maps to the Skill_Primary_Justice slot. Ambiguous vs the Justice talent branch.",
+    "resolvable": true
+   },
+   {
+    "scope": "Core",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Core (slot tag: BlessedHammer, BlessedShield, ShieldBash, Impale, PreTrailZeal)",
+    "resolvable": true
+   },
+   {
+    "scope": "Basic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Basic (slot tag: Advance_lunge, Brandish, Punish, StormBolt, Zeal)",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate (slot tag: HeavensFury, Fortress, Disciple_of_Justice, Trinity)",
+    "resolvable": true
+   },
+   {
+    "scope": "Holy",
+    "category": "damage_type",
+    "d4data_target": "element 6 (Holy); Multiplicative_Damage_Type_Percent_Bonus(6) \u2014 confirmed via Talisman_SealAffix_Set_Paladin_03_HolyDamage and dmgtype=6 on Divine skills",
+    "resolvable": true
+   },
+   {
+    "scope": "Physical",
+    "category": "damage_type",
+    "d4data_target": "element 0 (Physical); Multiplicative_Damage_Type_Percent_Bonus(0) \u2014 confirmed via Talisman_SealAffix_Set_Paladin_02_PhysicalDamage",
+    "resolvable": true
+   },
+   {
+    "scope": "Holy and Fire",
+    "category": "damage_type",
+    "d4data_target": "compound: element 6 (Holy) + element 1 (Fire) \u2014 legendary_paladin_082; resolves to a UNION of two element paths (Multiplicative_Damage_Type_Percent_Bonus(6) AND (1)). Conservatively list as a 2-element scope, not a global mult.",
+    "resolvable": true
+   },
+   {
+    "scope": "Lightning's",
+    "category": "damage_type",
+    "d4data_target": "element 2 (Lightning) \u2014 Gloves_Unique_Paladin_001 'This Lightning's damage'; converted-CC-repeat damage, scoped to Lightning element. Also per-second/per-CC gated so per_unit-listed.",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket -> Multiplicative_Crit_Damage_Percent (op-7) when phrased 'Critical Strike Damage'; multiplies crit-damage component only",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strikes",
+    "category": "bucket",
+    "d4data_target": "Critical Strike bucket (same as 'Critical Strike'); 'your Critical Strikes deal X increased damage' = crit-damage multiplier. Amulet_Unique_Generic_101 also per-stack-of-Overpower so per_unit-listed.",
+    "resolvable": true
+   },
+   {
+    "scope": "Vulnerable",
+    "category": "bucket",
+    "d4data_target": "Vulnerable bucket -> Multiplicative_Vulnerable_Health_Damage_Bonus (op-7); multiplies the vulnerable component only",
+    "resolvable": true
+   },
+   {
+    "scope": "Stored",
+    "category": "unresolvable",
+    "d4data_target": "? \u2014 s01_orb_rare_generic_002 'Stored damage' is an absorbed-then-erupt mechanic, not a class damage path. Per-second gated. LIST, do not multiply.",
+    "resolvable": false
+   }
+  ],
+  "Warlock": [
+   {
+    "scope": "Demonology",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Demonology (GBID group 56; confirmed via seal Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(850110203))",
+    "resolvable": true
+   },
+   {
+    "scope": "Abyss",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Abyss (GBID group 56; seal id 1780419200)",
+    "resolvable": true
+   },
+   {
+    "scope": "Hellfire",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Hellfire (GBID group 56; seal id 1835365385)",
+    "resolvable": true
+   },
+   {
+    "scope": "Occult",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Occult (GBID group 56; seal id 3467551624 / -827415672 unsigned)",
+    "resolvable": true
+   },
+   {
+    "scope": "Sigil",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Sigil (GBID group 56; seal id 3360437049 / -934530247 unsigned; also primary_tag on Warlock_SigilOf* powers)",
+    "resolvable": true
+   },
+   {
+    "scope": "Lesser Demon",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Lesser_Demon (GBID group 56; seal id 2004895518)",
+    "resolvable": true
+   },
+   {
+    "scope": "Soul Shard",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_SoulShard (GBID group 56; seal id 1948798998; primary_tag on the Command_*_Demon powers)",
+    "resolvable": true
+   },
+   {
+    "scope": "Basic",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Basic (primary_tag; carries Warlock_BrimstoneOrb / HexCast / TailWhip / etc.)",
+    "resolvable": true
+   },
+   {
+    "scope": "Ultimate",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Ultimate (primary_tag; Warlock_ArchDemon / Doombringer / HellStorm / UltimateDemon)",
+    "resolvable": true
+   },
+   {
+    "scope": "Core",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Core (primary_tag; Warlock_BurningSkull / ChainLash / Fissure / ShadowShred / DemonicBombard) -- scope recovered from '...with a Core Skill' clause on 2HSword_Unique_Warlock_001, currently dropped to None by #1",
+    "resolvable": true
+   },
+   {
+    "scope": "Archfiend",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Archfiend (primary_tag; the Demonform Variant skills -- Warlock_DemonicGrasp / DemonicSlash / Demonic_Breath / Demonic_Drain)",
+    "resolvable": true
+   },
+   {
+    "scope": "Summon",
+    "category": "skill_tag",
+    "d4data_target": "Skill_Primary_Summoning (Warlock carries it on Command_*_Demon powers; scope originates from cross-class legendary_necro_136 'increased Summon damage' bleeding in via classFilter[7])",
+    "resolvable": true
+   },
+   {
+    "scope": "Brimstones",
+    "category": "skill_tag",
+    "d4data_target": "Keyword_Brimstone (tag family for the Brimstone projectiles; spawned by Warlock_BrimstoneOrb / Brimstone powers) -- skill_tag rather than one power SNO",
+    "resolvable": true
+   },
+   {
+    "scope": "Fire",
+    "category": "damage_type",
+    "d4data_target": "Fire element (eDamageType=1; confirmed via seal Multiplicative_Damage_Type_Percent_Bonus(1) and Search_Fire skill tag)",
+    "resolvable": true
+   },
+   {
+    "scope": "Shadow",
+    "category": "damage_type",
+    "d4data_target": "Shadow element (eDamageType=5; seal Multiplicative_Damage_Type_Percent_Bonus(5) and Search_Shadow skill tag)",
+    "resolvable": true
+   },
+   {
+    "scope": "Critical Strike",
+    "category": "bucket",
+    "d4data_target": "damage_additive bucket (the op-0 Bucketed_Multiplicative crit-damage gear pool -- NOT a separate global x; from cross-class S10_2HBow_Unique_Rogue_001 leaking via classFilter[7])",
+    "resolvable": true
+   },
+   {
+    "scope": "Dread Claws",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_ShadowShred (resolved via tag Skill_Warlock_DreadClaws -- a Demonform Variant rename of Shadow Shred)",
+    "resolvable": true
+   },
+   {
+    "scope": "Hell Fracture",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_Fissure (via tag Skill_Warlock_HellFracture)",
+    "resolvable": true
+   },
+   {
+    "scope": "Hellion Sting",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_TailWhip (via tag Skill_Warlock_HellionSting)",
+    "resolvable": true
+   },
+   {
+    "scope": "Rampage",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_DemonicSlash (via tag Skill_Warlock_Rampage)",
+    "resolvable": true
+   },
+   {
+    "scope": "Tyrant's Grasp",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_DemonicGrasp (via tag Skill_Warlock_TyrantsGrasp)",
+    "resolvable": true
+   },
+   {
+    "scope": "Profane Sentinel",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_Demonic_Drain (via tag Skill_Warlock_ProfaneSentinel)",
+    "resolvable": true
+   },
+   {
+    "scope": "Sigil of Subversion",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_SigilOfShadows (via tag Skill_Warlock_SigilOfSubversion)",
+    "resolvable": true
+   },
+   {
+    "scope": "Sigil of Summons",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_SigilOfSummons (via tag Skill_Warlock_SigilOfSummons / power file Warlock_SigilOfSummons)",
+    "resolvable": true
+   },
+   {
+    "scope": "Doom",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_HexCast (via tag Skill_Warlock_Doom -- Doom is the Hex doom mechanic; NOT Warlock_Doombringer, which is Apocalypse)",
+    "resolvable": true
+   },
+   {
+    "scope": "Bombardment",
+    "category": "specific_skill",
+    "d4data_target": "Warlock_DemonicBombard (via tag Skill_Warlock_Bombardment)",
+    "resolvable": true
+   },
+   {
+    "scope": "Hell Fracture-class named demons (Abodian)",
+    "category": "unresolvable",
+    "d4data_target": "? -- 'Abodian' (Boots_Unique_Warlock_002) is a unique commandable-demon summon; no power file under the Warlock_ prefix, no Skill_Warlock_Abodian tag. Pet/summon SNO, list-only.",
+    "resolvable": false
+   },
+   {
+    "scope": "Laalish",
+    "category": "unresolvable",
+    "d4data_target": "? -- Helm_Unique_Warlock_004 unique summon ('Command Laalish'); no Warlock_ power file / tag. Summon SNO, list-only.",
+    "resolvable": false
+   },
+   {
+    "scope": "Command Fallen",
+    "category": "unresolvable",
+    "d4data_target": "? -- Helm_Unique_Warlock_003 (Evade->Lunatic mechanic / Command Fallen); maps loosely to Warlock_Summon_Lunatic but the captured scope is a mechanic name, not a clean skill token. List-only until disambiguated.",
+    "resolvable": false
+   },
+   {
+    "scope": "Fire Skill Casts",
+    "category": "unresolvable",
+    "d4data_target": "? -- from cross-class legendary_fireUser_001_x2 (classFilter[7] bleed). Grammar artifact: real intent is Fire damage-type, but the captured string 'Fire Skill Casts' is a cast-event scope with no matching tag. List-only (the cleaner 'Fire' damage_type scope already covers the element).",
+    "resolvable": false
+   },
+   {
+    "scope": "Rapid Fire",
+    "category": "unresolvable",
+    "d4data_target": "? -- cross-class Rogue skill (2HBow_Unique_Rogue_001) leaking via classFilter[7]; not a Warlock power. List-only / drop on class filter.",
+    "resolvable": false
+   },
+   {
+    "scope": "Upheaval",
+    "category": "unresolvable",
+    "d4data_target": "? -- cross-class Barbarian skill (2HMace_Unique_Barb_001) leaking via classFilter[7]; not Warlock. List-only / drop.",
+    "resolvable": false
+   },
+   {
+    "scope": "Fireball",
+    "category": "unresolvable",
+    "d4data_target": "? -- cross-class Sorcerer skill (2HStaff_Unique_Sorc_002) leaking via classFilter[7]; not Warlock. List-only / drop.",
+    "resolvable": false
+   },
+   {
+    "scope": "Stored",
+    "category": "unresolvable",
+    "d4data_target": "? -- from cross-class s01_orb_rare_generic_002; 'Stored' is a determiner-fragment grammar artifact (_clean_scope mis-capture), not a damage path. List-only.",
+    "resolvable": false
+   },
+   {
+    "scope": "None",
+    "category": "unresolvable",
+    "d4data_target": "global -- 34 Warlock mults have scope=None (truly global 'all damage' shapes like legendary_generic_135_x2, legendary_warlock_005/012, plus the per-skill Variant uniques whose skill name sits far from the bracket -- e.g. 1HSword_Unique_Warlock_001 Blazing Scream, Pants_Unique_Warlock_001 Wall of Agony -- where the oblique subject wasn't recovered). Genuinely-global ones multiply globally; the unrecovered-skill ones should be LISTED, not globally multiplied.",
+    "resolvable": false
+   }
+  ]
+ }
+}

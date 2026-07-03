@@ -1,0 +1,8 @@
+{
+  "name": "d4-research",
+  "version": "0.1.0",
+  "description": "Authoritative Diablo 4 assistant — knowledge base, hybrid retrieval, build validation, damage simulation, and theorycraft loop. Bundles two skills (d4-research, d4-theorycraft) that route to the d4-research MCP server.",
+  "author": {
+    "name": "Phil Hudson"
+  }
+}

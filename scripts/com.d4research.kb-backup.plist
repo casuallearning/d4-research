@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.d4research.kb-backup</string>
+  <key>ProgramArguments</key><array>
+    <string>/bin/bash</string>
+    <string>/path/to/d4Research/scripts/kb_backup.sh</string>
+  </array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/path/to/logs/d4research/kb-backup.log</string>
+  <key>StandardErrorPath</key><string>/path/to/logs/d4research/kb-backup.log</string>
+</dict></plist>

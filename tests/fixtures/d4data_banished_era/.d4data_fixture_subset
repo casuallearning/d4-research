@@ -1,0 +1,3 @@
+Immutable Banished-era CI fixture — pre-3.1.0 d4data for the calibration anchor.
+source: DiabloTools/d4data @ 8dac42148f (3.0.4.72271), whole-graph decompose surface of phil_ww_barb_2026-05_banished_era.json.
+FROZEN historical git ref — no staleness guard. Rebuild only if ERA_REF changes: `python scripts/make_ci_fixtures.py --era`.

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "d4-research": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/.venv/bin/python",
+      "args": ["-m", "d4_mcp.d4_research_server"],
+      "cwd": "${CLAUDE_PLUGIN_ROOT}"
+    }
+  }
+}

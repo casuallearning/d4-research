@@ -1,0 +1,3 @@
+Curated CI fixture subset of vendor/d4data — NOT the full corpus.
+source: DiabloTools/d4data @ 6de4d97763be573773bb2512c9439f3b73502a31
+Regenerate with `python scripts/make_ci_fixtures.py`.

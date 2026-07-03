@@ -1,0 +1,138 @@
+{
+  "class": "Paladin",
+  "_notes": "Phil's Zealot Divine Lance Paladin (LoH 3.0). Skeleton spec with TODOs for gear that hasn't dropped yet. Identity: Divine Lance converted to Zealot via Zealous Joust talent → Dauntless Faith 5/5 (Do or Die +CSD/stack, +200%[x] Zealot at 5-set, auto-Rally feedback) → Fanaticism Aura stacking via Aura Potency tempers (CC/AS per stack) → Zealot Oath (Fervor on cast, crit echoes). Damage aspects chase order: paladin_084, paladin_038, paladin_082, generic_135_x2.",
+  "items": [
+    {
+      "slot": "Helm",
+      "item_id": "TODO_helm",
+      "_target": "BiS: Heir of Perdition (Mythic, +80%[x] Mother's Favor). Fallback: rare with Fanaticism Aura Potency Tier3 temper.",
+      "affixes": [],
+      "tempers": [
+        {"affix_id": "Tempered_Special_Type_Aura_Paladin_Potency_Fanaticism_Tier3", "values": [0]}
+      ],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Chest",
+      "item_id": "TODO_chest",
+      "_target": "BiS: Tyrael's Might (Mythic — auto divine barrage at full Life, synergizes with Selig amulet). Fallback Mythic: Shroud of False Death (cheat-death, 300s CD). Fallback rare: Fanaticism Aura Potency Tier3 temper.",
+      "affixes": [],
+      "tempers": [
+        {"affix_id": "Tempered_Special_Type_Aura_Paladin_Potency_Fanaticism_Tier3", "values": [0]}
+      ],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Gloves",
+      "item_id": "TODO_gloves",
+      "_target": "Fists of Fate or rare with offensive temper. Aspect: legendary_paladin_084 (Zealot ×x doubled at 3+ Fervor).",
+      "affixes": [],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": "legendary_paladin_084",
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Pants",
+      "item_id": "TODO_pants",
+      "_target": "Arcadia Unique pants (per prior build) or rare with Fanaticism Aura Potency. Aspect: legendary_paladin_082 (Holy/Fire +x).",
+      "affixes": [],
+      "tempers": [
+        {"affix_id": "Tempered_Special_Type_Aura_Paladin_Potency_Fanaticism_Tier3", "values": [0]}
+      ],
+      "gems": [],
+      "aspect_id": "legendary_paladin_082",
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Boots",
+      "item_id": "TODO_boots",
+      "_target": "Flickerstep boots (Evade reduces ult CD) per prior build. Aspect: legendary_generic_135_x2 (channeling +x) IF Divine Lance is channeled.",
+      "affixes": [],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": "legendary_generic_135_x2",
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Amulet",
+      "item_id": "TODO_amulet",
+      "_target": "BiS: Melted Heart of Selig (Mythic) — Faith doubled, damage→Faith before Life, Max Life -75%. Synergizes with Tyrael's chest (keeps Life at 100% → Tyrael auto-barrage always fires). Banished Lord moves to a charm slot (4× Dauntless + 1× Banished Lord via Diamond Mind seal). Aspect on amulet: legendary_paladin_038 (CSD per Fervor stack).",
+      "affixes": [],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": "legendary_paladin_038",
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Ring1",
+      "item_id": "Ring_Unique_Generic_101",
+      "_target": "Ring of Starless Skies (Mythic) — per-resource-spent damage stacks.",
+      "affixes": [],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Ring2",
+      "item_id": "TODO_ring2",
+      "_target": "Open slot. Aspect: a damage [x] mult to be determined (could be a generic [x] or another paladin damage aspect).",
+      "affixes": [],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Weapon_Main",
+      "item_id": "TODO_weapon",
+      "_target": "Light's Rebuke (Flail unique) per prior build. Confirm LoH 3.0 mechanic.",
+      "affixes": [],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    },
+    {
+      "slot": "Weapon_Off",
+      "item_id": "TODO_shield",
+      "_target": "Herald of Zakarum (Shield unique) per prior build. Confirm LoH 3.0 mechanic.",
+      "affixes": [],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900, "legendary_rank": 16, "masterwork_rank": 25
+    }
+  ],
+  "skills": [
+    "Paladin_DivineLance",
+    "Paladin_Rally",
+    "Paladin_Defensive_Aura",
+    "Paladin_Offensive_Aura",
+    "Paladin_HolyShock_Aura",
+    "TODO_sixth_skill"
+  ],
+  "_skills_notes": "5 confirmed: Divine Lance (Zealot via Zealous Joust talent) + Rally + 3 auras (Defiance/Fanaticism/Holy Light). 6th slot open — candidates: defensive cooldown (Iron Skin equivalent), Smite for proc, or Disciple/Arbiter ult if Flickerstep CDR feedback works.",
+  "paragon_boards": [],
+  "glyphs": {},
+  "_glyph_priority_notes": "Highest-impact glyphs for this build (chase order): (1) Turf [Rare_014_Strength_Main] — Strength-scaling Close damage, ~944% at 4000 Str on board, the Wrath-equivalent for Paladin Strength builds; (2) Spirit [Rare_050_Willpower_Side] — Willpower-scaling CSD, ~150% CSD if you invest Willpower paragon nodes; (3) Outmatch [Rare_049_Strength_Main] — Damage while Healthy [x] mult chain entry; (4) Retribution [Rare_106_Strength_Main] — generic Damage [x] mult. Turf alone could close most of the gap to 1T per-tick target.",
+  "talisman_seal": [],
+  "_seal_notes": "BiS: Mythic Seal of the Diamond Mind (Talisman_Seal_MythicUnique_03) — 'Reduces Set bonus charm requirements by 1' lets Dauntless 5-set fire with only 4 charms, freeing 1 slot for Banished Lord. Solves the conflict between Dauntless's +200%[x] Zealot 5-set and Banished Lord's per-OP-stack CSD. Fallback: Sturdy Horadric Seal with Strength% affix.",
+  "talisman_charms": [
+    "Talisman_Charm_Set_Pala_02_01",
+    "Talisman_Charm_Set_Pala_02_02",
+    "Talisman_Charm_Set_Pala_02_03",
+    "Talisman_Charm_Set_Pala_02_04",
+    "Talisman_Charm_Unique_Amulet_Unique_Generic_101"
+  ],
+  "_charms_notes": "BiS: 4× Dauntless Faith (Pala_02) + 1× Banished Lord's Talisman, enabled by Diamond Mind seal reducing Dauntless's set requirement from 5 to 4. Dauntless 5-set bonus still fires (+200%[x] Zealot, Afterimages). Banished Lord adds: 4 OP stacks per 275 Faith spent, +12%[x] CSD per OP stack. Dauntless 2-set Do or Die +2.5%[x] CSD per stack max 25 stacks. 3-set auto-Rally at max stacks (self-sustaining loop).",
+  "technique": null,
+  "_technique_notes": "Paladin Weapon Expertise — TBD which one Phil picks (likely Flail or Shield expertise depending on what exists in LoH 3.0).",
+  "profile_skill_tree_data": {},
+  "profile_paragon_data": []
+}

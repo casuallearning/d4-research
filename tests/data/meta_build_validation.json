@@ -1,0 +1,406 @@
+{
+ "_meta": {
+  "source": "workflow wf_db882415-02d (8 ground + 8 verify agents, all grounded=true)",
+  "date": "2026-06-16",
+  "grounding": "docs/effect-graph/cross-class-rescore-2026-06-13.md + pit-leaderboard-groundtruth-2026-06-13.md; carries resolved to real d4data SNOs, adversarially verified"
+ },
+ "classes": [
+  {
+   "class_name": "Sorcerer",
+   "build": "Ball Lightning",
+   "win_condition": "crit-mult x instance-count x Boundless [x]",
+   "verdict": "agree",
+   "carry_signature": [
+    {
+     "mechanism": "crit-mult (Ball Lightning crit-strike-damage feedback)",
+     "sno": null,
+     "agent_call": "unresolved",
+     "status": "unresolved"
+    },
+    {
+     "mechanism": "instance-count (Ball Lightning orbit pulses / repeated hit instances per cast)",
+     "sno": null,
+     "agent_call": "unresolved",
+     "status": "unresolved"
+    },
+    {
+     "mechanism": "Boundless [x] (named [x] multiplier chain in win condition)",
+     "sno": null,
+     "agent_call": "unresolved",
+     "status": "unresolved"
+    },
+    {
+     "mechanism": "BL [x] damage focus \u2014 the ACTUAL catalog vehicle for the Ball Lightning multiplier chain",
+     "sno": "1HFocus_Unique_Sorc_100",
+     "agent_call": "remainder",
+     "status": "scored"
+    }
+   ],
+   "missed_mechanisms": [
+    "Boundless [x] / the Ball Lightning named [x] multiplier chain: the carrying [x] mult (1HFocus_Unique_Sorc_100, 'Ball Lightning deals [x] increased damage') is connected to Sorcerer_BallLightning in the graph but has bucket=None, so it lands in the unmodeled remainder and is never scored. Fix = bucket-assign desc_has_xmult affixes whose scope matches the build's win-condition skill (cross-class doc gap #1, named [x] chains).",
+    "instance-count engine (BL orbit pulse / multi-instance per cast): lives only in Sorcerer_BallLightning.script_formulas + payloads; PowerNodes carry no damage magnitude and the scorer reads no script-formula instance multiplier. The crit-rate -> instance-count loop is entirely invisible (cross-class doc gap #2).",
+    "crit-mult as a Sorc carry: no Sorcerer Lightning/Shock crit-strike-damage multiplicative affix exists in scan_damage_mults, and crit is bucketed additive post-PR-#57-59, so the crit-mult x instance-count feedback that actually carries BL cannot surface as a multiplicative nucleus.",
+    "Scorer still OP/Resolve-dominated: confirms roadmap 2a-2c wired the scope resolver into DECOMPOSE not the SCORER \u2014 per-class nucleus ranking unchanged (OP 26 generic #1, Resolve 16 cross-class leak #2). The Resolve #2 nucleus is a graph-hygiene bleed (Spiritborn_Gorilla_Passive / Paladin_Juggernaut into Sorcerer), doc gap #7 \u2014 should not appear on Sorc at all."
+   ],
+   "verdict_agent": "blind",
+   "verdict_prev": "blind"
+  },
+  {
+   "class_name": "Druid",
+   "build": "Companion/Wolf",
+   "win_condition": "Storms x Shepherds x Stampede x Accord x Ursine [x] chain (possessive aspects)",
+   "verdict": "partial",
+   "carry_signature": [
+    {
+     "mechanism": "Storms [x] (Storm's Companion \u2014 Wolf Companions deal [x] increased Lightning damage)",
+     "sno": "Pants_Unique_Druid_001",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Shepherds [x] (Storm Shepherd's Call set seal \u2014 [x] Storm Skill Damage per skill-tag)",
+     "sno": "Talisman_SealAffix_Set_Druid_03_Damage_Category_Storm",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Stampede [x] (aspect 'of the Stampede' \u2014 +1 Companion and Companion Skills deal [x] bonus ",
+     "sno": "Legendary_Druid_117",
+     "agent_call": "absent",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Accord [x] (Accord of the Wilds \u2014 Companion Skills +1 companion and deal [x] bonus damage)",
+     "sno": "Ring_Unique_Druid_04_x2",
+     "agent_call": "remainder",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "Ursine [x] (Might of the Ursine \u2014 [x] bonus damage per Resolve stack while in Werebear for",
+     "sno": "Ring_Unique_Druid_07_x2",
+     "agent_call": "remainder",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "Companion-count damage scaling [x] (Companion Skills deal additional [x] per Companion) \u2014 ",
+     "sno": "legendary_druid_080",
+     "agent_call": "absent",
+     "status": "remainder"
+    }
+   ],
+   "missed_mechanisms": [
+    "The entire Companion/Wolf [x] multiplier CHAIN \u2014 the model's scorer never ranks a Companion or Storm nucleus; its top-3 are Overpower/Resolve/Vulnerable (generic transplant package + cross-class leak), none of which is the Druid win condition.",
+    "Storm's Companion (Pants_Unique_Druid_001) Wolf-Lightning [x] \u2014 present in desc-mult catalog (DECOMPOSE) but unscored.",
+    "Storm Shepherd's Call set-seal [x] Storm Skill Damage (Talisman_SealAffix_Set_Druid_03) \u2014 scope-resolver landed in DECOMPOSE not SCORER, so set-tier [x] never reaches the nucleus ranking.",
+    "'of the Stampede' aspect (Legendary_Druid_117) +1 Companion / Companion [x] \u2014 fully absent from scored output.",
+    "Accord of the Wilds (Ring_Unique_Druid_04_x2) Companion [x] \u2014 parser even fails desc_has_xmult on the [Affix_Value_1*100|x%|] grammar form (descshapes phrase-grammar gap, roadmap fix #1).",
+    "Might of the Ursine (Ring_Unique_Druid_07_x2) Werebear/Resolve-stack [x] \u2014 SWEPT into the Resolve nucleus as a tagged_mechanic with bucket=None, NOT measured as a multiplier carry (gap #7 Resolve hygiene leak compounding gap #1)."
+   ],
+   "verdict_agent": "blind",
+   "verdict_prev": "blind"
+  },
+  {
+   "class_name": "Barbarian",
+   "build": "Minion / Call of the Ancients (also WW shout-stack)",
+   "win_condition": "OP foundation + summon-mult layer + WW freeze-snapshot (Pelhane/Azurewrath/Gohr)",
+   "verdict": "partial",
+   "carry_signature": [
+    {
+     "mechanism": "OP foundation \u2014 per-Overpower-stack [x] damage mult (Banished Lord's Talisman)",
+     "sno": "Amulet_Unique_Generic_101",
+     "agent_call": "scored",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "OP foundation \u2014 Overpower stack-cap raiser (Tidal aspect, +8 cap -> cap 12)",
+     "sno": "legendary_necro_109",
+     "agent_call": "scored",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Summon-mult layer \u2014 Ancients empowerment damage (Korlic/Talic/Madawc empowered)",
+     "sno": "Pants_Unique_Barb_100",
+     "agent_call": "absent",
+     "status": "absent"
+    },
+    {
+     "mechanism": "Summon-mult layer \u2014 Call of the Ancients / Ancient-skill set [x] mult (Bul-Kathos' Pride, ",
+     "sno": "Talisman_SetPower_Barb05_01",
+     "agent_call": "remainder",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "Summon-mult layer \u2014 Damage-during-Call-of-the-Ancients set bonus",
+     "sno": "Talisman_SealAffix_Set_Barbarian_05_DamageDuringCalloftheAncients",
+     "agent_call": "absent",
+     "status": "absent"
+    },
+    {
+     "mechanism": "WW freeze-snapshot \u2014 Whirlwind stored-damage explosion (Gohr's Devastating Grips)",
+     "sno": "Gloves_Unique_Barb_001",
+     "agent_call": "remainder",
+     "status": "absent"
+    },
+    {
+     "mechanism": "WW freeze-snapshot \u2014 freeze-expiry detonation of damage dealt while Frozen (Azurewrath-sty",
+     "sno": "1HSword_Unique_Barb_102",
+     "agent_call": "absent",
+     "status": "absent"
+    },
+    {
+     "mechanism": "WW freeze-snapshot \u2014 Frozen-target permanent increased-damage amp (freeze-vuln amplifier)",
+     "sno": "Ring_Unique_Generic_105_x2",
+     "agent_call": "remainder",
+     "status": "remainder"
+    }
+   ],
+   "missed_mechanisms": [
+    "Ancients/summon empowerment damage as a damage-mult (Pants_Unique_Barb_100 'Your Ancients are empowered') \u2014 absent: empowerment spawns an Earthquake, no [x] desc-shape; the model never sees the summon damage layer (doc gap #4)",
+    "Damage-during-Call-of-the-Ancients set bonus (Talisman_SealAffix_Set_Barbarian_05_DamageDuringCalloftheAncients) \u2014 absent from scan_damage_mults; the active-window CotA mult is invisible",
+    "WW freeze-snapshot detonation (1HSword_Unique_Barb_102 'After Freeze expires, enemies explode for X% of damage dealt while Frozen') \u2014 absent: snapshot/detonation has no [x] desc-shape; this is the burst the build wins through (doc gap #5)",
+    "Gohr's WW explosion (Gloves_Unique_Barb_001 'Whirlwind explodes every 3 seconds dealing X% increased damage as Fire') \u2014 flat |%| not |%x|, so descshapes drops it to the unmodeled remainder instead of scoring the periodic-explosion carry",
+    "Freeze->permanent increased-damage ramp (Ring_Unique_Generic_105_x2) is detected as a base [x] but its per-second-Frozen stacking ramp is unmodeled, so its magnitude is not priced",
+    "Snapshot semantics generally: descshapes.py only widens [x]-marked phrase grammar; flat-% explosion/detonation/snapshot mechanics (the whole WW-freeze burst family) have no node type at all \u2014 this is the descshapes phrase-grammar widening item (#1 on the pipeline-generalization roadmap)"
+   ],
+   "verdict_agent": "partial",
+   "verdict_prev": "partial"
+  },
+  {
+   "class_name": "Rogue",
+   "build": "Penetrating Shot / Cold Imbuement",
+   "win_condition": "imbuement [x] + Eaglehorn double-hit + ~100% crit (crit-rate -> instance-count engine)",
+   "verdict": "blind",
+   "carry_signature": [
+    {
+     "mechanism": "Cold Imbuement [x] damage scaling (the imbuement-potency multiplier on the imbued skill)",
+     "sno": "Imbued_Skill_Strength_Percent_Bonus",
+     "agent_call": "remainder",
+     "status": "absent"
+    },
+    {
+     "mechanism": "Eaglehorn double-hit / Penetrating Shot fires twice (~2x instance-count multiplier)",
+     "sno": "2HBow_Unique_Rogue_100",
+     "agent_call": "remainder",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "crit-rate -> instance-count engine (~100% crit converting to more Penetrating Shot hits; g",
+     "sno": null,
+     "agent_call": "absent (family-label/no-SNO, normalized)",
+     "status": "unresolved"
+    }
+   ],
+   "missed_mechanisms": [
+    "Imbuement [x] potency multiplier: Imbued_Skill_Strength_Percent_Bonus is mis-bucketed as non_damage (name-inference rejects it for lacking a 'Damage' token), so the scorer never scores the single biggest Cold-Imbue carry; the named [x] carriers (legendary_rogue_136 imbued-damage aspect, 1HDagger_Unique_Rogue_003_x2 potency) live only in scan_damage_mults which feeds DECOMPOSE, not the per-class nucleus scorer",
+    "Eaglehorn (2HBow_Unique_Rogue_100) double-hit: the ~2x instance-count from 'Penetrating Shot fires twice' has no d4data structural handle (no passive power, no power-to-modify, no formula) \u2014 only the cosmetic 'deals [x] more damage' clause is caught; the actual multiplier is in the un-vendored localized string",
+    "crit-rate -> instance-count engine: crit-chance attributes bucket as 'unknown' with no combine_op; nothing in the model converts ~100% crit into additional projectile/skill instances, and Penetrating Shot's projectile-count SF formulas are not extracted by the power parser",
+    "Scope-resolver wiring (roadmap 2a-2c) confirmed to land in DECOMPOSE, NOT the SCORER: per-class nucleus ranking for Rogue is unchanged and still OP(52)/Resolve(20)/Vulnerable(17)-dominated, exactly as predicted \u2014 the carry is invisible to the ranking the build is judged by",
+    "No Rogue build spec exists in kb/builds/specs/, so even the descshape-caught [x] lines never get assembled into a decomposition with worn-mult values \u2014 there is no path today for Rogue's carry to surface as a scored or even priced component"
+   ],
+   "verdict_agent": "blind",
+   "verdict_prev": "blind"
+  },
+  {
+   "class_name": "Necromancer",
+   "build": "Blood Wave (Hematolagnia)",
+   "win_condition": "OP-scaled + Kessimes/Hematolagnia skill-conversion mults (300%, in the own-factor reject pile)",
+   "verdict": "partial",
+   "carry_signature": [
+    {
+     "mechanism": "OP-scaled Blood-skill conversion [x] mult (Overpower stack -> Blood Wave / Blood skills de",
+     "sno": "legendary_necro_108",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Blood Wave -> Blood-skill [x] damage conversion buff on cast (the 'Hematolagnia'/Blood-Wav",
+     "sno": "Pants_Unique_Necro_102",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Blood Lance self-cast -> Blood Lance [x] increased damage engine (the auto-firing Blood pa",
+     "sno": "Chest_Unique_Necro_100",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Kessime's skill-conversion (Blood Wave forms a wave on each side, converge + explode)",
+     "sno": "Pants_Unique_Necro_101",
+     "agent_call": "absent",
+     "status": "absent"
+    },
+    {
+     "mechanism": "Hematolagnia (the named '300%' skill-conversion multiplier from the cross-class doc)",
+     "sno": null,
+     "agent_call": "unresolved",
+     "status": "unresolved"
+    }
+   ],
+   "missed_mechanisms": [
+    "Blood-skill [x] conversion magnitude is never PRICED: legendary_necro_108 (OP-stack -> Blood [x], doubled while Healthy), Pants_Unique_Necro_102 (Indira's Memory, Blood Wave -> Blood [x] on cast), Chest_Unique_Necro_100 (Mutilator Plate, Blood Lance [x]) all appear only as kind='tagged_mechanic' coverage tokens swept into the OP/Fortify/Healthy families \u2014 their Affix_Value [x] multipliers are in the own-factor reject pile, contributing 0 to nucleus magnitude. Confirmed: across ALL Necromancer nuclei exactly 1 component lands in the damage_multiplicative bucket, and it is a generic Vulnerable talisman, not a Blood mechanic.",
+    "Skill-conversion uniques that reshape Blood Wave but carry a FLAT weapon-damage payoff (Kessime's Legacy = Pants_Unique_Necro_101, Affix_Value_2 * weapon damage) are fully invisible \u2014 no x-mult desc-shape, no scored component, absent from scan_damage_mults entirely. The model cannot represent 'this unique converts the skill and adds a weapon-damage instance' at all.",
+    "The conditional self-buff chain (OP stack -> Blood [x], doubled while Healthy; Fortify-scaled Blood [x] via legendary_necro_029; Life-healed -> Blood [x] via legendary_necro_112) \u2014 the model splits each affix's keyword into a DIFFERENT family (Overpower / Fortify / Healthy / Life) instead of recognizing they all stack as own-factor Blood-skill multipliers feeding one payoff skill. No Blood-skill nucleus exists; 'Blood' is not a family the scorer forms.",
+    "CONFIRMS roadmap note: scope_resolve is wired into DECOMPOSE, not the SCORER \u2014 per-class nucleus ranking is unchanged/OP-dominated, and the #2 Resolve nucleus is the Spiritborn_Gorilla_Passive cross-class leak (doc gap #7), still polluting Necromancer.",
+    "'Hematolagnia' has no d4data SNO \u2014 the model (correctly) cannot surface a name that does not exist; the work-list item is naming/aliasing the build archetype to its real carriers, not adding a node."
+   ],
+   "verdict_agent": "partial",
+   "verdict_prev": "blind"
+  },
+  {
+   "class_name": "Spiritborn",
+   "build": "Evade Counterswarm (Quill Volley/Rushing Claw)",
+   "win_condition": "poison/swarm [x] (Writhing/Pestilence) \u2014 the entire build is invisible to the model",
+   "verdict": "partial",
+   "carry_signature": [
+    {
+     "mechanism": "Swarm [x] increased damage (the 'swarm [x]' carry)",
+     "sno": "legendary_spiritborn_016_x1",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Centipede/poison-spirit [x] increased damage (the doc's 'Pestilence' class-mult)",
+     "sno": "legendary_spiritborn_018_x1",
+     "agent_call": "absent",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Rushing Claw [x] increased damage (carry named in the build title)",
+     "sno": "legendary_spiritborn_050",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Pestilent Swarm engine + poison-DoT conversion (the swarm spawn/poison source)",
+     "sno": "Ring_Unique_Spiritborn_002_x1",
+     "agent_call": "remainder",
+     "status": "absent"
+    },
+    {
+     "mechanism": "'Writhing' (poison-mult term cited in the cross-class doc)",
+     "sno": null,
+     "agent_call": "unresolved",
+     "status": "unresolved"
+    }
+   ],
+   "missed_mechanisms": [
+    "Pestilent Swarm [%x] increased-damage mult (legendary_spiritborn_016_x1): scan_damage_mults detects it but the SCORER buckets it None -> floor score 1 at rank 27/34, no mult magnitude",
+    "Centipede-Skills [1%x] mult (legendary_spiritborn_018_x1): the poison-spirit class [x] chain is dropped entirely from the nucleus pass (absent from every scored candidate) despite scan_damage_mults seeing it",
+    "Rushing Claw [%x] mult (legendary_spiritborn_050): swallowed into the generic Overpower family as a tagged_mechanic instead of being scored as a skill [x] carry",
+    "Poison-DoT conversion layer (legendary_spiritborn_007_x1 'X% of normal damage as Poisoning over 6s' + Ring_Unique_Spiritborn_002 swarm-spawn engine): the entire damage-over-time / swarm-spawn engine is listed-not-scored (bucket=None)",
+    "ROOT CAUSE: named [%x] aspect mults are tagged as keyword 'tagged_mechanic' components with bucket=None, so the scorer never converts them to damage_multiplicative magnitude. The ONLY 3 mult-bucketed components in the whole Spiritborn build are generic Vulnerable/Weaken seals (Talisman_Charm_Virtue_Wrath, Talisman_SealAffix_Set_Spiritborn_04_VulnerableDamage, _01_WeakenedDamage) -- never the poison/swarm carry",
+    "SCOPE-RESOLVER NOT WIRED TO SCORER (confirms roadmap 2a-2c): resolve_scope correctly maps Pestilent Swarms->Spiritborn_Swarm, Centipede->Skill_Spirit_Soil, Rushing Claw->RushingClaw, but that resolution feeds DECOMPOSE only; the per-class nucleus ranking is unchanged (Resolve/OP-dominated), exactly as predicted"
+   ],
+   "verdict_agent": "blind",
+   "verdict_prev": "blind"
+  },
+  {
+   "class_name": "Paladin",
+   "build": "Clash / Condemn",
+   "win_condition": "UNCAPPED Resolve 70+ stacks; model caps Resolve at 11 in nucleus_magnitude -> ~10x undercount",
+   "verdict": "partial",
+   "carry_signature": [
+    {
+     "mechanism": "Resolve stack family as the damage nucleus (the build wins by stacking Resolve and scaling",
+     "sno": null,
+     "agent_call": "scored (family-label/no-SNO, normalized)",
+     "status": "unresolved"
+    },
+    {
+     "mechanism": "Resolve max-stack cap raisers (uncapped Resolve -> 70+ real)",
+     "sno": "Talisman_SealAffix_Set_Paladin_01_MaximumResolve",
+     "agent_call": "scored",
+     "status": "scored"
+    },
+    {
+     "mechanism": "per-Resolve-stack damage payoff (the [x]-scaling that makes 70 stacks worth ~10x more than",
+     "sno": "Tempered_Generic_DamageWhenSpendingResolve_Tier1",
+     "agent_call": "scored",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Condemn as the carry skill (Clash/Condemn build identity)",
+     "sno": "Paladin_Condemn",
+     "agent_call": "absent",
+     "status": "absent"
+    },
+    {
+     "mechanism": "uncapped per-stack Resolve [x] multiplier chain (each Resolve stack a multiplicative damag",
+     "sno": null,
+     "agent_call": "unresolved",
+     "status": "unresolved"
+    }
+   ],
+   "missed_mechanisms": [
+    "BASE_STACK_CAP hardcoded to 4 (Overpower's calibrated cap, KG-7.7) is reused for EVERY family incl. Resolve (magnitude.py:46,318). Realistic Paladin cap-raiser selection derives ~11 stacks (base 4 + seal 3 + MaxStacks temper 1 + generic Tier3 3); real Clash build sustains 70+ -> ~6-10x stack undercount. No Resolve-specific base cap, no Resolve tMaxStackCount/enforced_max passed by decompose_build (decompose.py:396 calls nucleus_magnitude with no base_cap/enforced_max).",
+    "Per-Resolve-stack damage is bucketed damage_additive (additive_sum, mult_product=1.0). If the live build scales per-stack multiplicatively (each stack a [x] step), additive bucketing flattens the super-linear 70-stack payoff -> compounds the magnitude undercount beyond the stack-count miss alone.",
+    "No per-Resolve-stack [x] multiplier exists in the catalog for Paladin (scan_damage_mults has zero Paladin resolve entries; only a Druid ring). The model literally cannot find a multiplicative Resolve carry to score even if the cap were fixed.",
+    "Resolve family owner mis-attributed to Spiritborn_Gorilla_Passive by majority-vote (gap#7 cross-class bleed) \u2014 the nucleus is structurally right but its owner-power provenance is a Spiritborn passive, not a Paladin power, leaving the real Paladin Resolve stack-buff ceiling unmodeled.",
+    "Condemn skill payload (the actual hit that consumes/scales with Resolve) is in the 'skill bar / payload-per-cast outside the model \u2014 census gaps #2/#5' remainder; the skill-coefficient layer never scores Condemn's damage, so even a correct Resolve multiplier would have no skill payload to multiply.",
+    "scope_resolve is wired into decompose.py (line 37 import, line 556 use) but NOT scorer.py \u2014 so the per-class nucleus RANKING is unchanged by roadmap 2a-2c (confirmed: Resolve #1 / OP #2 exactly as before). The scorer still measures structure (1+caps)*(1+payoffs)=44, blind to true magnitude."
+   ],
+   "verdict_agent": "agree",
+   "verdict_prev": "partial"
+  },
+  {
+   "class_name": "Warlock",
+   "build": "Apocalypse (Sigil-Storm)",
+   "win_condition": "Sigil-cast [x] (Rite of the Nameless) \u2014 data hole: 5 Sigil refs, 0 set-mult families",
+   "verdict": "partial",
+   "carry_signature": [
+    {
+     "mechanism": "Rite of the Nameless 2pc \u2014 Sigil-cast ritual ramp [x] (the literal win condition)",
+     "sno": "Talisman_SetPower_Warlock04_01",
+     "agent_call": "remainder",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "Rite of the Nameless 5pc \u2014 in-Sigil [x], doubled under Power Within",
+     "sno": "Talisman_SetPower_Warlock04_03",
+     "agent_call": "remainder",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "Hands of the Worldbreaker \u2014 Apocalypse x3.4-4.0 on stored Sigil-of-Chaos kills, grants the",
+     "sno": "Gloves_Unique_Warlock_004",
+     "agent_call": "absent",
+     "status": "remainder"
+    },
+    {
+     "mechanism": "Fleshwrit's chest \u2014 Sigil Skills increased [x] dmg + stores Sigil kills (feeds Worldbreake",
+     "sno": "Chest_Unique_Warlock_001",
+     "agent_call": "absent",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Seed of Horazon \u2014 Demonology x% dmg per Wrath (the alt always-on Wrath-pool carry)",
+     "sno": "Amulet_Unique_Warlock_001",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Dirge of Odium \u2014 Basic-skill x% dmg per Wrath (Seed's designed combo partner)",
+     "sno": "2HAxe_Unique_Warlock_001",
+     "agent_call": "remainder",
+     "status": "scored"
+    },
+    {
+     "mechanism": "Apocalypse / base Sigil powers (the skill the chain multiplies)",
+     "sno": "Warlock_Doombringer",
+     "agent_call": "remainder",
+     "status": "absent"
+    }
+   ],
+   "missed_mechanisms": [
+    "SCORER never consumes scan_set_tier_mults() output: the Rite of the Nameless 2pc/5pc [x] (Talisman_SetPower_Warlock04_01 value=1.0 / _03 value=2.0) \u2014 the literal win condition \u2014 are now found by the set-tier scanner but score_nuclei() pulls in ZERO set-mult components. This is the load-bearing gap: scope resolver was wired into DECOMPOSE, not the SCORER, so the data-hole fix never reaches the ranking.",
+    "Per-skill-tag op-7 mult chains (Worldbreaker x3.4-4.0 -> Warlock_Doombringer, Fleshwrit Sigil [x]) are read as chain_role='base' (additive) by scan_damage_mults and then dropped entirely from scored nuclei \u2014 the model cannot see that a unique re-tags Apocalypse as a Sigil skill and multiplies it.",
+    "No notion of gated-uptime / window-overlap: the real cliff is a ~6s alignment of 4 independent timers (Sigil-of-Chaos 20 kills, Rite 2pc ramp near 60s end, Power Within 6s window, >=4 Overpower for Cremator's). The scorer ranks peak DAMAGE coverage, never clear-TIME or uptime \u2014 which is exactly why it crowns generic Overpower while Warlock sits bottom of the time ladder.",
+    "Cross-class nucleus leakage: Resolve (owner Spiritborn_Gorilla_Passive) and ownerless Vulnerable rank #2/#3 on Warlock \u2014 generic families with no Warlock carry relevance crowd out the Sigil chain.",
+    "Seed of Horazon / Dirge of Odium Wrath-pool route (Amulet_Unique_Warlock_001 + 2HAxe_Unique_Warlock_001, the always-on x1.3-1.5 sustain alpha) is seen only as an unpriced tagged_mechanic / desc-mult, never scored as the time-ladder-favored alternative carry."
+   ],
+   "verdict_agent": "blind",
+   "verdict_prev": "blind"
+  }
+ ]
+}

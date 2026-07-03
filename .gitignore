@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Local env
+.env
+.env.local
+.claude/settings.local.json
+
+# Regenerable / large
+data/sources/
+data/maxroll/
+*.db
+vendor/d4data/
+archive/
+
+# Allow sqlite-vec binaries
+!vendor/sqlite-vec/

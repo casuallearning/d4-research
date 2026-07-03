@@ -1,0 +1,49 @@
+# Class → canonical skill names (mostly redundant with concepts.yaml but
+# kept as a class-scoped index for the future skill-validator).
+Barbarian:
+  resource: Fury
+  skills:
+    - Whirlwind
+    - Hammer of the Ancients
+    - Rend
+    - Wrath of the Berserker
+    - Iron Skin
+    - Rallying Cry
+    - Challenging Shout
+    - War Cry
+    - Leap
+Sorcerer:
+  resource: Mana
+  skills:
+    - Fireball
+    - Frozen Orb
+    - Chain Lightning
+    - Ice Shards
+    - Meteor
+Necromancer:
+  resource: Essence
+  skills:
+    - Bone Spear
+    - Blood Surge
+    - Iron Maiden
+    - Bone Prison
+Druid:
+  resource: Spirit
+  skills:
+    - Tornado
+    - Lightning Storm
+    - Pulverize
+    - Cataclysm
+    - Boulder
+Rogue:
+  resource: Energy
+  skills: []
+Spiritborn:
+  resource: null
+  skills: []
+Paladin:
+  resource: null
+  skills: []
+Warlock:
+  resource: null
+  skills: []

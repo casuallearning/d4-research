@@ -1,0 +1,130 @@
+# d4Research concept vocabulary v1
+# Format: canonical_term: [list_of_synonyms]
+# Alias matching is case-insensitive.
+
+# Classes
+Barbarian: [barb, barbs]
+Sorcerer: [sorc, sorcs, mage, wizard]
+Necromancer: [necro, necros]
+Druid: [drood, druids]
+Rogue: [rogues]
+Spiritborn: [sb]
+Paladin: [pally]
+Warlock: [lock, warlocks]
+
+# Common skills (Barbarian)
+Whirlwind: [ww, whirly]
+Wrath of the Berserker: [wotb, berserker, wrath]
+Iron Skin: [ironskin]
+Rallying Cry: [rcry, rally]
+Challenging Shout: [cs, chshout]
+War Cry: [wcry, warshout]
+Rend: []
+Hammer of the Ancients: [hota, ancient hammer]
+Leap: []
+
+# Common skills (Sorcerer)
+Fireball: [fb]
+Frozen Orb: [fo, forb]
+Chain Lightning: [cl, chainlight]
+Ice Shards: [shards]
+Meteor: []
+
+# Common skills (Necromancer)
+Bone Spear: [bspear]
+Blood Surge: [bsurge]
+Iron Maiden: []
+Bone Prison: []
+
+# Common skills (Druid)
+Tornado: [nado]
+Lightning Storm: [lstorm]
+Pulverize: []
+Cataclysm: []
+Boulder: []
+
+# Damage types
+Fire: [burn, burning]
+Cold: [frost, ice]
+Lightning: [shock]
+Poison: []
+Shadow: [dark]
+Holy: [light]
+Physical: [phys]
+
+# Damage mechanics
+Overpower: [op, op stack]
+Vulnerable: [vuln]
+Critical Strike: [crit, crits]
+Critical Strike Damage: [csd, crit dmg, crit damage]
+Lucky Hit: [lh]
+Attack Speed: [as, ias, atkspeed]
+Damage over Time: [dot, dots]
+
+# Resources
+Fury: []
+Mana: []
+Spirit: []
+Energy: []
+Essence: []
+
+# Item slots
+Helm: [head, hat]
+Chest: [chestpiece, body, armor]
+Gloves: [hand, hands]
+Pants: [legs, leggings]
+Boots: [feet, shoes]
+Amulet: [neck, necklace]
+Ring: [rings]
+Weapon: [wep]
+Two-Handed: [2h, 2hander, two-hander]
+One-Handed: [1h, 1hander, one-hander]
+Polearm: [polearms]
+Sword: [swords]
+Mace: [maces]
+Axe: [axes]
+
+# Gems / runes
+Diamond: []
+Ruby: []
+Emerald: []
+Sapphire: []
+Topaz: []
+Amethyst: []
+Skull: []
+Royal: []
+Rune: [runes]
+
+# Endgame systems
+Pit: [the pit, pit run]
+Helltide: []
+Nightmare Dungeon: [nmd, nightmare]
+Tower: [the tower, artificer's tower]
+War Plan: [war plans, warplan]
+Undercity: []
+Horadric Cube: [cube, horadric]
+
+# Affixes / item mods
+Aspect: [aspects]
+Tempering: [temper, tempers]
+Masterworking: [masterwork, mw, mastering]
+Affix: [affixes]
+Greater Affix: [ga]
+Mythic: [mythics, mythic unique]
+Unique: [uniques]
+Set: [sets, talisman set]
+Talisman: [talismans, charm, charms]
+
+# Paragon
+Paragon: [paragon board, board]
+Glyph: [glyphs]
+Legendary Node: [leg node, legendary]
+
+# Hatred-of-Hatred / patch
+Lord of Hatred: [loh, hatred, expansion]
+
+# Build archetypes
+DPS: [dmg, damage]
+Tank: [tanky]
+Endgame: [end-game]
+Speedfarm: [speed-farm, sf]

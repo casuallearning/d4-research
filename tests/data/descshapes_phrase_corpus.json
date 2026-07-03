@@ -1,0 +1,1194 @@
+{
+ "regression_corpus": [
+  {
+   "desc": "Ball Lightning deals [Affix_Value_1|%x|] increased damage and explodes for 40% of its total damage when dissipating.",
+   "source_id": "1HFocus_Unique_Sorc_100",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Ball Lightning",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "noun-then-verb canonical"
+  },
+  {
+   "desc": "Overpower increases your Pyromancy Skill damage by [Affix_Value_1|%x|] and size, Mana cost and Cooldowns by 10%.",
+   "source_id": "Amulet_Unique_Sorc_103_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Pyromancy Skill",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "Overpowering",
+   "expected_ramp_ceiling": "",
+   "shape": "active increases-your-scope-by"
+  },
+  {
+   "desc": "Gain Ice Shards' Piercing Cold upgrade. Ice Shards deals [Affix_Value_1*100|%x|] bonus damage.",
+   "source_id": "Helm_Unique_Sorc_101",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Ice Shards",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bonus-damage synonym"
+  },
+  {
+   "desc": "Cast Shock Skill damage leaves enemies Magnetized for 4 seconds, causing them to emit Crackling Energy and receive [Affix_Value_1|1%x|] increased Shock damage from you.",
+   "source_id": "Ring_Unique_Sorc_102",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Shock",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-element"
+  },
+  {
+   "desc": "Your Pyromancy Critical Strike Damage is increased by [Affix_Value_1|%x|] against Healthy enemies and your Pyromancy Critical Strike Chance is increased by [Affix_Value_2|%x|] against Injured enemies.",
+   "source_id": "Ring_Unique_Sorc_103_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Pyromancy Critical Strike Damage",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "against Healthy enemies",
+   "expected_ramp_ceiling": "",
+   "shape": "passive damage-is-increased-by + against-state"
+  },
+  {
+   "desc": "Gain [Affix_Value_2*100|%x|] increased Fire Damage. When newly Burning an enemy, you deal an additional [(Weapon_Damage_Min_Total+Weapon_Damage_Delta_Total)*Affix_Value_1||] Pyromancy Fire damage to them.",
+   "source_id": "S05_BSK_Sorcerer_003",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Fire",
+   "expected_value": "Affix_Value_2*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-element (Gain, no deal subject); 2nd bracket flat-weapon NOT collected"
+  },
+  {
+   "desc": "Lightning damage leaves enemies magnetized for 4 seconds causing them to emit Crackling Energy, and increasing all Lightning damage they take from you by [Affix_Value_1|1%x|].",
+   "source_id": "S10_Ring_Unique_Sorc_102",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Lightning",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "gerund + interposed element, mult after noun"
+  },
+  {
+   "desc": "Tal Rasha's Threefold Way:\n+[Multiplicative_Damage_Percent_All_From_Skills*100|1%x|] Damage",
+   "source_id": "Talisman_SealAffix_Set_Sorcerer_04_AllDamage",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "global",
+   "expected_value": "Multiplicative_Damage_Percent_All_From_Skills*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set-seal bare-noun global"
+  },
+  {
+   "desc": "Tiraj's Uncanny Insight:\n+[Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-1460542966)*100|1%x|] Core Skill Damage",
+   "source_id": "Talisman_SealAffix_Set_Sorcerer_05_CoreSkillDamage",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Core Skill",
+   "expected_value": "Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-1460542966)*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set-seal bare-noun skill-category"
+  },
+  {
+   "desc": " Casting a Pyromancy Skill generates Heat, increasing your Pyromancy damage by 5%\\[x\\], stacking up to 15 times. Lose 5 Heat every second if you have not gained any in the last 4 seconds.",
+   "source_id": "Talisman_SetPower_Sorc01_01",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Pyromancy",
+   "expected_value": "5",
+   "expected_per_unit": "Heat stack",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "15",
+   "shape": "set escaped-x per-stack ramp (stacking up to N)"
+  },
+  {
+   "desc": " Shock Skills gain Wild Strikes, increasing their damage by a random amount between 1%\\[x\\] and 125%\\[x\\].",
+   "source_id": "Talisman_SetPower_Sorc03_01",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Shock",
+   "expected_value": "125",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "125",
+   "shape": "set random-range between A and B (pick ceiling)"
+  },
+  {
+   "desc": "Shred deals [Affix_Value_1|%x|] more damage, and Shred has a 25% chance to land an additional strike, up to 4 times.",
+   "source_id": "1HAxe_Unique_Druid_100",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Shred",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "noun-then-verb more-damage (up-to-4-times is STRIKE count, NOT a dmg ramp)"
+  },
+  {
+   "desc": "Lacerate has no Cooldown, costs 100 Spirit to cast and deals [Affix_Value_1*100|x%|] bonus damage but no longer grants Immunity.",
+   "source_id": "Chest_Unique_Druid_002",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Lacerate",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bonus-damage synonym"
+  },
+  {
+   "desc": "Lightning Storm gains 1 additional strike each time it grows and deals [Affix_Value_1*100|x%|] bonus damage.",
+   "source_id": "Gloves_Unique_Druid_100",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Lightning Storm",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bonus-damage, subject separated by conjoined clause"
+  },
+  {
+   "desc": "Companion Skills deal an additional [Affix_Value_1|1%x|] damage per Companion you have.",
+   "source_id": "legendary_druid_080",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Companion Skills",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "Companion",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bare-damage per-custom-unit"
+  },
+  {
+   "desc": "Gain [Affix_Value_1*100|x%|] bonus damage for each stack of Resolve while in Werebear form. Additionally, you automatically gain 1 stack of Resolve every 1 seconds while in Werebear form.",
+   "source_id": "Ring_Unique_Druid_07_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "global",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "Resolve",
+   "expected_condition": "in Werebear form",
+   "expected_ramp_ceiling": "",
+   "shape": "per-stack-family ramp (bonus damage for each stack of Resolve)"
+  },
+  {
+   "desc": "Your Wolf Companions are infused with the power of the storm, dealing [Affix_Value_1|%x|] increased Lightning damage and gaining the Storm Howl ability.",
+   "source_id": "Pants_Unique_Druid_001",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Lightning",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-element"
+  },
+  {
+   "desc": "You deal [Affix_Value_1|%x|] increased Non-Physical damage to enemies that are Hindered or Weakened.",
+   "source_id": "Legendary_Druid_116_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Non-Physical",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "to enemies that are Hindered or Weakened",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed multi-word element + enemy-state"
+  },
+  {
+   "desc": "Deal [Affix_Value_1*100|%x|] more Poison damage. While Shapeshifted, your direct damage is converted into Poison damage.",
+   "source_id": "x1_legendary_druid_125",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Poison",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-element on more-damage (2nd sentence conversion NOT a mult)"
+  },
+  {
+   "desc": "Casting Boulder while Hurricane is active causes the Boulder to rotate around you instead. Boulder's damage is increased by [Affix_Value_1*100|%x|] for each one currently rotating.\n\nYou may have up to 10 Boulders active at a time.",
+   "source_id": "S10_Amulet_Unique_Druid_100",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Boulder",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "rotating Boulder",
+   "expected_condition": "Hurricane is active",
+   "expected_ramp_ceiling": "10",
+   "shape": "possessive passive + per-custom-unit, ceiling next sentence"
+  },
+  {
+   "desc": "When you hit at least 1 enemy with Maul, increase its Attack Speed by [Affix_Value_1*100|%+|] and damage by [Affix_Value_2*100|%x|] for 5 seconds, stacking up to 5 times.",
+   "source_id": "Chest_Unique_Druid_97_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Maul",
+   "expected_value": "Affix_Value_2*100",
+   "expected_per_unit": "Maul hit",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "5",
+   "shape": "elided-verb conjunct '... and damage by [x]' + stacking up to N"
+  },
+  {
+   "desc": "At [Affix_Value_2||] stacks of Stoicism, you explode in a feral Rampage for 10 seconds. While Rampaging, you grow larger allowing your Werebear Skills to deal [Affix_Value_1*100|x%|] bonus damage.",
+   "source_id": "Talisman_SetPower_Druid03_03",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Werebear Skills",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "Rampaging",
+   "expected_ramp_ceiling": "",
+   "shape": "set-tier BRACKET x-mark bonus damage (scanner must read brackets not just escaped)"
+  },
+  {
+   "desc": "Storm Skills no longer cost Spirit to cast. Casting a Storm Skill consumes all available Spirit to increase Storm Skill damage by [Affix_Value_1*100|1|] per Spirit consumed for 2 seconds, up to 40%\\[x\\]. Additional bonuses may stack but do not refresh.",
+   "source_id": "Talisman_SetPower_Druid01_01",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Storm Skills",
+   "expected_value": "40",
+   "expected_per_unit": "Spirit consumed",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "40",
+   "shape": "set per-resource ramp, multiplier in escaped-x ceiling (widen damage-window)"
+  },
+  {
+   "desc": "After spending 100 Fury, you deal [Affix_Value_1|%x|] increased Brawling Skill damage for 4 seconds.",
+   "source_id": "legendary_barb_020",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Brawling Skill",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-skill-tag"
+  },
+  {
+   "desc": "While Wrath of the Berserker is active, you deal [Affix_Value_1*100|%x|] increased Fire damage.",
+   "source_id": "Helm_Unique_Barb_101_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Fire",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "Wrath of the Berserker is active",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-element + leading While-condition"
+  },
+  {
+   "desc": "Additionally, Weapon Mastery skills gain [Affix_Value_1|%x|] bonus damage.",
+   "source_id": "legendary_barb_118",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Weapon Mastery",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bonus-damage synonym, skill-family scope"
+  },
+  {
+   "desc": "All Damage Over Time durations and damage is increased by [Affix_Value_1|%x|].",
+   "source_id": "legendary_barb_112",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Damage Over Time",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "passive damage-is-increased-by"
+  },
+  {
+   "desc": "Swapping weapons increases the damage of Iron Maelstrom by [Affix_Value_1*100|1%x|] for 5 seconds, stacking up to 3 times.",
+   "source_id": "Amulet_Unique_Barb_101_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Iron Maelstrom",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "weapon swap",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "3",
+   "shape": "possessive 'increases the damage of X by' + stacking up to N"
+  },
+  {
+   "desc": "Whirlwind deals [Affix_Value_1*100|%|] increased damage and pulls enemies to you every 2 seconds.",
+   "source_id": "Gloves_Unique_Barb_001_x2",
+   "expected_mult_type": "bare_pct_promoted",
+   "expected_scope": "Whirlwind",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bare-% no-x scoped increased damage (LoH multiplicative)"
+  },
+  {
+   "desc": "Sescheron's Fury:\r\n+[Multiplicative_Damage_Percent_All_From_Skills*100|%x|] Damage",
+   "source_id": "Talisman_SealAffix_Set_Barbarian_01_AllDamage",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "global",
+   "expected_value": "Multiplicative_Damage_Percent_All_From_Skills*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set-seal bare-noun global"
+  },
+  {
+   "desc": "Bloodletter's Flow:\r\n+[Multiplicative_Vulnerable_Health_Damage_Bonus*100|%x|] Vulnerable Damage",
+   "source_id": "Talisman_SealAffix_Set_Barbarian_04_VulnerableDamage",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Vulnerable",
+   "expected_value": "Multiplicative_Vulnerable_Health_Damage_Bonus*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set-seal bare-noun condition-scope"
+  },
+  {
+   "desc": "Your Earthquake damage is increased by 5%\\[x\\] for every 100 Strength you have, up to 100%\\[x\\].",
+   "source_id": "S05_BSK_Barbarian_003",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Earthquake",
+   "expected_value": "5",
+   "expected_per_unit": "100 Strength",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "100",
+   "shape": "escaped-x per-custom-unit ramp on NON-SetPower class power"
+  },
+  {
+   "desc": "Every 20 seconds, your next Upheaval cast is guaranteed to Overpower and deals [Affix_Value_1|%x|] increased damage. Upheaval Critical Strikes against Elites reduce this timer by 1 second.",
+   "source_id": "legendary_barb_113",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Upheaval",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "MIS-EXTRACT FIX: scope must be 'Upheaval' not the clause fragment"
+  },
+  {
+   "desc": "Each time a Brawling Skill deals direct damage to an enemy, your Charge, Leap, or Kick deals [Affix_Value_1|1%x|] increased damage for 5 seconds, up to [Affix_Value_1*Affix_Value_2|%x|].",
+   "source_id": "legendary_barb_040",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Charge, Leap, or Kick",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "Brawling Skill hit",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "Affix_Value_1*Affix_Value_2",
+   "shape": "MIS-EXTRACT FIX: comma-list subject + dual-bracket ramp"
+  },
+  {
+   "desc": "Marksman Skills deal [Affix_Value_1|x%|] increased Critical Strike Damage.",
+   "source_id": "legendary_rogue_010",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Critical Strike Damage",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed Crit-Strike-Damage (subject Marksman Skills)"
+  },
+  {
+   "desc": "When your Poison damage Critically Strikes, you deal [Affix_Value_1|x%|] increased Non-Physical damage for 9 seconds.",
+   "source_id": "legendary_rogue_138",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Non-Physical",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "When your Poison damage Critically Strikes",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-element + When-condition"
+  },
+  {
+   "desc": "You deal [Affix_Value_1|%x|] additional Poison damage to Frozen enemies.",
+   "source_id": "legendary_rogue_117",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Poison",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "to Frozen enemies",
+   "expected_ramp_ceiling": "",
+   "shape": "additional-damage synonym + interposed element"
+  },
+  {
+   "desc": "Weakening or Crowd Controlling enemies increases your Cutthroat Skill damage by [Affix_Value_1|x%|] for 6 seconds.",
+   "source_id": "legendary_rogue_108",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Cutthroat Skill",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "active increases-your-scope-by"
+  },
+  {
+   "desc": "Using an Agility Skill reduces the Cooldown of your next Subterfuge Skill by [Affix_Value_1|%|]. Using a Subterfuge Skill increases the damage of your next Agility Skill by [Affix_Value_2|%x|].",
+   "source_id": "legendary_rogue_119",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Agility Skill",
+   "expected_value": "Affix_Value_2",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "possessive 'increases the damage of your next X by' (1st bracket cooldown skipped, no break)"
+  },
+  {
+   "desc": "Every time you create an Arrow Storm, their damage is increased by [Affix_Value_1|1x%|], up to [Affix_Value_1*4|1x%|], for 3 seconds.",
+   "source_id": "legendary_rogue_028",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Arrow Storm",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "Arrow Storm creation",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "Affix_Value_1*4",
+   "shape": "passive pronoun-subject ramp + dual-bracket ceiling"
+  },
+  {
+   "desc": "Dance of Knives drops knives from enemies hit. Picking them up grants you 25 Energy and increases your Dance of Knives damage by [Affix_Value_1|1%x|] for 5 seconds, stacking up to 3 times.",
+   "source_id": "Pants_Unique_Rogue_100",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Dance of Knives",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "knife pickup",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "3",
+   "shape": "active increases-your-scope-by + stacking up to N integer"
+  },
+  {
+   "desc": "Shadow Imbuement deals 10%\\[x\\] increased damage per Skill Rank of the Imbued Skill.",
+   "source_id": "legendary_rogue_013",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Shadow Imbuement",
+   "expected_value": "10",
+   "expected_per_unit": "Skill Rank of the Imbued Skill",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "escaped-x on non-set aspect + per-rank ramp"
+  },
+  {
+   "desc": "Your Stun Grenades deal [Affix_Value_2|%|] increased damage.",
+   "source_id": "legendary_rogue_019",
+   "expected_mult_type": "bare_pct_promoted",
+   "expected_scope": "Stun Grenades",
+   "expected_value": "Affix_Value_2",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bare-% no-x scoped increased damage"
+  },
+  {
+   "desc": "When you Cast a non-Channeled Ultimate Skill, it Consumes all of your Energy and deals [Affix_Value_1|2%x|] increased damage per Energy Consumed.   Using a Cooldown restores 25 Energy.",
+   "source_id": "Boots_Unique_Rogue_100",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Ultimate Skill",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "Energy Consumed",
+   "expected_condition": "When you Cast a non-Channeled Ultimate Skill",
+   "expected_ramp_ceiling": "",
+   "shape": "MIS-SCOPE FIX: pronoun 'it' resolve to Ultimate Skill, keep per_unit"
+  },
+  {
+   "desc": " After stabbing an enemy in the back or Critically Striking an enemy, ... granting 40%\\[x\\] increased Cast Speed and 150%\\[x\\] increased damage for 4 seconds.",
+   "source_id": "Talisman_SetPower_Rogue02_03",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "global",
+   "expected_value": "150",
+   "expected_per_unit": "",
+   "expected_condition": "After stabbing an enemy in the back or Critically Striking",
+   "expected_ramp_ceiling": "",
+   "shape": "set proc-gated buff, After-trigger (proc=True, pick 150 not 40 Cast Speed)"
+  },
+  {
+   "desc": " When you Cast a Marksman Basic Skill, you gain a stack of Vengeance, which grants 3%\\[+\\] increased Movement Speed and 12%\\[x\\] increased damage for your Marksman Skills. Vengeance stacks up to 5 times and loses 1 stack every 4 seconds.",
+   "source_id": "Talisman_SetPower_Rogue01_01",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Marksman",
+   "expected_value": "12",
+   "expected_per_unit": "stack of Vengeance",
+   "expected_condition": "When you Cast a Marksman Basic Skill",
+   "expected_ramp_ceiling": "60",
+   "shape": "set per-stack ramp, ceiling 'stacks up to N' downstream sentence"
+  },
+  {
+   "desc": "Bone Spear deals [Affix_Value_2|%x|] increased Critical Strike Damage.",
+   "source_id": "Helm_Unique_Necro_100",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Bone Spear (Critical Strike Damage)",
+   "expected_value": "Affix_Value_2",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed Crit-Strike-Damage"
+  },
+  {
+   "desc": "You deal [Affix_Value_1|x%|] increased Summon damage.",
+   "source_id": "legendary_necro_136",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Summon",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed-element/tag"
+  },
+  {
+   "desc": "While Army of the Dead is active, your Minions take [Affix_Value_2|%|] reduced damage and you deal [Affix_Value_1|%x|] increased Summon Damage.",
+   "source_id": "legendary_necro_053",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Summon",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "Army of the Dead is active",
+   "expected_ramp_ceiling": "",
+   "shape": "clause-scoped polarity: a PRECEDING '[%] reduced damage' tradeoff clause (the non-x Minions-defense bracket) must not veto this later clause's real |%x| Summon mult (pipeline loop #6b; was silently dropped by the flat head[-40:] veto)"
+  },
+  {
+   "desc": "You deal [Affix_Value_1|%x|] increased Corrupting and Frostbite damage.",
+   "source_id": "legendary_necro_107",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Corrupting and Frostbite",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "interposed multi-element list"
+  },
+  {
+   "desc": "Blood Wave is additionally a Bone Skill. It spawns a Bone Prison at its end point and increases your Blood Skill damage by [Affix_Value_1|%x|] for 8 seconds when Cast.",
+   "source_id": "Pants_Unique_Necro_102",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Blood Skill",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "when Cast",
+   "expected_ramp_ceiling": "",
+   "shape": "active increases-your-scope-by"
+  },
+  {
+   "desc": "Your Corpse Skills gain [Affix_Value_1|+%|] increased Critical Strike Chance and [Affix_Value_2|x%|] increased Critical Strike Damage.",
+   "source_id": "legendary_necro_066",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Corpse Skills (Critical Strike Damage)",
+   "expected_value": "Affix_Value_2",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "two-bracket: 1st |+%| crit-chance skipped, 2nd |x%| crit-damage (no break + subject reach)"
+  },
+  {
+   "desc": "Your Bone Skills deal 0.5%[x] increased damage for each point of Essence you have when Cast, up to [Affix_Value_2|%x|].",
+   "source_id": "Gloves_Unique_Necro_105",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Bone Skills",
+   "expected_value": "0.5",
+   "expected_per_unit": "point of Essence",
+   "expected_condition": "when Cast",
+   "expected_ramp_ceiling": "Affix_Value_2",
+   "shape": "escaped-x on non-set aspect + per-resource ramp + bracket ceiling"
+  },
+  {
+   "desc": "Bone Skills gain [Affix_Value_1|%x2|] increased damage for every 1 Maximum Essence you have, up to 200.",
+   "source_id": "legendary_necro_101",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Bone Skills",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "Maximum Essence",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "200",
+   "shape": "MIS-EXTRACT FIX: per_unit must strip numeral 'for every 1', ceiling 'up to 200' literal"
+  },
+  {
+   "desc": "Your Minions deal [Affix_Value_2|%+|] increased damage.",
+   "source_id": "Talisman_Charm_Affix_Ring_Unique_Necro_100_x2",
+   "expected_mult_type": "bare_pct_promoted",
+   "expected_scope": "Minions",
+   "expected_value": "Affix_Value_2",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "mark-vs-text: |%+| but 'increased damage' scoped (twin Ring_Unique_Necro_100_x2 is |%x| and caught)"
+  },
+  {
+   "desc": "Pestilent Swarms deal [Affix_Value_1|%x|] increased damage, last 50% longer, and spiral outwards.",
+   "source_id": "legendary_spiritborn_016_x1",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Pestilent Swarms",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "noun-then-verb canonical (anchor)"
+  },
+  {
+   "desc": "Your Jaguar Skills gain [Affix_Value_1|%+|] Critical Strike Chance and they deal 30%\\[x\\] increased damage to Injured enemies.",
+   "source_id": "legendary_spiritborn_001_x1",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Jaguar Skills",
+   "expected_value": "30",
+   "expected_per_unit": "",
+   "expected_condition": "to Injured enemies",
+   "expected_ramp_ceiling": "",
+   "shape": "escaped-x constant on aspect, |%+| crit-chance bracket skipped"
+  },
+  {
+   "desc": "Your Eagle Skill damage is increased by [Affix_Value_1*100|1%x|] of your Movement Speed.",
+   "source_id": "legendary_spiritborn_024_x1",
+   "expected_mult_type": "conversion",
+   "expected_scope": "Eagle Skills",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "point of Movement Speed",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "passive stat-conversion (flag conversion basis)"
+  },
+  {
+   "desc": "Balazan's Bite:\r\n+[Multiplicative_Damage_Type_Percent_Bonus(4)*100|%x|] Poison Damage",
+   "source_id": "Talisman_SealAffix_Set_Spiritborn_01_PoisonDamage",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Poison",
+   "expected_value": "Multiplicative_Damage_Type_Percent_Bonus(4)*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set-seal bare-noun element"
+  },
+  {
+   "desc": "Wumba's Embrace:\r\n+[Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(600118123)*100|%x|] Gorilla Skill Damage",
+   "source_id": "Talisman_SealAffix_Set_Spiritborn_02_GorillaDamage",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Gorilla Skills",
+   "expected_value": "Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(600118123)*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set-seal bare-noun skill-family"
+  },
+  {
+   "desc": "Each different Basic Skill you use increases all your damage by [Affix_Value_1*100|%x|] for 10 seconds.",
+   "source_id": "legendary_spiritborn_006_x1",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "global",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "different Basic Skill used",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "active 'increases ALL your damage by' (determiner all)"
+  },
+  {
+   "desc": "Your Shield Bash damage is increased by [Affix_Value_2*100|%x|].",
+   "source_id": "1HShield_Unique_Paladin_002",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Shield Bash",
+   "expected_value": "Affix_Value_2*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "passive damage-is-increased-by"
+  },
+  {
+   "desc": "Each stack of Fervor grants you [Affix_Value_1*100|1%x|] bonus Critical Strike Damage.",
+   "source_id": "legendary_paladin_038",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Critical Strike Damage",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "stack of Fervor",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "bonus-CSD synonym + per-stack-family (Fervor)"
+  },
+  {
+   "desc": "Holy and Fire damage are increased by [Affix_Value_1*100|1%x|].",
+   "source_id": "legendary_paladin_082",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Holy and Fire",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "passive plural element-subject 'damage are increased by'"
+  },
+  {
+   "desc": "Increase damage to Vulnerable enemies by [Affix_Value_1*100|1%x|].",
+   "source_id": "legendary_paladin_083",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Vulnerable",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "verb-first 'Increase damage to <target> by'"
+  },
+  {
+   "desc": "Cathan's Dauntless Faith:\n+[Multiplicative_Damage_Type_Percent_Bonus(0)*100|%x|] Physical Damage",
+   "source_id": "Talisman_SealAffix_Set_Paladin_02_PhysicalDamage",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Physical",
+   "expected_value": "Multiplicative_Damage_Type_Percent_Bonus(0)*100",
+   "expected_per_unit": "",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set-seal bare-noun element"
+  },
+  {
+   "desc": "Apocalypse deals up to [Affix_Value_1*100|x%|] increased damage when cast in Sigil of Chaos based on the number of kills the Sigil has stored.",
+   "source_id": "Gloves_Unique_Warlock_004",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Apocalypse",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "kill stored by the Sigil",
+   "expected_condition": "cast in Sigil of Chaos",
+   "expected_ramp_ceiling": "Affix_Value_1*100",
+   "shape": "MIS-EXTRACT FIX: leading-ramp 'deals up to [x]' scope=Apocalypse, bracket IS ceiling"
+  },
+  {
+   "desc": "Each different Occult Skill you cast increases all your damage by [Affix_Value_1|%1x|] for 15 seconds.",
+   "source_id": "legendary_warlock_012_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "global",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "different Occult Skill cast",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "active 'increases all your damage by' (determiner all)"
+  },
+  {
+   "desc": "Each hit with Demonology Skills increases the damage you deal with Demonology Skills by [Affix_Value_1|x1%|] for 10 seconds, up to [20*Affix_Value_1|x%|].",
+   "source_id": "legendary_warlock_009_x2",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Demonology Skills",
+   "expected_value": "Affix_Value_1",
+   "expected_per_unit": "Demonology Skill hit",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "20*Affix_Value_1",
+   "shape": "interposed-element passive 'increases the damage you deal with X by' + ramp"
+  },
+  {
+   "desc": "Your Hellfire Skills deal increased damage equal to [Affix_Value_1*100|%|] of your Fire Resistance Damage Reduction.",
+   "source_id": "legendary_warlock_010_x2",
+   "expected_mult_type": "conversion",
+   "expected_scope": "Hellfire Skills",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "% of Fire Resistance Damage Reduction",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "stat-conversion |%| 'increased damage equal to N% of stat' (flag conversion)"
+  },
+  {
+   "desc": "Summoning Fiend of Abaddon sacrifices all other Greater Demon Summons, dealing Fiend of Abaddon's damage around them and increasing his damage by [Affix_Value_1*100|x%|] per demon killed.",
+   "source_id": "Gloves_Unique_Warlock_001",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Fiend of Abaddon",
+   "expected_value": "Affix_Value_1*100",
+   "expected_per_unit": "demon killed",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "gerund + possessive 'increasing his damage by [x] per <unit>'"
+  },
+  {
+   "desc": "Sadism increases your Demonology Skill damage by 2% per stack.",
+   "source_id": "Talisman_SetPower_Warlock01_03",
+   "expected_mult_type": "x_multiplier",
+   "expected_scope": "Demonology Skills",
+   "expected_value": "2",
+   "expected_per_unit": "Sadism stack",
+   "expected_condition": "",
+   "expected_ramp_ceiling": "",
+   "shape": "set bare-% per-stack scaling NO [x] mark (LoH multiplicative)"
+  }
+ ],
+ "negative_cases": [
+  {
+   "desc": "When you hit at least 1 enemy with Maul, increase its Attack Speed by [Affix_Value_1|%+1|] and you gain [Affix_Value_2|%x1|] Damage Reduction for 5 seconds, stacking up to 5 times.",
+   "why_not": "'%x1' mark + the word 'Damage' but the noun is 'Damage Reduction' (defensive mitigation). Must NOT collect \u2014 the qual/head must terminate in 'damage' as the damage-dealt path, not 'Damage Reduction'. (Druid legendary_druid_124)"
+  },
+  {
+   "desc": "Shadow damage gains [Affix_Value_1|x%|] increased Lucky Hit Chance.",
+   "why_not": "x-mark + 'damage' present but 'damage' is the grammatical SUBJECT and the buffed stat is 'Lucky Hit Chance'. A naive 'increased <noun>' widening over-matches; the clause must terminate on 'damage' (the buffed stat), not a non-damage noun. (Necro legendary_necro_126)"
+  },
+  {
+   "desc": "You deal [Affix_Value_2|%|] more damage to enemies below half Life. You take [Affix_Value_1|%|] less damage from enemies below half Life.",
+   "why_not": "The 'less damage' clause is DEFENSIVE (damage taken). Polarity gate: only collect the 'more damage' player-output sentence; reject 'less/reduced damage' / 'take ... damage'. (Barb set_barb_002 second line)"
+  },
+  {
+   "desc": "Killing a Vulnerable enemy echoes [Affix_Value_1*100|%|] of the killing blow's damage to another Nearby enemy.",
+   "why_not": "|%| (no x) echo: '% of the killing blow's damage' is a damage-transfer proc, not a mult-chain entry. Bare-% promotion must stay gated on scoped 'increased/more damage', not 'of ... damage'. (Spiritborn legendary_spiritborn_036_x1)"
+  },
+  {
+   "desc": "+[GearAffix_Damage_All|%+|] Damage  (rare/legendary GEAR affix, additive bucket)",
+   "why_not": "An additive gear-stat 'Damage' roll on the |%+| (additive) mark with NO 'increased/more' verb and NOT a Multiplicative_* formula and NOT a Talisman_SealAffix_Set_ name. Must stay additive \u2014 the bare-noun branch (#2) fires ONLY for seals/Multiplicative_ formulas, so a plain GearAffix additive '+X% Damage' must NOT be promoted to a mult."
+  },
+  {
+   "desc": "Frost Skills deal [Affix_Value_1|1%|] increased damage for every second the bolt is alive.",
+   "why_not": "|1%| (no x) NON-scoped-context: this is the additive bucket per the x-mark gate; bare-% promotion (#5) requires a SCOPED skill/element on the player's own output AND should be marked bare_pct_promoted only conservatively \u2014 a generic |1%| 'increased damage' on an additive-marked gear-style line stays additive. (Sorc S10_2HStaff_Unique_Sorc_100)"
+  },
+  {
+   "desc": "Lacerate ... explodes for 40% of its total damage when dissipating.",
+   "why_not": "'40% of its total damage' is a damage-share/explosion %, not an 'increased damage' mult. The adjacency guard (no [x] mark, 'of ... damage' shape) must keep rejecting it even though it sits in the same affix as a real mult. (Sorc 1HFocus_Unique_Sorc_100 tail / Necro Helm 'of its normal damage' echo)"
+  },
+  {
+   "desc": "Increase its Attack Speed by [Affix_Value_1*100|%+|] and damage by [Affix_Value_2*100|%x|]  \u2014 the Attack Speed bracket only.",
+   "why_not": "The |%+| Attack Speed bracket in the elided-verb conjunct must NOT be collected as a damage mult; only the |%x| 'and damage by' bracket is the mult. Guards the no-break loop from tagging the wrong bracket. (Druid Chest_97)"
+  },
+  {
+   "desc": "This Lightning's damage is increased by [Affix_Value_1|%x|] per second of Crowd Control inflicted \u2014 BUT cost/duration lines: 'costs 100 Spirit to cast', 'for 6 seconds', 'reduces the Cooldown by 0.50'.",
+   "why_not": "Cost / duration / cooldown numeric lines that contain '%' or numerals must not be read as damage mults or as ramp ceilings. _RAMP/per_unit must anchor on 'damage ... per/up to', not stray '6 seconds' / 'Cooldown by 0.50'."
+  },
+  {
+   "desc": "Gain [Affix_Value_1*100|%+|] increased Armor / [Affix_Value_2*100|%+|] increased Movement Speed.",
+   "why_not": "Non-damage stat increases on |%+| (Armor, Movement Speed, Cast Speed, Energy Regeneration). The clause must terminate on 'damage'; 'increased Armor'/'increased Movement Speed' must never match _DMG_PHRASE_TAIL even with the widened qual capture. (Spiritborn Ring_004 trailing Armor bracket; Sorc seals' Energy Regen lines)"
+  },
+  {
+   "desc": "Casting Pyromancy Skills Burns you for 5% of your Maximum Life over 10 seconds.",
+   "why_not": "Self-damage / Life-cost clause ('Burns you for 5% of your Maximum Life') \u2014 a cost, not an offensive mult. No x-mark, not player output increase. (Sorc Ring_Unique_Sorc_104)"
+  }
+ ],
+ "no_regress_anchors": [
+  {
+   "desc": "Ball Lightning deals [Affix_Value_1|%x|] increased damage and explodes for 40% of its total damage when dissipating.",
+   "extraction": "scope='Ball Lightning', formula='Affix_Value_1', per_unit=None, condition=None, ramp_ceiling=None (canonical noun-then-verb; Sorc 1HFocus_Unique_Sorc_100)"
+  },
+  {
+   "desc": "Frost Skills deal [Affix_Value_1|%x|] increased damage while no enemies are Close to you.",
+   "extraction": "scope='Frost Skills', formula='Affix_Value_1', condition='no enemies are Close to you' (Sorc S05_BSK_Sorcerer_001_x2; skill-scope + while-condition)"
+  },
+  {
+   "desc": "Shred deals [Affix_Value_1|%x|] more damage, and Shred has a 25% chance to land an additional strike, up to 4 times.",
+   "extraction": "scope='Shred', formula='Affix_Value_1', ramp_ceiling=None (the 'up to 4 times' is STRIKE count, must stay NOT a damage ramp; Druid 1HAxe_Unique_Druid_100)"
+  },
+  {
+   "desc": "Dancing Bolt deals [Affix_Value_1*100|x%|] increased damage and moves 50% faster.",
+   "extraction": "scope='Dancing Bolt', formula='Affix_Value_1*100' (Druid Legendary_Druid_115; contiguous increased damage)"
+  },
+  {
+   "desc": "Core Skills deal [Affix_Value_1*100|1%x|] increased damage, but cost 25%\\[x\\] more Fury. The damage is doubled against Injured enemies.",
+   "extraction": "scope='Core Skills', formula='Affix_Value_1*100', per_unit=None, condition=None (Barb Amulet_Unique_Barb_104; bracket-then-adjacent + ignore the 25%[x] Fury-cost escaped mark)"
+  },
+  {
+   "desc": "Skills deal [Affix_Value_1*100|2%x|] increased damage per point of Fury you have, but 10 Fury Drains per second.",
+   "extraction": "formula='Affix_Value_1*100', per_unit='point of Fury', scope=None generic (Barb 1HSword_Unique_Barb_101; per-unit binds, trailing 'Fury Drains per second' NOT tagged)"
+  },
+  {
+   "desc": "Marksman Skills deal [Affix_Value_1|x%|] increased damage to Distant enemies.",
+   "extraction": "scope='Marksman Skills', formula='Affix_Value_1' (Rogue Legendary_Rogue_124; canonical passive skill-scope)"
+  },
+  {
+   "desc": "Penetrating Shot bounces off walls and deals [Affix_Value_1|%x|] more damage.",
+   "extraction": "formula='Affix_Value_1' (Rogue 2HBow_Unique_Rogue_100; 'more damage' branch)"
+  },
+  {
+   "desc": "Bone Skills deal [Affix_Value_1|%x|] increased damage to Vulnerable enemies.",
+   "extraction": "scope='Bone Skills', formula='Affix_Value_1' (Necro legendary_necro_012; clean skill-family x-mult)"
+  },
+  {
+   "desc": "You deal [Affix_Value_1|x%|] increased damage per stack of Overpower.",
+   "extraction": "formula='Affix_Value_1', per_unit='Overpower' (per_stack_family='overpower'), scope=None (Necro Amulet_Unique_Necro_100_x2; per-stack-family path)"
+  },
+  {
+   "desc": "Consuming a Corpse increases your damage by [Affix_Value_1|%x|] for 5 seconds, up to [Affix_Value_1*5|%x|].",
+   "extraction": "formula='Affix_Value_1', ramp_ceiling='Affix_Value_1*5', scope=None (Necro legendary_necro_119; the 'before' head branch with up-to ramp \u2014 MUST NOT regress when head regex widens)"
+  },
+  {
+   "desc": "You deal [Affix_Value_1|%x|] increased damage to Vulnerable enemies.",
+   "extraction": "formula='Affix_Value_1', scope=None generic 'You' (Spiritborn Amulet_Unique_Spiritborn_101; plain generic-subject global)"
+  },
+  {
+   "desc": "Your Skills deal [Affix_Value_1*100|%x|] increased damage per Spirit type they have.",
+   "extraction": "formula='Affix_Value_1*100', per_unit='Spirit type' (Spiritborn Helm_Unique_Spiritborn_009; _PER_UNIT per-unit ramp)"
+  },
+  {
+   "desc": "Justice Skills deal [Affix_Value_1|1%x|] increased damage.",
+   "extraction": "scope='Justice Skills', formula='Affix_Value_1' (Paladin legendary_paladin_007; clean skill-scoped flat x-mult)"
+  },
+  {
+   "desc": "Zealot Skills deal [Affix_Value_1*100|1%x|] increased damage, doubled while at 3 or more stacks of Fervor.",
+   "extraction": "scope='Zealot Skills', formula='Affix_Value_1*100', condition='at 3 or more stacks of Fervor' (Paladin legendary_paladin_084; scope + while-condition both captured)"
+  },
+  {
+   "desc": "Your Occult Skills deal [Affix_Value_1*100|x%|] increased damage.",
+   "extraction": "scope='Your Occult Skills', formula='Affix_Value_1*100' (Warlock Amulet_Unique_Warlock_004; possessive skill-family subject)"
+  },
+  {
+   "desc": "Sigil Skills deal [Affix_Value_1*100|%x|] increased damage. Active Sigils gain 1 kill every second and unused kills are saved when they expire.",
+   "extraction": "scope='Sigil Skills', formula='Affix_Value_1*100', per_unit=None (Warlock Chest_Unique_Warlock_001; sentence-boundary stops the 2nd clause leaking)"
+  },
+  {
+   "desc": " Colossal further increases Skill size to 50%, and damage to 600%\\[x\\].",
+   "extraction": "scan_set_tier_mults: value=6.0, replaces=True (Barb Talisman_SetPower_Barb01_03; 'damage TO 600%' tier replacement, escaped-x)"
+  },
+  {
+   "desc": " When Summoning an Ancient ... Ancient Skills deal 200%\\[x\\] increased damage.",
+   "extraction": "scan_set_tier_mults: value=2.0, scope='Ancient' (Barb Talisman_SetPower_Barb05_03; skill-family scope keeps it out of generic multiply)"
+  },
+  {
+   "desc": " Cutthroat Skills deal 45%\\[x\\] increased damage.   Stabbing an enemy in the back with a Cutthroat Skill deals 15%\\[x\\] increased Critical Strike Damage.",
+   "extraction": "scan_set_tier_mults: value=0.45, scope='Cutthroat' (Rogue Talisman_SetPower_Rogue02_01; picks 45 damage tier over 15 CSD, scope-disciplined)"
+  },
+  {
+   "desc": " Your Profane and Macabre Skills deal 225%[x] increased damage.",
+   "extraction": "scan_set_tier_mults: value=2.25, scope='Your Profane and Macabre' (Necro Talisman_SetPower_Necro01_03; escaped-x set-tier, leading 'Your' retained)"
+  },
+  {
+   "desc": " You deal 175%[x] increased Shadow and Cold damage. ... take an additional 50%[x] increased damage from you.",
+   "extraction": "scan_set_tier_mults: value=1.75, scope='Shadow and Cold' (Necro Talisman_SetPower_Necro04_03; element-scope, picks 175 over 50)"
+  },
+  {
+   "desc": " While in Werewolf form ... Your Werewolf Skills deal 50%\\[x\\] bonus damage to marked enemies.",
+   "extraction": "scan_set_tier_mults: value=0.5, scope captured (Druid Talisman_SetPower_Druid04_01; escaped-x '50%[x] bonus damage' IS found \u2014 bonus-damage in set scanner)"
+  },
+  {
+   "desc": " Your Abyss Skill damage is increased by 350%\\[x\\] while you have Shadowform ... Dominated enemies take an additional 100%\\[x\\] damage.",
+   "extraction": "scan_set_tier_mults: value=3.5, scope='Your Abyss' (Warlock Talisman_SetPower_Warlock03_03; picks 350 over trailing 100 take-damage)"
+  }
+ ],
+ "phrase_shape_taxonomy": [
+  {
+   "shape": "noun-then-verb canonical: '<Skill/family> deal(s) [x] increased/more damage'",
+   "example": "Ball Lightning deals [Affix_Value_1|%x|] increased damage",
+   "count": 8,
+   "classes_seen": [
+    "Sorcerer",
+    "Druid",
+    "Barbarian",
+    "Rogue",
+    "Necromancer",
+    "Spiritborn",
+    "Paladin",
+    "Warlock"
+   ]
+  },
+  {
+   "shape": "interposed-element 'increased <Element> damage' (element splits increased+damage)",
+   "example": "You deal [Affix_Value_1|%x|] increased Shadow damage to enemies afflicted by any Curse",
+   "count": 14,
+   "classes_seen": [
+    "Sorcerer",
+    "Druid",
+    "Barbarian",
+    "Necromancer",
+    "Rogue",
+    "Paladin",
+    "Spiritborn"
+   ]
+  },
+  {
+   "shape": "interposed-skill-tag 'increased <Skill family> damage' (skill word splits increased+damage)",
+   "example": "you deal [Affix_Value_1|%x|] increased Brawling Skill damage for 4 seconds",
+   "count": 8,
+   "classes_seen": [
+    "Sorcerer",
+    "Barbarian",
+    "Necromancer",
+    "Paladin"
+   ]
+  },
+  {
+   "shape": "interposed Crit-Strike-Damage 'increased/bonus Critical Strike Damage'",
+   "example": "Bone Spear deals [Affix_Value_2|%x|] increased Critical Strike Damage",
+   "count": 11,
+   "classes_seen": [
+    "Sorcerer",
+    "Barbarian",
+    "Rogue",
+    "Necromancer",
+    "Druid",
+    "Paladin",
+    "Spiritborn"
+   ]
+  },
+  {
+   "shape": "bonus/additional-damage synonym '[x] bonus/additional damage' (verb deal/gain/grant)",
+   "example": "Lacerate ... deals [Affix_Value_1*100|x%|] bonus damage",
+   "count": 16,
+   "classes_seen": [
+    "Druid",
+    "Sorcerer",
+    "Barbarian",
+    "Rogue",
+    "Paladin",
+    "Necromancer"
+   ]
+  },
+  {
+   "shape": "active 'increases your <Skill> damage by [x]' (verb-then-by, scope interposed)",
+   "example": "Overpower increases your Pyromancy Skill damage by [Affix_Value_1|%x|]",
+   "count": 12,
+   "classes_seen": [
+    "Sorcerer",
+    "Rogue",
+    "Druid",
+    "Paladin",
+    "Warlock",
+    "Barbarian"
+   ]
+  },
+  {
+   "shape": "passive 'X damage is/are increased by [x]' (verb after damage noun)",
+   "example": "All Damage Over Time durations and damage is increased by [Affix_Value_1|%x|]",
+   "count": 11,
+   "classes_seen": [
+    "Barbarian",
+    "Rogue",
+    "Necromancer",
+    "Paladin",
+    "Spiritborn",
+    "Druid"
+   ]
+  },
+  {
+   "shape": "possessive/genitive 'increases the damage of <X> by [x]' / 'its/his damage by'",
+   "example": "increases the damage of your next Skill within 5 seconds by [Affix_Value_1|%x|]",
+   "count": 10,
+   "classes_seen": [
+    "Barbarian",
+    "Rogue",
+    "Paladin",
+    "Warlock",
+    "Spiritborn",
+    "Sorcerer"
+   ]
+  },
+  {
+   "shape": "elided-verb / compound conjunct 'and damage by [x]' (verb attaches to prior stat)",
+   "example": "increase its Attack Speed by [%+] and damage by [Affix_Value_2*100|%x|]",
+   "count": 7,
+   "classes_seen": [
+    "Druid",
+    "Rogue",
+    "Paladin",
+    "Warlock"
+   ]
+  },
+  {
+   "shape": "set-seal bare-noun list-form '+[Multiplicative_*|%x|] <Element/Skill/category> Damage'",
+   "example": "+[Multiplicative_Damage_Percent_All_From_Skills*100|1%x|] Damage",
+   "count": 24,
+   "classes_seen": [
+    "Sorcerer",
+    "Barbarian",
+    "Spiritborn",
+    "Paladin"
+   ]
+  },
+  {
+   "shape": "escaped-x constant on non-set affix '<N>%[x] increased damage'",
+   "example": "they deal 30%\\[x\\] increased damage to Injured enemies",
+   "count": 11,
+   "classes_seen": [
+    "Spiritborn",
+    "Barbarian",
+    "Rogue",
+    "Necromancer",
+    "Paladin",
+    "Warlock"
+   ]
+  },
+  {
+   "shape": "bare-% no-x-mark scoped 'increased/more damage' (|%| treated multiplicative in LoH)",
+   "example": "Whirlwind deals [Affix_Value_1*100|%|] increased damage",
+   "count": 7,
+   "classes_seen": [
+    "Barbarian",
+    "Rogue",
+    "Necromancer"
+   ]
+  },
+  {
+   "shape": "per custom-unit ramp 'damage ... per/for each <unit>' (Companion/Spirit/Strength/Skill Rank/Energy/second)",
+   "example": "Skills deal [Affix_Value_1*100|2%x|] increased damage per point of Fury you have",
+   "count": 18,
+   "classes_seen": [
+    "Barbarian",
+    "Druid",
+    "Necromancer",
+    "Rogue",
+    "Paladin",
+    "Spiritborn",
+    "Warlock",
+    "Sorcerer"
+   ]
+  },
+  {
+   "shape": "stacking ramp ceiling 'stacking/Stacks up to N times' (literal integer, often next sentence)",
+   "example": "increases the damage of your next Skill ... by [Affix_Value_1|%x|], stacking up to 10 times",
+   "count": 12,
+   "classes_seen": [
+    "Barbarian",
+    "Druid",
+    "Rogue",
+    "Paladin",
+    "Sorcerer",
+    "Warlock"
+   ]
+  },
+  {
+   "shape": "dual-bracket / up-to ramp ceiling 'up to [F]' (second x-bracket or leading 'up to')",
+   "example": "their damage is increased by [Affix_Value_1|1x%|], up to [Affix_Value_1*4|1x%|]",
+   "count": 13,
+   "classes_seen": [
+    "Barbarian",
+    "Rogue",
+    "Necromancer",
+    "Paladin",
+    "Warlock",
+    "Spiritborn"
+   ]
+  },
+  {
+   "shape": "per-stack-family ramp 'increased damage per stack of <Family>' (_FAMILIES token)",
+   "example": "You deal [Affix_Value_1|x%|] increased damage per stack of Overpower",
+   "count": 6,
+   "classes_seen": [
+    "Necromancer",
+    "Rogue",
+    "Druid",
+    "Sorcerer",
+    "Spiritborn"
+   ]
+  },
+  {
+   "shape": "leading-condition gate 'While/When/After <trigger>, ... [x] increased damage' (incl. 'against <state>')",
+   "example": "While Wrath of the Berserker is active, you deal [Affix_Value_1*100|%x|] increased Fire damage",
+   "count": 15,
+   "classes_seen": [
+    "Sorcerer",
+    "Barbarian",
+    "Necromancer",
+    "Spiritborn",
+    "Paladin",
+    "Rogue",
+    "Druid"
+   ]
+  },
+  {
+   "shape": "set-tier BRACKET x-mark 'bonus damage' (SetPower, not escaped)",
+   "example": "your Werebear Skills to deal [Affix_Value_1*100|x%|] bonus damage",
+   "count": 2,
+   "classes_seen": [
+    "Druid"
+   ]
+  },
+  {
+   "shape": "set/aspect 'increased damage' with NO mark glyph at all (bare % LoH-multiplicative)",
+   "example": "they deal 175% increased damage (Conjuration); element 100% increased damage stacking up to 2 times",
+   "count": 3,
+   "classes_seen": [
+    "Sorcerer",
+    "Warlock"
+   ]
+  },
+  {
+   "shape": "stat-conversion 'damage is increased by [x] of <Stat>' / 'increased damage equal to N% of <Stat>'",
+   "example": "Your Eagle Skill damage is increased by [Affix_Value_1*100|1%x|] of your Movement Speed",
+   "count": 4,
+   "classes_seen": [
+    "Spiritborn",
+    "Warlock"
+   ]
+  },
+  {
+   "shape": "random-range 'increasing damage by a random amount between A%[x] and B%[x]'",
+   "example": "increasing their damage by a random amount between 1%[x] and 125%[x]",
+   "count": 1,
+   "classes_seen": [
+    "Sorcerer"
+   ]
+  }
+ ]
+}

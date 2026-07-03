@@ -1,0 +1,2164 @@
+[
+  {
+    "id": "class-index-order",
+    "claim": "d4data's 8-slot class arrays are ordered 0=Sorcerer, 1=Druid, 2=Barbarian, 3=Rogue, 4=Necromancer, 5=Spiritborn, 6=Paladin, 7=Warlock.",
+    "provenance": "[data]",
+    "established_by": "Empirical derivation from fAllowedForPlayerClass across ~3,600 class-named affixes (>=95% consensus per class), test-guarded in kb/graph/d4data.py:CLASS_INDEX.",
+    "modalities_used": [
+      "name-grep",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "eclass-scalar-shares-index",
+    "claim": "Power-file eClassBaseDamageScalar uses the same class index order as fAllowedForPlayerClass (so Whirlwind's value 2 reads Barbarian).",
+    "provenance": "[name-inferred]",
+    "established_by": "Assumed extension of the empirically derived class order; never independently checked.",
+    "modalities_used": [
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "class-index-order"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "bistempered-marker",
+    "claim": "bIsTemperedAffix is the temper marker in affix files; eAffixType does NOT encode tempered-ness (218/225 tempered files are type 2, not -1).",
+    "provenance": "[data]",
+    "established_by": "600-affix review sample during schema archaeology (2026-06-10).",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "no-tooltip-strings",
+    "claim": "Human-readable tooltip/localization strings are not present anywhere in the d4data dump.",
+    "provenance": "[data]",
+    "established_by": "Agent probes of english_dict, dict.json, definitions.json found dictionaries/typedefs only (2026-06-10).",
+    "modalities_used": [
+      "name-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "condition-flvalue-op5",
+    "claim": "AttributeSubcondition thresholds live in flValue and eComparisonOp 5 means greater-than (used for Set_Item_Count >= N seal gating).",
+    "provenance": "[data]",
+    "established_by": "Condition-file shape survey (260 AttributeSubcondition files); operator meaning is [inferred], never validated.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "glyph-no-radius-field",
+    "claim": "Paragon glyph files carry no radius field; the only radius candidate is unk_12a5abd on glyph affixes, with a value distribution that weakens the radius hypothesis.",
+    "provenance": "[data]",
+    "established_by": "Review checked all 161 .gph files (zero radius hits); unk_12a5abd distribution {1:151, 500:115, 100:48}.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "glyph-legendary-mult-rate",
+    "claim": "Every paragon glyph carries MultDmgPercentAll_Legendary at base 0.5% + 0.1%/level (+10.5%x at level 100; ~1.65x for five maxed glyphs).",
+    "provenance": "[data]",
+    "established_by": "ParagonGlyphAffix base/perLevel read, matching the Phase 7.13 calibration finding.",
+    "modalities_used": [
+      "attr-id-grep",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "op-combine-rules",
+    "claim": "eAttributeOperator in attributes.json is a within-attribute combine rule: op 0 contributions sum, op 7 contributions multiply.",
+    "provenance": "[data]",
+    "established_by": "attributes.json operator field read + calibration coherence (closed the additive-vs-mult double counts).",
+    "modalities_used": [
+      "attr-id-grep",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "damage-relevance-axis",
+    "claim": "Damage-chain membership is NOT shipped in data; it is a separate classification (name patterns + calibrated override map), and a damage bucket requires operator AND relevance.",
+    "provenance": "[name-inferred]",
+    "established_by": "PR #15 review two-axes finding: op 7 contains poison-duration/cooldowns, op 0 is ~70% non-damage.",
+    "modalities_used": [
+      "name-grep",
+      "attr-id-grep",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "op-combine-rules"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "mult-chain-products",
+    "claim": "Damage-relevant op-7 attributes multiply with each other as separate x(1+x) terms; same-attribute contributions combine by the attribute's own operator first.",
+    "provenance": "[calibrated]",
+    "established_by": "177,000x -> 3.3x calibration journey; this rule is what closed the additive-vs-mult double-counts.",
+    "modalities_used": [
+      "calibration",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "op-combine-rules",
+      "damage-relevance-axis"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "loh-twin-attrs",
+    "claim": "The LoH 3.0 additive->multiplicative reframe is implemented as op-0/op-7 twin attributes (e.g. Vulnerable_Health_Damage_Bonus vs Multiplicative_Vulnerable_Health_Damage_Bonus); an affix's bucket is decided by which attribute it feeds.",
+    "provenance": "[data]",
+    "established_by": "Twin-attribute pairs read directly from attributes.json operators.",
+    "modalities_used": [
+      "attr-id-grep",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "op-combine-rules"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "template-slots-power-routed",
+    "claim": "Affix_Value_N / Affix_Flat_Value_N (op 1) are template slots consumed by the attached power's description; unique/charm mechanics route through power semantics, not attribute operators (649 of 2,314 Barb-pass attributes).",
+    "provenance": "[data]",
+    "established_by": "attributes.json op-1 inventory + [Affix_Value_1|%x|] desc-pattern mechanism.",
+    "modalities_used": [
+      "attr-id-grep",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "mult-naming-convention",
+    "claim": "The Multiplicative_ name prefix marks mult-chain membership for custom expansion attributes (pipeline position), with zero counterexamples found; DataAttributes eAttribOperator is within-attribute only, not position.",
+    "provenance": "[data]",
+    "established_by": "Naming sweep over DataAttributes.gam.json plus the Bucketed_Multiplicative_Crit_Damage op-0 counterexample for the operator-as-position reading. VINDICATED 2026-06-12: the 5-member Bucketed_Multiplicative_* family (Damage/Damage_Type/DoT/Vulnerable_Health/Crit) all carry within-op-0 (contributions SUM) yet are multiplicative-POSITION buckets per the LoH-3.0 additive->multiplicative reframe + fresh web ('Crit 50%[x] own bucket'). within-op is NOT pipeline position; the naming is.",
+    "modalities_used": [
+      "name-grep",
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "bucketed-mult-crit-member",
+    "claim": "Crit damage has THREE data forms, only ONE genuinely multiplicative: (1) Crit_Damage_Percent (op-0) = additive[+]; (2) Bucketed_Multiplicative_Crit_Damage (within-op-0, S04/Greater standard gear) = ALSO additive[+] despite the engine-internal name (in-game '+X% Critical Strike Damage'); (3) Multiplicative_Crit_Damage_Percent (op-7, seal 'x% CSD') = the ONLY separate global multiplier. Phil's in-game 'x50% Critical Strike Damage Multiplier' amulet line is form (3), the op-7 seal \u2014 preserved as multiplicative. Forms (1) and (2) are additive.",
+    "provenance": "[web + data + Phil-tested]",
+    "established_by": "Maxroll in-depth damage guide (loh_3.0.3, 2026-06-13): standard/temper crit damage purely Additive[+]; only 'x% CSD' is a separate global multiplier. + affix->attribute dump. Corrects the 06-12 reading that called form (2) multiplicative.",
+    "modalities_used": [
+      "phil-testimony",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "mult-naming-convention"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "dataattributes-registry",
+    "claim": "GameBalance/DataAttributes.gam.json is the registry for custom expansion attributes (278 entries) and resolves all 70 previously-unknown Barb-pass attributes.",
+    "provenance": "[data]",
+    "established_by": "Registry discovery 2026-06-11; full Barb unknown-list resolution pass.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "op6-no-barb-drawbacks",
+    "claim": "Op-6 (reduction-percent family) is not a damage bucket, and no Barb affix currently feeds its damage-OUTPUT reducers (drawback penalties).",
+    "provenance": "[data]",
+    "established_by": "Op-6 membership scan; stacking semantics remain engine-unknown.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [
+      "op-combine-rules"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "pipeline-order",
+    "claim": "The damage pipeline order is weapon x skill_scalar x main_stat x (1+sum additive) x prod(1+m_i) x crit path x overpower path x vulnerable, with crit/OP as gated paths rather than chain entries.",
+    "provenance": "[calibrated]",
+    "established_by": "Hand-written in damage-pipeline.md, anchored to the calibration journey and Phil's 1.4T anchor; engine order of crit/OP/vuln is [engine-unknown].",
+    "modalities_used": [
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "mult-chain-products",
+      "phil-1.4t-anchor"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "banished-statics-275-4",
+    "claim": "Banished Lord (both forms) carries arStaticValues [275, 4]: spend 275 primary resource, gain 4 Overpower stacks.",
+    "provenance": "[data]",
+    "established_by": "kb/graph/engine.py probe 2026-06-11; granting power reads them as Affix.'Static Value 0'/'Static Value 1'.",
+    "modalities_used": [
+      "power-walk",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "op-buff-duration-4s",
+    "claim": "The Overpower stack buff duration is 4 seconds (Overpower_Power SF_1) with tMaxExtendDuration=0.",
+    "provenance": "[data]",
+    "established_by": "Overpower_Power buff read during the engine probe (2026-06-11).",
+    "modalities_used": [
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "op-cap-enforced-20",
+    "claim": "The Overpower stack buff enforces tMaxStackCount=20, so the effective cap is min(20, 4 + raisers).",
+    "provenance": "[data]",
+    "established_by": "Buff field read in the engine probe (2026-06-11).",
+    "modalities_used": [
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "op-base-cap-4",
+    "claim": "Base Overpower cap is 4, raised by cap-raising effects (SF_3 = SF_4 + SF_5 where SF_4=4, SF_5=MaxStacks attribute).",
+    "provenance": "[data]",
+    "established_by": "Formula content is [data]; its ROLE as the cap is [name-inferred] (SF consumption untraceable in dump), consistent with KG-7.7 and Phil's observed cap-12 with Tidal.",
+    "modalities_used": [
+      "power-walk",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "op-per-stack-base-15",
+    "claim": "Base per-stack Overpower damage is ~15% plus the Overpower_Damage_Bonus_Per_Stack temper attribute (Overpower_Power SF_0 = .15 + attr).",
+    "provenance": "[name-inferred]",
+    "established_by": "Formula content [data] from engine probe; SF_0's consumption is untraceable in the dump (role inferred from naming); kills the old 400%/stack vibe.",
+    "modalities_used": [
+      "power-walk",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "no-op-consuming-powers",
+    "claim": "No powers consume Overpower stacks (stacks decay by duration only) \u2014",
+    "provenance": "[data]",
+    "established_by": "Single power-walk grep for stack-consuming references; the probe's coverage was the failure.",
+    "modalities_used": [
+      "power-walk"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "refuted",
+    "audit_priority": "high",
+    "refutation": "PR #37 review: two powers reference the Ahavarion attr as bare tooltip-slot reads (no arithmetic context). Undecidability conclusion survived; the 'none' evidence line did not."
+  },
+  {
+    "id": "resolve-stacks-infinite",
+    "claim": "Resolve stacks are bInfinite (no time decay), so the Resolve engine question is generation existence/rate, not sustain against a timer.",
+    "provenance": "[data]",
+    "established_by": "Buff field read in the same engine probe file (2026-06-11).",
+    "modalities_used": [
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "refresh-window-shared",
+    "claim": "Overpower stack grants refresh a shared 4s duration window (stacks accumulate while grant interval < duration), rather than expiring individually.",
+    "provenance": "[assumed]",
+    "established_by": "Assumption recorded on every engine result; matches Phil's observed 12-stack burst windows; individual-expiry would cap sustained stacks lower.",
+    "modalities_used": [
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "op-buff-duration-4s"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "banished-breakeven-207",
+    "claim": "The Banished Lord engine needs ~207 Fury/s spend rate to sustain max Overpower stacks; below that the package multiplier is a transient peak.",
+    "provenance": "[data]",
+    "established_by": "Derived from statics [275,4] + 4s shared-refresh window in the engine sustain model.",
+    "modalities_used": [
+      "formula-eval",
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "banished-statics-275-4",
+      "op-buff-duration-4s",
+      "refresh-window-shared"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "op-engine-cliff",
+    "claim": "Removing the Banished Lord burst-fill engine from an OP build is a cliff, not a marginal loss (a stacked ceiling without an engine is not a build).",
+    "provenance": "[Phil-tested]",
+    "established_by": "Blood-Mad Idol model +30.8% vs playtest cliff discovery; codified as the max-stack-ceilings-need-an-engine rule.",
+    "modalities_used": [
+      "phil-testimony",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "banished-statics-275-4"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "resolve-engine-no-candidates",
+    "claim": "The scorer found zero family-tagged engine candidates for Resolve (the class-native legendary_spiritborn_050 grants a buff power but is not family-tagged).",
+    "provenance": "[data]",
+    "established_by": "Structural scorer engine-candidate tagging pass (PR #21).",
+    "modalities_used": [
+      "name-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "resolve-stacks-on-necro",
+    "claim": "Resolve stacks exist and accumulate on a non-Spiritborn class (Phil's Necromancer), confirming the recipe-gate model's all-class prediction for ResolveStacks.",
+    "provenance": "[Phil-reported]",
+    "established_by": "Phil testimony 2026-06-11, recorded as KB discovery 1.",
+    "modalities_used": [
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "tempers-recipe-gated"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "magnitude-package-model",
+    "claim": "A nucleus package multiplier is (1 + sum of additive payoffs) x prod(1 + multiplicative payoffs), with per-stack payoffs scaled by stack count, over an explicitly selected loadout only.",
+    "provenance": "[calibrated]",
+    "established_by": "Magnitude scorer v2 after its own 7-orders-of-magnitude gate failure (selection-is-input lesson).",
+    "modalities_used": [
+      "calibration",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "mult-chain-products",
+      "op-combine-rules"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "calibration-gate-1.98",
+    "claim": "The graph-evaluated Phil-shaped Barb OP loadout lands within one order of magnitude of the calibrated package (ratio 1.98 at 12 stacks, LOW as predicted), across all stack/roll choices.",
+    "provenance": "[calibrated]",
+    "established_by": "Test-enforced hard gate in kb/graph/magnitude.py against KG-7.8 (+2004% additive) and KG-7.6 (x2.44).",
+    "modalities_used": [
+      "calibration",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "magnitude-package-model",
+      "op-temper-calibrated-bucket",
+      "banished-per-stack-mult"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "temper-residual-masterwork",
+    "claim": "The ~2.09x per-temper residual between Phil's rolled planner values and d4data formula ceilings is explained by masterwork scaling absent from graph rolls (so the graph package runs LOW, not wrong).",
+    "provenance": "[calibrated]",
+    "established_by": "PR #28 review decomposition of the gate's temper axis; coherence argument, not a traced mechanism.",
+    "modalities_used": [
+      "calibration",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "calibration-gate-1.98"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "banished-roll-ceiling-12",
+    "claim": "The Banished Lord charm-form affix rolls FloatRandomRangeWithIntervalUniqueAffixPityBonus(6,6,12) \u2014 a roll range with ceiling 12 (the 'fixed 6' hypothesis is dead); the amulet form rolls (3,10,12).",
+    "provenance": "[data]",
+    "established_by": "Direct read of Affix/Talisman_Charm_Affix_Amulet_Unique_Generic_101.aff.json (snoID 2586416), 2026-06-10.",
+    "modalities_used": [
+      "attr-id-grep",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "maxroll-flattens-pitybonus",
+    "claim": "Maxroll's catalog flattens FloatRandomRangeWithIntervalUniqueAffixPityBonus to plain FloatRandomRangeWithInterval (pity distribution lost); both charm and amulet forms ARE present as distinct keys with distinct formulas (charm flagged noScaling).",
+    "provenance": "[data]",
+    "established_by": "Side-by-side read of the d4data affix and Maxroll's catalog row (2026-06-10).",
+    "modalities_used": [
+      "maxroll-cross",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "banished-roll-ceiling-12"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "banished-per-stack-mult",
+    "claim": "Banished Lord's charm grants a per-Overpower-stack [x]% damage multiplier (12%/stack at max roll, x2.44 at 12 stacks) \u2014 the only charm with calibrated per-stack semantics.",
+    "provenance": "[calibrated]",
+    "established_by": "KG-7.6 charm contribution path calibrated against Phil's 1.4T anchor; rolled-value-in-[6,12] exposure still recorded (tooltip never read).",
+    "modalities_used": [
+      "calibration",
+      "attr-id-grep",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "banished-roll-ceiling-12",
+      "charm-semantics-registry"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "charm-semantics-registry",
+    "claim": "Per-stack charm semantics are earned per charm via an explicit registry; any charm in neither registry is rejected with a reason, never multiplied (no charm besides Banished Lord has per-stack multiplier semantics).",
+    "provenance": "[maxroll-desc]",
+    "established_by": "Rogue x144.8 bug post-mortem 2026-06-11: the Talisman_Charm_ prefix rule gave Gladiator's Triumph Banished math its desc contradicts.",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gladiator-one-time-mult",
+    "claim": "Gladiator's Triumph (charm form of Gloves_Unique_Rogue_98) grants a one-time [x]90-120% multiplier when a Marksman skill first critically strikes, not a per-stack multiplier.",
+    "provenance": "[maxroll-desc]",
+    "established_by": "Desc text read (PR #38); script-formula shape is identical to Banished Lord, so the desc is the only discriminator.",
+    "modalities_used": [
+      "maxroll-cross",
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "charm-semantics-registry"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gladiator-over-cap-4",
+    "claim": "Gladiator's Triumph grants 1 Overpower per trigger, stacking up to 4 OVER the Maximum Overpower cap (statics [1,4]).",
+    "provenance": "[maxroll-desc]",
+    "established_by": "Statics [1,4] are [data]; the 'over your Maximum' semantics come from the desc text only.",
+    "modalities_used": [
+      "power-walk",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "gladiator-one-time-mult"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gladiator-buffs-nonstacking",
+    "claim": "Nothing in Gladiator's Triumph's power can stack except the OP grant: both of its buffs carry tMaxStackCount=1, ruling out the 'the damage bonus itself stacks' reading.",
+    "provenance": "[data]",
+    "established_by": "Buff field read during PR #38 review corroboration.",
+    "modalities_used": [
+      "power-walk"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gladiator-marksman-scope",
+    "claim": "Gladiator's Triumph's x2.2 multiplier is scoped to the triggering Marksman skill, not global damage.",
+    "provenance": "[maxroll-desc]",
+    "established_by": "Desc reading; 'first Critically Strikes' per-enemy vs per-cast remains unknown.",
+    "modalities_used": [
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "gladiator-one-time-mult"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gladiator-uptime-assumed",
+    "claim": "The Rogue package assumes 100% Gladiator trigger uptime and saturated over-cap stack sustain (neither calibrated nor playtested).",
+    "provenance": "[assumed]",
+    "established_by": "Assumptions recorded on the Rogue build doc and PR #38 verdict comment.",
+    "modalities_used": [
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "gladiator-over-cap-4"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "rogue-cross-class-top",
+    "claim": "The strongest scoreable cross-class package is OP Marksman Rogue with Gladiator's Triumph: x26.8 at 16 stacks (GTAB=2, max roll), ahead of Barb x25.9 at 12; Gladiator beats Banished on Rogue in all four GTAB x roll combos.",
+    "provenance": "[maxroll-desc]",
+    "established_by": "PR #38 corrected standings after the x144.8 semantics bug was killed; sim-says, never calibrated or playtested.",
+    "modalities_used": [
+      "formula-eval",
+      "maxroll-cross",
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "gladiator-one-time-mult",
+      "gladiator-over-cap-4",
+      "gladiator-marksman-scope",
+      "gladiator-uptime-assumed",
+      "op-temper-tier3-roll",
+      "op-temper-calibrated-bucket",
+      "gtab-equals-2",
+      "tidal-is-generic05-seal",
+      "slot-counts-game-known",
+      "op-base-cap-4",
+      "op-cap-enforced-20",
+      "magnitude-package-model"
+    ],
+    "status": "superseded",
+    "audit_priority": "high",
+    "audit_note": "STALE INPUTS 2026-06-11: 16-stack ceiling derives from seal+GTAB=2 whose provenance is superseded; Tidal aspect (Rogue-legal, 2H bow) is unmodeled and may RAISE the ceiling. Needs re-derivation with the aspect slot.",
+    "refutation": "2026-06-12: re-derived with the Tidal aspect modeled (desc-shape detector). Barbarian retakes the derived-cap top (x40.3 at GTAB=1 / x57.8 at the GTAB=2 sensitivity, 20-stack enforced ceiling) on its 8-temper budget; Rogue/Necro x35.6/x51.0. Rogue remains the niche candidate via Gladiator (its OP generation) \u2014 see build docs."
+  },
+  {
+    "id": "op-leads-every-class",
+    "claim": "Overpower is the strongest scoreable nucleus on every class; Resolve (x5.8 max) does not catch OP (x16-28), holding only structurally on Spiritborn/Paladin.",
+    "provenance": "[calibrated]",
+    "established_by": "Magnitude scorer v2 sweep after the DataAttributes registry resolved the Resolve unknown buckets (PR #32).",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "magnitude-package-model",
+      "resolve-payoff-additive",
+      "mult-naming-convention",
+      "sharpened-finesse-all-class",
+      "paladin-resolve-no-recipe",
+      "tempers-recipe-gated"
+    ],
+    "status": "refuted",
+    "audit_priority": "high",
+    "refutation": "FRESH WEB GROUND-TRUTH 2026-06-12 [verdict-changing]: live S13 meta CONTRADICTS 'strongest on every class'. Maxroll in-depth damage guide: Overpower is ADDITIVE damage (15%[+]/stack, diminishing returns, base cap 4) \u2014 one of the WEAKEST buckets, NOT a multiplicative apex. OP is genuinely strong on ONLY Barb (Banished Lord converts it) + Necro (Blood Wave/Shadow Golems) \u2014 as a VEHICLE feeding multipliers, not a universal nucleus. #1 meta build is Ball Lightning Sorc (multiplicative crit loop); OP 'provides very little' there. NO OP Rogue/Paladin build exists. Root cause: model SEES OP well and is BLIND to the multiplicative scaling the meta wins through (those sit in the unmodeled/scoped columns) \u2192 cross-class crowning is an artifact of coverage, not strength. NARROW TO: 'OP is the strongest nucleus THE MODEL CURRENTLY SCORES; it dominates on Barb/Necro via conversion items; the live apex is multiplicative scaling the model does not yet price.' || CONFIRMED REFUTED 2026-06-13 cross-class re-score on CORRECTED buckets + per-class live-meta triangulation (doc: cross-class-rescore-2026-06-13.md): OP is a COVERAGE ARTIFACT, not a scaling truth. The same generic ~25.9x OP package transplants onto ALL 8 classes (on Sorc/Rogue/Spiritborn every OP payoff is generic tempers/jewelry/ubers; Rogue mult_product=1.0). OP genuinely wins only on Necro (Blood Wave) + is the shared FOUNDATION on "
+  },
+  {
+    "id": "barb-best-loadout-phils-core",
+    "claim": "The optimizer's best Barb OP loadout is exactly Phil's build (8x Tier3 OP tempers + Banished Lord + Tidal seal, x25.9 at 12 stacks); the Ahavarion graft is retracted on the item gate.",
+    "provenance": "[calibrated]",
+    "established_by": "Optimizer rerun after kb/graph/items.py gates landed (PR #37).",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "item-fusable-binding-gate",
+      "ahavarion-item-lock",
+      "banished-per-stack-mult",
+      "op-temper-calibrated-bucket",
+      "tidal-is-generic05-seal",
+      "gtab-equals-2",
+      "slot-counts-game-known"
+    ],
+    "status": "standing",
+    "audit_priority": "high",
+    "audit_note": "NOTE 2026-06-11: 'Tidal seal' wording stale \u2014 Phil's +8 rides the Tidal ASPECT on a 2H; loadout conclusion unaffected, cap-source attribution is."
+  },
+  {
+    "id": "gtab-underivable",
+    "claim": "GetTotalAffixBonus() cannot be derived from data: QualityClasses is empty in the dump and Sacred/Ancestral scalars are runtime-only.",
+    "provenance": "[data]",
+    "established_by": "PR #33 probe of the dump's quality tables.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gtab-equals-2",
+    "claim": "GetTotalAffixBonus = 2.0 in the headline scenario, calibrated from the single data point of Phil's Tidal +8 cap raise.",
+    "provenance": "[Phil-tested]",
+    "established_by": "Single-point back-solve: seal roll x GTAB = 8 with assumed max roll 4; surfaced as an explicit scenario, never silent.",
+    "modalities_used": [
+      "phil-testimony",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "tidal-plus-8-cap-12",
+      "tidal-is-generic05-seal",
+      "generic05-seal-roll-formula",
+      "gtab-decomp-roll4x2"
+    ],
+    "status": "superseded",
+    "audit_priority": "high",
+    "refutation": "SUPERSEDED 2026-06-11: the +8 data point is reassigned to the Tidal ASPECT at roll 4 x the standard 2H imprint doubling [web+data] \u2014 not a seal roll x GetTotalAffixBonus. The constant 2.0 coincidentally matches the 2H rule; seal-GTAB itself is back to underived. Needs recalibration. RECALIBRATION LANDED 2026-06-12: code now models the +8 as the Tidal aspect (rank 3 x 2H imprint); GTAB=2 demoted to [assumed-unanchored] sensitivity scenario."
+  },
+  {
+    "id": "gtab-decomp-roll4x2",
+    "claim": "The Tidal +8 decomposition is roll-4 x GTAB-2 (assumes max roll and item power >= 750); the live alternative roll-3 x 2.67 predicts seal cap 15, not 12.",
+    "provenance": "[assumed]",
+    "established_by": "Inference over the seal roll range (3-4) against Phil's observed +8; second seal tooltip would split it.",
+    "modalities_used": [
+      "formula-eval",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "tidal-plus-8-cap-12",
+      "generic05-seal-roll-formula"
+    ],
+    "status": "superseded",
+    "audit_priority": "high",
+    "refutation": "SUPERSEDED 2026-06-11: decomposition resolved as aspect-roll-4 x 2H-doubling [web+data]; the seal-based roll-4x2 vs roll-3x2.67 split is moot for Phil's +8. RECALIBRATION LANDED 2026-06-12: code now models the +8 as the Tidal aspect (rank 3 x 2H imprint); GTAB=2 demoted to [assumed-unanchored] sensitivity scenario."
+  },
+  {
+    "id": "tidal-plus-8-cap-12",
+    "claim": "Tidal raises Phil's Overpower stack cap by +8, giving his observed cap of 12.",
+    "provenance": "[Phil-tested]",
+    "established_by": "Phil's direct correction 2026-05-06 ('Tidal raises my OP stack by 8'); the cap-raiser semantics model was rebuilt on it.",
+    "modalities_used": [
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "tidal-is-generic05-seal",
+    "claim": "Tidal = Talisman_SealAffix_Set_Generic_05_MaxOverpower, 'structurally forced' because of all 18 MaxStacks affixes it is the only one a Barb can wear \u2014",
+    "provenance": "[name-inferred]",
+    "established_by": "PR #33 elimination argument over MaxStacks AFFIXES only \u2014 the enumeration never considered aspect-shaped cap raises.",
+    "modalities_used": [
+      "attr-id-grep",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "op-cap-raisers-affix-only"
+    ],
+    "status": "refuted",
+    "audit_priority": "high",
+    "refutation": "2026-06-11 [web+data+Phil-reported]: Tidal is the legendary aspect legendary_necro_109 (+2-4 Maximum Overpower while Fortified, x2 on a 2H). The Set_Generic_05 seal is a different, real entity (Bone Breaker set) wrongly given Tidal's name."
+  },
+  {
+    "id": "op-cap-raisers-affix-only",
+    "claim": "Max-Overpower cap raises come only as MaxStacks affixes (the scorer's 'Cap raisers (1)' for Overpower; only the Generic_05 seal is wearable cross-class) \u2014",
+    "provenance": "[name-inferred]",
+    "established_by": "MaxStacks-attribute affix enumeration (18 hits); aspects granting cap raises through powers were outside the enumeration's modality.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "refuted",
+    "audit_priority": "high",
+    "refutation": "2026-06-11: the Tidal aspect raises Max OP via a Fortify-gated buff whose semantics are desc-only; Valloch (Warlock skill tree) raises it too. Pipeline scored 2/6 sources \u2014 see coverage-census.md."
+  },
+  {
+    "id": "generic05-seal-roll-formula",
+    "claim": "The Generic_05 MaxOverpower seal rolls ROUND(FloatRandomRangeWithInterval(1, 3, 4) * GetTotalAffixBonus()) \u2014 a 3-4 base roll scaled by GTAB.",
+    "provenance": "[data]",
+    "established_by": "Affix formula read in the candidates pass; cousin SealAffix_Max_* formulas are source-truncated and required repair.",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "sealaffix-truncation-repair",
+    "claim": "SealAffix_Max_{Overpower,Resolve,Ferocity} formulas are truncated in the d4data source itself (unbalanced parens), and the paren-balancing repair is correct (compiled bytecode of the truncated entry is genuinely shorter than its GTAB-bearing sibling).",
+    "provenance": "[data]",
+    "established_by": "PR #27 found the truncation; PR #33 corroborated the [source-repaired] reading from bytecode length + exact-prefix text match.",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "item-fusable-binding-gate",
+    "claim": "For item-bound affixes, the carrying ITEM's fUsableByClass is the binding class gate \u2014 the affix-level fAllowedForPlayerClass array can say all-classes while the item locks it (the Ahavarion class of bug).",
+    "provenance": "[data]",
+    "established_by": "Phil's Ahavarion report 2026-06-11 + item file read (2HStaff_Unique_Generic_100.itm [1,1,0,...]); kb/graph/items.py now gates every non-temper chassis component.",
+    "modalities_used": [
+      "attr-id-grep",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "ahavarion-additive",
+    "claim": "Ahavarion's combined inherent (CritDamage/VulnDamage/OverpowerDamage, flat 0.7975) contributes to the ADDITIVE bucket, not the mult chain.",
+    "provenance": "[Phil-reported]",
+    "established_by": "Phil's in-game tooltip report 2026-06-11, resolving the data-side undecidable bucket question.",
+    "modalities_used": [
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "ahavarion-item-lock",
+    "claim": "Ahavarion is item-locked to Sorcerer/Druid (fUsableByClass [1,1,0,...]), so its inherent only enters Druid/Sorc chassis.",
+    "provenance": "[data]",
+    "established_by": "Item file read + power-chain walk for the inherent affix (PR #37); corroborated by Phil's report.",
+    "modalities_used": [
+      "attr-id-grep",
+      "power-walk",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "item-fusable-binding-gate",
+      "inherent-power-chain-walk"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "necro-lock-generic-all",
+    "claim": "UNIQUE_OverpowerDamage_Generic_All is item-locked to Necromancer despite its all-class name.",
+    "provenance": "[data]",
+    "established_by": "kb/graph/items.py gate sweep bonus catch (PR #37).",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "item-fusable-binding-gate"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "druid-bear-lock",
+    "claim": "UNIQUE_OverpowerDamage_Druid_Tag_Bear is item-locked to Druid.",
+    "provenance": "[data]",
+    "established_by": "kb/graph/items.py gate sweep (PR #37).",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "item-fusable-binding-gate"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "rollable-affix-array-governs",
+    "claim": "For generically rollable affixes (non-empty arAllowedItemLabels), the affix-level class array governs; gating from the few items that force-list them would fabricate class locks (biased carrier sample).",
+    "provenance": "[data]",
+    "established_by": "PR #37 review F2: the open roll path is invisible to carrying_items.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "item-fusable-binding-gate"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "inherent-power-chain-walk",
+    "claim": "Inherent affixes have no data-side item link; their class gate is derived by walking attribute -> consuming powers -> granting affixes (raw SNO refs) -> carrying items, with an exclusive-feeder precision guard.",
+    "provenance": "[data]",
+    "established_by": "kb/graph/items.py design after PR #37 review F1 (raw refs needed because the class-filtered graph severs the chain exactly where item lock disagrees).",
+    "modalities_used": [
+      "attr-id-grep",
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "item-fusable-binding-gate"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "uninformative-carriers-open",
+    "claim": "When any carrying item's fUsableByClass is missing or all-zeros (70 such items, some live class uniques), the gate stays OPEN rather than narrowing to the other carriers' classes.",
+    "provenance": "[data]",
+    "established_by": "PR #37 review F3 (the all-zeros Rogue glove counterexample).",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "item-fusable-binding-gate"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "tempers-recipe-gated",
+    "claim": "Tempered affixes' class availability is gated at the RECIPE/manual layer, not the affix-level class array (whose all-zeros pass-through was load-bearing and wrong for standings).",
+    "provenance": "[maxroll]",
+    "established_by": "PR #23: Maxroll temperingRecipes (187 entries) as the recipe layer, with the standings flip the PR #22 review predicted.",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "maxroll-classfilter-order"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "maxroll-classfilter-order",
+    "claim": "Maxroll's temperingRecipes classFilter index order matches kb.graph.d4data.CLASS_INDEX, anchored by partial-filter recipes with class-implying names (Berserking->2, Druid->1, Shadow->4, Scoundrel->3).",
+    "provenance": "[maxroll]",
+    "established_by": "Anchor-name verification in kb/graph/tempers.py plus the BarbRogue recipe-pair split.",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "class-index-order"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "recipe-table-current",
+    "claim": "Maxroll's recipe table is not stale: d4data ships 550 live Tempering_*.itm manual items (186 distinct manuals) reconciling ~1:1 with Maxroll's 185 recipe names, and the table was byte-stable across 3.0.2/3.0.3.",
+    "provenance": "[data]",
+    "established_by": "PR #23 review reconciliation + PR #24 data refresh.",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "no-recipe-tempers-legacy",
+    "claim": "The 527/2,144 d4data tempers in no Maxroll recipe sit on no live manual item either (legacy/cut content) \u2014 excluded from scored standings, never deleted.",
+    "provenance": "[data]",
+    "established_by": "PR #23 review cross-check of no-recipe tempers against the 550 live manual items.",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [
+      "recipe-table-current"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "paladin-resolve-no-recipe",
+    "claim": "The disputed Damage_After_Resolve_Paladin tempers appear in NO recipe and on no live manual, so they are gated out of standings (this gating is what flipped Resolve-leads-6 to Overpower-leads-most).",
+    "provenance": "[maxroll]",
+    "established_by": "Recipe-layer gate (PR #23); no_recipe is a verdict, not a deletion.",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [
+      "tempers-recipe-gated",
+      "no-recipe-tempers-legacy"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "sharpened-finesse-all-class",
+    "claim": "The OP DamagePerStack tempers and Tempered_Generic_DamageWhenSpendingResolve share the all-class 'Sharpened Finesse' manual, making both nuclei's core payoff tempers available to every class.",
+    "provenance": "[maxroll]",
+    "established_by": "Recipe membership lookup (PR #23); cross-class survivor list.",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "tempers-recipe-gated"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "recipe-affix-token-crosscheck",
+    "claim": "Of 940 newly-hard recipe gates, 910 carry a class token in the AFFIX name (independent of fUsableByClass) with 0 disagreements \u2014 a permanent test.",
+    "provenance": "[data]",
+    "established_by": "Independent name-token cross-check after PR #36 review killed the meaningless recipe-name variant.",
+    "modalities_used": [
+      "name-grep",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "tempers-recipe-gated"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "op-temper-tier3-roll",
+    "claim": "Tempered_Generic_Overpower_DamagePerStack tiers roll flat RandomInt(2,4)/100, (4,7)/100, (7,10)/100 with no item-power scaling.",
+    "provenance": "[data]",
+    "established_by": "Direct read of the three temper affix files (schema archaeology, central to Phil's build).",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "op-temper-calibrated-bucket",
+    "claim": "Overpower_Damage_Bonus_Per_Stack tempers contribute per-stack to the ADDITIVE bucket (value x 100 x stacks; Phil's 8 tempers = +2004% at 12 stacks).",
+    "provenance": "[calibrated]",
+    "established_by": "KG-7.8 planner JSON extraction + calibration against Phil's 1.4T anchor; held through every later calibration pass.",
+    "modalities_used": [
+      "calibration",
+      "maxroll-cross",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "op-temper-tier3-roll",
+      "phil-1.4t-anchor"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "temper-group-label-chain",
+    "claim": "A temper's slot-legality group comes from its granting manual's name token; TemperedItemLabelGroups.gam.json maps groups to allowed item labels; Maxroll itemTypes decodes labels to gear types.",
+    "provenance": "[data]",
+    "established_by": "kb/graph/slots.py chain (2026-06-11), validated by reproducing the Offensive-group budget.",
+    "modalities_used": [
+      "name-grep",
+      "attr-id-grep",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "slot-counts-game-known",
+    "claim": "Per-class temperable slot counts are: weapons Barb 4 (arsenal), Rogue 3, all others 2; gloves 1; amulet 1; rings 2 \u2014 constants in neither dump.",
+    "provenance": "[game-known]",
+    "established_by": "Game-known constants hand-entered in kb/graph/slots.py; only the Barb total (8) is validated against Phil's build.",
+    "modalities_used": [
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "barb-offensive-budget-8",
+    "claim": "The Offensive temper group maps to weapons+gloves+amulet+rings, giving Barb 4+1+1+2 = 8 slots \u2014 exactly the calibrated budget from Phil's build.",
+    "provenance": "[data]",
+    "established_by": "slots.py validation anchor (label-chain derivation reproducing the calibrated count).",
+    "modalities_used": [
+      "attr-id-grep",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "temper-group-label-chain",
+      "slot-counts-game-known"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "set-bonus-group-109-absent",
+    "claim": "Talisman set identity lives in SNO group 109 (SetItemBonus), which is NOT included in the current d4data dump; tier thresholds (2/3/5) therefore come from Maxroll only.",
+    "provenance": "[data]",
+    "established_by": "kb/graph/talisman.py architecture discovery 2026-06-11 via incomingSnoReferences.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "sescheron-tier3-statics",
+    "claim": "Sescheron's Fury tier-3 bonus values are primary-sourced as arStaticValues (50, 50, 600) \u2014 the Colossal 600% is now [data], not Maxroll-only.",
+    "provenance": "[data]",
+    "established_by": "Tier affix statics read, consumed by its power as Affix.X.'Static Value N' (talisman pass).",
+    "modalities_used": [
+      "attr-id-grep",
+      "power-walk",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "seal-join-nparam-only",
+    "claim": "Seal affixes must be joined to their sets via the Set_Item_Count condition's nParam (the SetItemBonus sno) \u2014 seal FILENAMES lie (Generic_04-named seals split across two different set snos).",
+    "provenance": "[data]",
+    "established_by": "PR #16 review found the filename counterexamples.",
+    "modalities_used": [
+      "attr-id-grep",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "condition-flvalue-op5"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "set-tier-replace",
+    "claim": "Talisman set tier bonuses REPLACE rather than stack (only the highest active tier's mult applies; Sescheron 5-charm desc says 'Colossal damage to 600%').",
+    "provenance": "[maxroll-desc]",
+    "established_by": "Desc reading on Sescheron's only (KG-7.12); other sets may differ \u2014 never re-verified.",
+    "modalities_used": [
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "pity-alias-plain-range",
+    "claim": "FloatRandomRangeWithIntervalUniqueAffixPityBonus can be evaluated as the plain range function (pity distribution affects which values roll, not the lo/hi bounds).",
+    "provenance": "[assumed]",
+    "established_by": "Evaluator alias with the assumption recorded on every result; arg semantics still open.",
+    "modalities_used": [
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "banished-roll-ceiling-12"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "table-positional-index",
+    "claim": "Table(N, sLevel) formulas resolve positionally against d4data PowerFormulaTables (39 entries, 151 per-level values each).",
+    "provenance": "[data]",
+    "established_by": "Indexing demonstrated by reproducing the rank-15 Whirlwind anchor through the evaluator.",
+    "modalities_used": [
+      "formula-eval",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "ww-scalar-7.08"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "ww-scalar-7.08",
+    "claim": "Whirlwind's per-tick scalar for Phil's build is ~7.08, derived from Maxroll panel attack_power / (weapon x main_stat), cross-checked by summing WW catalog payloads [0,1,3,5,6] = 7.11; the other payloads (4,7,8) are upgrade-variant alternates that do not stack.",
+    "provenance": "[calibrated]",
+    "established_by": "KG-7.14 derivation (2026-05-07); the payload-subset choice is empirical, never re-verified.",
+    "modalities_used": [
+      "maxroll-cross",
+      "formula-eval",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "arsenal-active-weapon-only",
+    "claim": "Barb arsenal: only the active weapon's weapon-damage counts, but affixes and unique powers from all 4 arsenal weapons stack regardless of which is active.",
+    "provenance": "[Phil-tested]",
+    "established_by": "Validated in-game 2026-05-08; aggregator updated to match.",
+    "modalities_used": [
+      "phil-testimony",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "rolled-values-include-greater",
+    "claim": "Maxroll planner rolled affix values ALREADY include greater-affix and masterwork scaling \u2014 applying another 1.25x double-counts.",
+    "provenance": "[calibrated]",
+    "established_by": "KG-7.17 audit (X2_CritDamage_Greater rolled 0.625 vs catalog base max 0.16); calibration moved 2.8x -> 3.3x when the over-count was removed.",
+    "modalities_used": [
+      "maxroll-cross",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "classfilter-drop-only",
+    "claim": "Maxroll catalog classFilter on aspects is a drop-filter, not an equip restriction (Cremator's Sorc-flagged aspect functions imprinted on Phil's Barb amulet).",
+    "provenance": "[Phil-tested]",
+    "established_by": "Phil's in-game tooltip resolution of the KG-7.18 concern \u2014 note this is the OPPOSITE polarity of the item fUsableByClass gate, so the two must not be conflated.",
+    "modalities_used": [
+      "phil-testimony",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "phil-1.4t-anchor",
+    "claim": "Phil's WW Barb landed a 1.4T single-hit crit at 12 OP stacks \u2014 the absolute calibration anchor for the sim.",
+    "provenance": "[Phil-reported]",
+    "established_by": "Direct testimony; single-hit observation, not sustained DPS; in-game stat panel differs from planner snapshot.",
+    "modalities_used": [
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "honest-calibration-3.3x",
+    "claim": "The absolute-damage sim is honestly 3.3x short of the 1.4T anchor auto-only (1.7x with the Ramaladni manual override), with the mystery ~3,330% crit strike damage chunk still unattributed.",
+    "provenance": "[calibrated]",
+    "established_by": "KG-7.17/7.18 close-out numbers (2026-05-07/08); never re-run since.",
+    "modalities_used": [
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "phil-1.4t-anchor"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "maxroll-gem-stale",
+    "claim": "Maxroll's gem catalog data is pre-LoH stale (Diamond in jewelry = resistance, not stats) \u2014 provable staleness in at least one Maxroll table.",
+    "provenance": "[Phil-tested]",
+    "established_by": "2026-05-08 calibration session cross-check against in-game gem tooltips.",
+    "modalities_used": [
+      "phil-testimony",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "multi-charm-single-assumed",
+    "claim": "The chassis assumes at most ONE charm unique contributes (whether distinct charm uniques, e.g. Banished Lord + Gladiator, stack is unknown \u2014 a recorded cut that could change the top verdict).",
+    "provenance": "[assumed]",
+    "established_by": "Recorded cut in the refinement-queue close; charm slots = 5 is [game-known], so stacking is physically possible.",
+    "modalities_used": [
+      "formula-eval"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [
+      "charm-slots-5"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "charm-slots-5",
+    "claim": "The Talisman provides 5 charm slots.",
+    "provenance": "[game-known]",
+    "established_by": "Game-known constant from LoH play; matches Phil's 5/5 Sescheron set.",
+    "modalities_used": [
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "superseded",
+    "refutation": "2026-06-12 [Phil-reported]: 6 typed sockets (5 set + 1 unique) \u2014 see talisman-six-typed-sockets."
+  },
+  {
+    "id": "resolve-payoff-additive",
+    "claim": "DamageWhenSpendingResolve payoffs are ADDITIVE-bucket (within-op0 in DataAttributes + no Multiplicative_ prefix), corroborated by the game's own formula group name 'TemperedAffix_AdditiveDamage_DifficultConditional_Legendary'.",
+    "provenance": "[name-inferred]",
+    "established_by": "Naming-convention classification + PR #32 formula-group corroboration; one in-game tooltip would validate the whole family.",
+    "modalities_used": [
+      "name-grep",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "mult-naming-convention",
+      "dataattributes-registry"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "resolve-base-cap-8",
+    "claim": "Base Resolve stack cap is 8, owned by Spiritborn_Gorilla_Passive (used as the stack owner for ALL classes' Resolve scoring).",
+    "provenance": "[data]",
+    "established_by": "Stack-owner power read in the candidates pass; cross-class applicability of a Spiritborn-named owner is a naming-vote inference.",
+    "modalities_used": [
+      "power-walk",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "op-damage-own-factor-excluded",
+    "claim": "Plain OverpowerDamage-family affixes (Overpower_Crit_Damage_Bonus_Percent) have own-factor semantics in the calibrated sim, not global-additive, and are correctly EXCLUDED from packages rather than scored.",
+    "provenance": "[calibrated]",
+    "established_by": "Exclusion list in every build doc; treating them as global additive was never validated.",
+    "modalities_used": [
+      "calibration",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "reprice-deltas-data-only",
+    "claim": "The 3.0.1->3.0.3 reprice diff (106 changed power files, 68 with graph-relevant deltas) left the recipe table byte-stable and standings unmoved (one Paladin-slice affix delta).",
+    "provenance": "[data]",
+    "established_by": "kb/graph/reprice.py structured diff against commit 57c2a30 (PR #24); deltas listed verbatim, not interpreted.",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "desc-shape-detector-coverage",
+    "claim": "The ENUMERATED desc cap-raise shapes for the five stack families are detected ('Maximum <family>' raisers; 'over your Maximum' / 'overfill your' over-cap grants): 20 affix hits (3 over-cap) + 4 skill hits on catalog 3.0.2; value sources resolve from the desc itself (literal or its own bracketed formula), never attributes[0]. Phrasings outside the enumerated set are NOT claimed covered (PR #40 review found 'overfill' the same day the universal claim shipped).",
+    "provenance": "[maxroll-desc]",
+    "established_by": "kb/graph/descshapes.py scan + pinned census test (test_graph_descshapes.py).",
+    "modalities_used": [
+      "maxroll-cross",
+      "name-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "tidal-aspect-cap-raise-modeled",
+    "claim": "Tidal (legendary_necro_109) raises Maximum Overpower by Floor(2+(rank-1)) while Fortified; rank 3 x the 2H imprint doubling = +8, reproducing Phil's cap 12 with no seal. Rank mapping comes from the catalog's per-affix maximumRank[2] (validated 4/4 vs live web ranges, PR #40 review; Tidal=3). 2H doubling applies only to offensive codex aspects with ROLLED values \u2014 constants never double [web].",
+    "provenance": "[maxroll-desc + web + Phil-anchor]",
+    "established_by": "Desc formula resolved against the affix roll; web range 2-4; Phil's +8 anchor; test_tidal_aspect_reproduces_phils_cap.",
+    "modalities_used": [
+      "maxroll-cross",
+      "web",
+      "phil-testimony",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "desc-shape-detector-coverage"
+    ],
+    "status": "standing",
+    "audit_priority": "high",
+    "audit_note": "RESOLVED 2026-06-12 (PR #50): live planner shows Tidal on the 2H mace; the Ring2 reading was spec staleness. The 2H-imprint assumption is CORRECT for Phil's actual build."
+  },
+  {
+    "id": "enforced-max-clamps-derived-stacks",
+    "claim": "Derived stack totals are clamped at the stack buff's tMaxStackCount (Overpower: 20) with the clamp recorded as an assumption; raises past the ceiling score nothing.",
+    "provenance": "[data]",
+    "established_by": "magnitude.nucleus_magnitude enforced_max param, plumbed from engine.stack_system; test_enforced_max_clamps_derived_stacks.",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "resolve-flat-dr-plus-buffer",
+    "claim": "Resolve grants a flat ~25% DR while at least one stack is active [data: owner SF_0 base term]; stacks are a consumable hit-buffer stripped by direct hits, NOT per-stack DR (compounding reading exceeds 100% past 4 stacks).",
+    "provenance": "[data + web]",
+    "established_by": "Spiritborn_Gorilla_Passive SF_0/ResourceOnLoss + web triangulation (wowhead/game8/u4gm).",
+    "modalities_used": [
+      "formula-eval",
+      "power-walk",
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "refuted",
+    "audit_priority": "high",
+    "refutation": "PR #43 review: SF_0 is the buff's ARMOR term (+25%, Protection_02->50%) \u2014 the buff tooltip in our own pinned catalog says 'Armor increased by ... Direct damage consumes a stack'. The buffer half survives and upgrades to [data]; the flat-DR half was a stale-web misread."
+  },
+  {
+    "id": "glynns-only-per-stack-dr-converter",
+    "claim": "Glynn's Anvil (legendary_paladin_031) is the ONLY affix game-wide whose desc converts stack count to DR ('[x]% Damage Reduction per <stack family>'): 2.5+(rank-1)*0.1 % per Resolve, 4.0% at max rank 16.",
+    "provenance": "[maxroll-desc + data-formula]",
+    "established_by": "Stripped-desc scan over all 6,178 catalog affixes (1 hit); formula + maximumRank from catalog; web bracket 2.5-4.0 matches.",
+    "modalities_used": [
+      "maxroll-cross",
+      "formula-eval",
+      "web"
+    ],
+    "negative_claim": true,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "refuted",
+    "audit_priority": "high",
+    "refutation": "PR #43 review: the single-regex scan missed 'for each/for every/per stack of' and literal-percent talent text. Broadened scan: 7 affix + 3 skill converters incl. Paladin_Talent_Valor_07 (same class, stacks with Glynn's) and Talisman_SetPower_Pala01_02. PROCESS negative-claim rule violated in spirit (one modality actually searched alternatives)."
+  },
+  {
+    "id": "paladin-glynns-ehp-ceiling",
+    "claim": "The Glynn's converter at FULL 16-stack buffer models EHP x2.78 (1/(1-0.64)) \u2014 a CEILING that decays as hits strip stacks (x1.47 at 8, x1.0 at 0); base Resolve is +25% ARMOR (unmodeled). >=100% DR via converter stacking is live post-3.0.2 behavior (the Glynn's-immortality meta).",
+    "provenance": "[sim-says]",
+    "established_by": "kb/graph/defense.py ehp_package + ehp_curve, PR #43 review-corrected.",
+    "modalities_used": [
+      "formula-eval",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "resolve-flat-dr-plus-buffer",
+      "glynns-only-per-stack-dr-converter"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "resolve-stacks-consumable-buffer",
+    "claim": "Resolve stacks are a consumable hit-buffer: 'Direct damage consumes a stack' [data: buff tooltip]; the buff (armor + converter input) persists while >0 remain; no time decay (bInfinite).",
+    "provenance": "[data]",
+    "established_by": "Buff tooltip in the pinned catalog + bInfinite/ResourceOnLoss data shape; web corroborates.",
+    "modalities_used": [
+      "maxroll-cross",
+      "power-walk",
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "xmark-is-mult-notation",
+    "claim": "The bracket format mark containing 'x' (|x%|, |%x|, |2x%|...) is the game's own multiplicative-chain notation in desc text; non-x marks are additive.",
+    "provenance": "[game-notation]",
+    "established_by": "Convention already load-bearing (Phil's x50% tooltip, Gladiator |x%|, Nilfur 200%[x]); detector built on it 2026-06-12.",
+    "modalities_used": [
+      "maxroll-cross",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "charm-form-roll-units-unresolved",
+    "claim": "WORN-form raw rolls are display units (2/2: Red Blessing amulet raw==display); CHARM-form raw rolls are in unknown units regardless of levelScaling (Banished charm 6-12 raw vs 10-12 display, NO level scaling; Red charm 15-25 raw vs 8-10 display). Charm per-stack mults score only at corroborated display values; worn-form raws are trustworthy.",
+    "provenance": "[data vs web conflict, unresolved]",
+    "established_by": "PR #45 review refuted the first-draft ExpectedLevelForIPower theory (it compared two different affixes); both forms' catalog+dump entries probed; fextralife charm pages for both items.",
+    "modalities_used": [
+      "maxroll-cross",
+      "web",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "necro-charm-slot-contest",
+    "claim": "Necro OP charm slot: Banished x40.3 vs Red Blessing x35.9 at equal 16 stacks (GTAB=1, Tidal included). CONDITIONAL: Red's charm-form +4 While-Healthy cap raise is unscored (charm-raiser rule); if the charm form grants it in-game, the slot flips at high Healthy uptime (Red also brings a Blood-Orb stack engine).",
+    "provenance": "[sim-says]",
+    "established_by": "Corrected head-to-head post PR #45 review (Red charm at web-display 0.10/stack).",
+    "modalities_used": [
+      "formula-eval",
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "charm-form-roll-units-unresolved",
+      "xmark-is-mult-notation"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "phil-spec-decomposes-to-anchor",
+    "claim": "Decomposing Phil's canonical spec rediscovers the Overpower nucleus with his exact core selection. The x25.9 package match holds ONLY under the flagged universal-2H-imprint assumption (his spec's Tidal sits on Ring2 -> ring-correct +4 gives x14.5 at 8 stacks). The spec CONTAINS Tidal (absence theory dead); whether Ring2 matches his live build is the open slot contradiction \u2014 his prior build record names 'Tidal Bonebreaker' on the 2H mace, making export-slot-error the economical resolution. One buff-bar read settles cap, slot, and the assumption at once.",
+    "provenance": "[sim-says + data]",
+    "established_by": "kb/graph/decompose.py; test_phils_spec_decomposes_to_the_known_anchor.",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "tidal-aspect-cap-raise-modeled",
+      "xmark-is-mult-notation"
+    ],
+    "status": "superseded",
+    "refutation": "PR #50 review settled it by reading Phil's LIVE planner: Tidal is imprinted on the 2H MACE ('Terrible Way'); the old spec's Ring2 placement was stale (5 slots drifted). Cap 12 = 4 + rank3x2H is coherent; the ring-correct x14.5 branch dies; the buff-bar errand is unnecessary for the slot question. Spec refreshed from the planner (Banished-era spec archived as the KG-7.6 anchor)."
+  },
+  {
+    "id": "phil-build-estimate-x70",
+    "claim": "Phil's WW Barb build estimate: nucleus x25.9 x unconditional worn product x2.70 (Heir x1.8, Starless x1.5 ramp ceiling) = x69.8; x90.8 with the boots above-50-Fury conditional at full uptime. Cremator's is SCOPED to Fire Skill Casts \u2014 listed, not multiplied, on his physical build (a transient x102 claim from the unscoped version was killed in PR #47 review). EXCLUDED and named: Sescheron tier-3 600%[x], paragon, skill payloads, per-Fury sword mult, stats.",
+    "provenance": "[sim-says]",
+    "established_by": "decompose.py worn product with scope extraction + ramp ceilings + slot potency (2H x2 / Amulet x1.5).",
+    "modalities_used": [
+      "formula-eval",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "phil-spec-decomposes-to-anchor",
+      "xmark-is-mult-notation",
+      "charm-form-roll-units-unresolved"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "set-tier-mults-modeled",
+    "claim": "52 set-tier damage mults game-wide carry escaped x-mark constants; CONSERVATIVE eligibility (PR #48 review): only positively-generic, non-per-stack, non-proc mults enter scenario products \u2014 scoped (Marksman/element), per-stack (pools unmodeled), and 'When...' proc payloads are LISTED with attributes named. Membership/thresholds from the catalog's itemSets (no substring matching). Sescheron: 5pc Colossal x7.0 REPLACES 2pc x2.2 [web-confirmed], >=100-Fury gate; Phil's set scenario x7.0 -> x489 ceiling at full uptime [flagged: WW drains Fury; -50% Cast Speed cost may be moot for channeled WW, unverified].",
+    "provenance": "[maxroll-desc]",
+    "established_by": "descshapes.scan_set_tier_mults (conservative defaults) + decompose itemSets-driven thresholds; review-killed twice (scope inversion ~16/51; two wrong values).",
+    "modalities_used": [
+      "maxroll-cross",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "xmark-is-mult-notation"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "meta-speedfarm-vs-phil-yardstick",
+    "claim": "On the same yardstick (JSON-enriched extraction): Maxroll WW 'Speedfarm Overpower' = nucleus x7.0 @12 / estimate x23.4 / x164 with set scenario; Phil's WW Barb = x25.9 / x69.8 / x489. Phil's build leads ~3x. Caveats: guide embeds only profile 7 of 10 ('Push Overpower' unprofiled); the meta wears ResolveStacks tempers + Glynn's Anvil on Barb (cross-class defense the damage yardstick doesn't price).",
+    "provenance": "[sim-says; guide-cited]",
+    "established_by": "JSON-enriched re-ingestion (artifact 13) through decompose; extractor pool-bug fixed first.",
+    "modalities_used": [
+      "formula-eval",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "phil-build-estimate-x70",
+      "set-tier-mults-modeled"
+    ],
+    "status": "standing"
+  },
+  {
+    "id": "phil-live-build-selig-era",
+    "claim": "Phil's LIVE build (planner-refreshed 2026-06-12) RETIRED Banished Lord: Melted Heart amulet + Talisman_Seal_MythicUnique_01 (the 2-unique-charm seal) + sword charm \u2014 the Selig resource-shield archetype he reported as meta. Sim-says damage: live x10.6 nucleus / x28.6 estimate vs Banished-era x25.9 / x69.8 \u2014 the live build trades damage for the Selig defense layer (unpriced; issue #42).",
+    "provenance": "[data: planner JSON; sim-says]",
+    "established_by": "JSON-path re-extraction of planner x33ep40u after the PR #50 extractor fixes.",
+    "modalities_used": [
+      "maxroll-cross",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "phil-build-estimate-x70"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "talisman-six-typed-sockets",
+    "claim": "The talisman has 6 TYPED charm sockets: 5 set + 1 unique [Phil-reported, in-game UI]. Resolves the 5-vs-6 dispute (both prior records were half right). Class 5pc + one unique charm coexist freely; set-gated seals cost SET sockets; MythicUnique_01 trades the seal slot for a second unique socket (its '<=5 sockets' text vs Phil's 6 socketed charms is an open tooltip check).",
+    "provenance": "[Phil-reported]",
+    "established_by": "Phil's live talisman UI 2026-06-12; supersedes charm-slots-5.",
+    "modalities_used": [
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "amulet-potency-phil-confirmed",
+    "claim": "Aspect amulet potency x1.5 CONFIRMED live: Phil's Tidal on a Paladin amulet reads +6 (roll 4 x 1.5) giving cap 10 \u2014 exactly the model's slot-potency prediction.",
+    "provenance": "[Phil-tested]",
+    "established_by": "Phil's in-game read 2026-06-12 16:00 CDT vs the PR #47 potency rule.",
+    "modalities_used": [
+      "phil-testimony",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "banished-vs-selig-trade",
+    "claim": "Phil's drift trade, both eras on identical units: Banished-era full-conditions x172 (higher CEILING) vs live Selig x92.7 \u2014 but the live build buys the Selig shield (ratio unresolved) AND uptime asymmetry (pool 340 + Fury-on-hit + regen keep per-Fury and Colossal gates near ceiling; the old x172 assumed full 179 Fury that WW drains). Ceilings-vs-uptime, not damage-vs-defense. A transient 'damage-neutral' claim compared mismatched conditions \u2014 corrected.",
+    "provenance": "[sim-says]",
+    "established_by": "decompose on both specs with per-resource pools (PR pending); trade-reports.md.",
+    "modalities_used": [
+      "formula-eval",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "phil-live-build-selig-era",
+      "set-tier-mults-modeled"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "castle-capped-x2-not-x100",
+    "claim": "Castle (Paragon_Paladin_Legendary_001) = MIN(1.5, ComputeArmorDamageReduction()*1.25): +125% of armor DR as damage, HARD-capped at +150%. At ~85% DR = +106% => x2.06. The ~100x figure is STALE [Phil-confirmed]: uncapped seasons ago, cap landed since. Castle is ONE OF 8 capped stat->damage legendary conversions (incl. a 2nd Paladin Block-Chance one) \u2014 NOT the only one [PR #52 review corrected the first-draft uniqueness claim]; only Castle's clean Compute*factor shape is fully modeled, the other 7 carry cap + raw source. Separate-mult-bucket status is [game-knowledge], not data-derived.",
+    "provenance": "[data + Phil-confirmed history]",
+    "established_by": "Castle node power SF; broad legendary-node sweep (8 conversion-shaped, was wrongly 1); Phil confirmed the uncap->cap history. PR #52 review caught the false uniqueness + bucket over-claim.",
+    "modalities_used": [
+      "formula-eval",
+      "power-walk",
+      "phil-testimony"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "ww-skill-coefficient-7.11",
+    "claim": "WW's skill coefficient (payloads [0,1,3,5,6] tHitpointScalar summed via the DSL) = 7.11 AT rank 15/AS 1.225 \u2014 an OPERATING-POINT constant matching the independent Maxroll-panel-derived 7.08 at that same AS (inputs independent; agreement single-point, NOT curve-validated). AS-DEPENDENT (7.66@1.0, 6.17@2.0) because it mixes AS-normalized payloads [0,3] with AS-flat [1,5,6] \u2014 NOT a clean per-tick scalar. ~14x the old 0.5 default. OPEN (two-part): (a) which payloads stack \u2014 no clean metadata rule; (b) unit normalization of the mixed set. The [0,1,3,5,6] set is INHERITED from the prior panel cross-check, not curve-fit here. The module is a tested EVALUATOR, not yet wired into the sim path.",
+    "provenance": "[data + single-point cross-check]",
+    "established_by": "kb/graph/skill_coef.py DSL payload evaluation; two independent methods (payload-sum vs panel-derived) agree <0.5%.",
+    "modalities_used": [
+      "formula-eval",
+      "power-walk",
+      "maxroll-cross"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "table-positional-index"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "loh-overpower-is-additive",
+    "claim": "In LoH (S13), Overpower is a STACKING ADDITIVE-damage buff: baseline 15%[+] per stack into the additive bucket (diminishing returns), base cap 4 stacks, 4-second duration, requires a sustain engine. The pre-LoH life/Fortify-scaled multiplicative version was removed (S9). The big OP numbers come from per-stack TEMPERS/glyphs + conversion items (Banished Lord), NOT from OP being multiplicative itself.",
+    "provenance": "[web: maxroll in-depth damage guide, icy-veins]",
+    "established_by": "Fresh direct-agent web pass 2026-06-12; Maxroll in-depth guide verbatim; confirmed cap-4 (icy-veins '8' is wrong).",
+    "modalities_used": [
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "model-blind-to-multiplicative-scaling",
+    "claim": "The model's cross-class verdicts are biased toward Overpower because it models OP deeply but is BLIND to the multiplicative scaling the live meta wins through: Ball Lightning's Overwhelming Currents crit-loop, Hammerdin's 500x Disciple mult, conversion items, full crit chains \u2014 these sit in the unmodeled/scoped columns. Incomplete map \u2192 biased crowning. This is the completeness problem; the modifier-map census is the fix.",
+    "provenance": "[web + self-assessment]",
+    "established_by": "Fresh web meta-sanity pass vs the model's OP-dominant thesis 2026-06-12.",
+    "modalities_used": [
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "loh-overpower-is-additive"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gtab-decompose-not-constant",
+    "claim": "No monolithic GetTotalAffixBonus scalar exists. Affix value = base_roll x (Greater? 1.5) x (1 + 0.05*masterwork_rank + crit-node bonuses), gated by Ancestral/IP tier. Retire the [assumed-unanchored] GTAB constant for these documented components [web: icy-veins masterworking, fextralife greater affixes].",
+    "provenance": "[web]",
+    "established_by": "Fresh web runtime-values pass 2026-06-12.",
+    "modalities_used": [
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "glynns-live-but-s14-capped",
+    "claim": "Glynn's Anvil Resolve-immortality is LIVE in S13 (uncapped; 4% DR/stack [not 20%], 40-58 stacks via the aspect + defensive tempers); it was a 3.0.2 bug-fix overshoot. S14 PTR (3.1) caps it at 40% DR ('no longer competitive'). Resolve base effect is DISPUTED (20% DR vs 25% armor across sources). Don't model a durable build around it \u2014 known-temporary outlier.",
+    "provenance": "[web]",
+    "established_by": "Fresh web Resolve/Glynn's pass 2026-06-12 (PCGamer/Kotaku/maxroll 3.0.2 notes, gamer.org S14 PTR).",
+    "modalities_used": [
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "gladiator-propagation-optimistic",
+    "claim": "Gladiator's Triumph 'all-arrows propagation' rests on ONE guide line (Maxroll Arrow Storms, NOT Rapid Fire); flagship Rapid Fire guides don't run it; a live bug report shows distinct 1st/2nd-crit tiers + an imbue-STRIPPING bug that can make it net-negative. per-enemy vs per-cast unconfirmed. The Rogue x57-68 OP candidate rests on an unconfirmed assumption + has an active bug \u2014 speculative, not validated.",
+    "provenance": "[web]",
+    "established_by": "Fresh web mechanic-behavior pass 2026-06-12 (maxroll arrow-storms, blizzard forum bug report).",
+    "modalities_used": [
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "crit-mixed-bucket-not-uniform",
+    "claim": "CORRECTED 2026-06-13 (Maxroll in-depth damage guide, current patch): standard gear/temper Critical Strike Damage is 'purely Additive Damage[+]' and goes into the additive pool, applied ON CRIT (crit-hit term = [CSC] x [100% + Additive + [+]CSD] x [100% + [x]CSD]). BOTH Crit_Damage_Percent (op-0) AND Bucketed_Multiplicative_Crit_Damage (within-op-0, fed by standard S04/Greater gear affixes, in-game '+X% Critical Strike Damage') are ADDITIVE[+]. The ONLY separate global multiplier is the op-7 'x% Critical Strike Damage' form (Multiplicative_Crit_Damage_Percent, from seals/aspects). The 7-17x overshoot experiment CONFIRMS additive: treating gear CSD as a separate multiplier overshoots the known calibration envelope. Supersedes the earlier 'mixed/[x] subset multiplicative' reading.",
+    "provenance": "[web + data]",
+    "established_by": "Maxroll in-depth damage guide (loh_3.0.3) + S2/1.2.0 damage-bucket history (gameleap/mobalytics): crit/vuln/OP base is multiplicative, additional gear CSD is additive. Affix->attribute data: standard crit affixes write [+] forms; only seal writes op-7 [x].",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "mult-naming-convention",
+      "loh-overpower-is-additive"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "audit-pr1-crit-routing-reversed",
+    "claim": "WRONG/RETRACTED 2026-06-13. The 2026-06-13 web ground-truth (Maxroll) REVERSED this: the audit's PR-1 (route Bucketed_Multiplicative_Crit_Damage to ADDITIVE) is CORRECT, not backwards. Standard gear crit damage is additive[+] per current patch; the graph routing it MULTIPLICATIVE via the name-prefix is the real bug. Earlier 'PR-1 backwards' reasoning over-weighted the engine-internal 'Multiplicative' attribute name + a circular self-synthesis doc. The sim's gear-CSD-additive treatment is CORRECT; its only latent bug is folding the op-7 seal [x] crit into additive (affects crit-damage-seal builds only, not Phil's).",
+    "provenance": "[web]",
+    "established_by": "Maxroll in-depth damage guide lookup (loh_3.0.3) 2026-06-13 reversed the 06-12 self-assessment.",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep",
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "crit-mixed-bucket-not-uniform",
+      "mult-naming-convention"
+    ],
+    "status": "refuted",
+    "audit_priority": "high",
+    "refutation": "Self-refuted via primary-source web lookup; audit PR-1 reinstated as correct."
+  },
+  {
+    "id": "bucketed-mult-family-all-additive",
+    "claim": "The ENTIRE within-op-0 Bucketed_Multiplicative_* family is Additive Damage[+], not multiplicative: Crit_Damage, Vulnerable_Health_Damage, Damage_Type, Damage, DoT_Damage. Each is fed only by standard '+X%' gear/gem/temper affixes (S04_*, X2_*_Greater, Diamond gems, tempers) \u2014 never an 'x%' aspect/unique/seal. The genuine separate global multipliers are the op-7 Multiplicative_* twins in attributes.json (Multiplicative_Crit_Damage_Percent, _Vulnerable_Health_Damage_Bonus, _Damage_Type_Percent_Bonus, _Damage_Percent_All_From_Skills), from 'x%' seals/aspects. Graph fix: Bucketed_Multiplicative_ name-prefix flipped multiplicative->additive (buckets.py); op-7 twins untouched. Sim fix: ^Multiplicative.*(Crit|Vuln|Damage) routes the op-7 twins to multiplicative_global. Barb corpus mult-attr count 346 additive / 28 mult (was 41); no calibration anchor moved (the sim already folded these additive \u2014 only the graph over-count is removed).",
+    "provenance": "[web + data]",
+    "established_by": "Per-member affix-writer audit + adversarial-verify workflow 2026-06-13 (all 4 remaining members route_additive, upheld); Maxroll in-depth damage guide; generalizes the merged crit fix (PR #57). within-op-0 verified in DataAttributes.gam.json for all 5.",
+    "modalities_used": [
+      "attr-id-grep",
+      "web",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "crit-mixed-bucket-not-uniform",
+      "mult-naming-convention"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "damage-relevance-vs-cc-dot-dps-undercount",
+    "claim": "The graph's _damage_relevant heuristic was UNDER-counting two genuine op-7 damage multiplier families by dropping them to non_damage: (a) 'Vs_CC' damage \u2014 the `CC_` deny token swallowed Multiplicative_Damage_Percent_Bonus_Vs_CC_* (op-7) and Damage_Percent_Bonus_Vs_CC_* (op-0); (b) DOT_DPS bonuses \u2014 bare-token names (DOT_DPS_Bonus_Percent, Multiplicative_DOT_DPS_Bonus_Percent) carry no 'Damage' token so they failed ALLOW. Fix: removed `CC_` from DENY (CC_Duration_* still denied by `Duration`; On_*_CC_Proc_Chance has no Damage token so stays non_damage); added `DOT_DPS` to ALLOW (Reduction variants still denied). Opposite failure mode from the Bucketed over-count \u2014 affects bleed/DoT set-seal builds (3 talisman set seals write Multiplicative_DOT_DPS_Bonus_Percent) and CC-conditional builds.",
+    "provenance": "[data + self-assessment]",
+    "established_by": "Adversarial review of PR #58 flagged 2 instances; full op-7 Multiplicative_* sweep + full-population blast-radius diff (main vs fix) confirmed EXACTLY 9 attrs change bucket, all genuine damage, zero false positives: 4 promoted to op-7 multiplicative (Multiplicative_DOT_DPS_Bonus_Percent + Multiplicative_Damage_Percent_Bonus_Vs_CC_{All,Target,Per_Skill_Tag}) and 5 to op-0 additive (DOT_DPS, DOT_DPS_Bonus_Percent, Damage_Percent_Bonus_Vs_CC_{All,Target}, Crit_Damage_Percent_Bonus_Vs_CC_Target_Any). Guards verified: CC_Duration_* (Duration), On_*_CC_Proc_Chance/Crit-CHANCE (no Damage token), DOT_DPS_Reduction_* (Reduction) all stay non_damage. Write-path: Spiritborn/Druid DoT set seals write the bare op-7 DoT mult (the fixed under-count); the Barb Bleed seal writes the _Per_Damage_Type variant, already correct pre-fix.",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "bucketed-mult-family-all-additive"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "rescore-2026-06-13-op-artifact",
+    "claim": "Cross-class re-score (corrected buckets + live-meta triangulation, 2026-06-13): OP-dominance is a coverage artifact. The meta is won by class-specific named [x] multiplier chains the model cannot price (Sorc Boundless+instance-count, Druid companion-damage stack, Rogue imbuement, Spiritborn poison-swarm, Warlock Sigil-cast, Necro Blood-Wave conversions, Barb summon+snapshot layer). Weekend pick for Phil: Clash Paladin (model+meta AGREE on Resolve, zero power-level friction \u2014 caches on Paladin); niche edge = Judgement+Radiant Fire (just-buffed, not meta-mapped); break-the-meta experiment = his Zealot Divine Lance OP spec (gated on KG-7.7 sustain). AVOID Warlock (KB data hole). Named-[x]-chain modeling is the next epic.",
+    "provenance": "[calibrated + web]",
+    "established_by": "Workflow wf_6fbdd721-7ef: 8 per-class model-vs-meta agents + synthesis, on buckets corrected by PRs #57/#58/#59.",
+    "modalities_used": [
+      "formula-eval",
+      "web",
+      "calibration"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "op-leads-every-class",
+      "bucketed-mult-family-all-additive",
+      "model-blind-to-multiplicative-scaling"
+    ],
+    "status": "standing",
+    "audit_priority": "high",
+    "caveat": "Meta source = GUIDES; Phil reports actual leaderboard top clears diverge from guides (Heir of Perdition/Griswold's/Seal of Second Trumpet configs). Pit numbers are guide-claims, not leaderboard-verified. Authoritative next step: scrape the tower leaderboard."
+  },
+  {
+    "id": "pit-leaderboard-groundtruth-2026-06-13",
+    "claim": "Actual S13 Pit-150 ladder (helltides.com/pit, 807 live submissions, machine-extracted): Rogue Penetrating Shot/Cold Imbuement is a MONOCULTURE at the top (ranks 1-15, #1=1:19) but leans on the Umbracrux/Sightless-clone interaction widely flagged BUGGED (a record was pulled pending fix). Sorc Ball Lightning is the clean non-exploit #2 (~1:50). Barb high-volume but slow (49 clears, best 4:36). BOTH new LoH classes are at the BOTTOM: Warlock 2 clears (best 12:09), Paladin ZERO Pit-150 clears (best 146, weakest solo pusher). The ladder ranks by clear TIME = mobility+sustain+AoE+consistency, NOT raw burst \u2014 orthogonal to the model's OP-damage axis. Refutes the guide tier lists (Maxroll filed the dominant Rogue in 'X-Tier Bugged'; 'S-tier Clash Paladin' is a 4-man GROUP role, not solo). Weekend pick: clear 150 on Sorc Ball Lightning; Paladin can't solo 150 \u2014 caches for fun, not the push.",
+    "provenance": "[web]",
+    "established_by": "Workflow wf_5a3f55a5-f13: 5-source leaderboard sweep. Primary = helltides.com/pit Nuxt __NUXT_DATA__ payload (verified current via /api/schedule). Skill cores machine-verified; per-clear GEAR not in payload (buildURL planner links JS-walled) = the one gap.",
+    "modalities_used": [
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "rescore-2026-06-13-op-artifact"
+    ],
+    "status": "standing",
+    "audit_priority": "high",
+    "caveat": "Gear not verifiable per-clear (JS-walled planners); Heir-of-Perdition/Griswold's/Seal-of-Second-Trumpet NOT confirmable from these sources (Heir is article-sourced for mid-pack Barb; Seal's class has 0 T150 clears). Rogue #1 is patch-risk (bugged interaction)."
+  },
+  {
+    "id": "warlock-hole-filled-uptime-cliff-2026-06-13",
+    "claim": "Warlock data hole CLOSED (workflow wf_1ea4fda4-d86, 38/38 uniques + 17/17 set powers + 15/15 Sigil/skills resolved d4data-ID->mechanic). Apocalypse Sigil-Storm has a genuine 6-term [x] chain (per-skill-tag op-7 stack x Hands-of-Worldbreaker x3.4-4.0 [Gloves_Unique_Warlock_004, kill-gated] x Rite-of-Nameless 2pc ritual ramp x2 x 5pc in-sigil x2/x4 Power-Within x Cremator's/Peril/Volatility x Heir global). THE CLIFF IS REAL BUT AN UPTIME CLIFF: the product only spikes when 4 independent timer-gated windows overlap (~6s every ~60s) \u2014 which is exactly why Warlock has Pit-150 burst yet sits at 2 clears/12:09/bottom of the TIME-ranked ladder. NICHE EDGE the meta can't see: Dirge of Odium (2HAxe_Unique_Warlock_001) + Seed of Horazon (Amulet_Unique_Warlock_001) Wrath-POOL engine (x%/Wrath, ~x1.3-1.5 at ~300 Wrath, ~100% UPTIME; explicit AffixIsEquipped cross-item gate = designed combo) \u2014 trades the unsustainable x4 burst for an always-on floor, which is what a time ladder rewards. Honest verdict: real edge AND genuinely undertuned (peak-burst edge, wrong shape for a time ladder). UNTESTED hypothesis.",
+    "provenance": "[data + web]",
+    "established_by": "Workflow wf_1ea4fda4-d86: web meta-map + 3 d4data mechanic resolvers (uniques/sets/sigils-skills) reading script formulas via kb.graph.powers/evaluate, + theorycraft synthesis. Reconciled against the leaderboard ground truth (Warlock bottom).",
+    "modalities_used": [
+      "formula-eval",
+      "power-walk",
+      "attr-id-grep",
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [
+      "pit-leaderboard-groundtruth-2026-06-13",
+      "bucketed-mult-family-all-additive"
+    ],
+    "status": "standing",
+    "audit_priority": "high",
+    "caveat": "Set-seal [x] MAGNITUDES unknown (GameBalance tables not decoded offline) \u2014 structure confirmed, numbers open. DemonformDamage seal routed additive by DEFAULT (not Warlock-ground-truthed; playtest flag). Dirge+Seed niche is a STRUCTURAL hypothesis, not a proven clear. Code follow-ups: skill_coef.py Warlock payload sets; descshapes set-mult scanner misses Warlock01 bare/staticValues mults."
+  },
+  {
+    "id": "pipeline-not-a-template-yet-2026-06-16",
+    "claim": "The extraction pipeline is NOT yet a class-agnostic template \u2014 it's the original-6-tuned prototype. 8-class coverage audit: build-defining damage-mechanic coverage spans ~20-25% (Paladin, 100%-desc-text) to ~55-60% (Warlock), inversely tracking how attribute-backed a class is. descshapes.py is the dominant chokepoint (69 of ~100 misses; scorer 15, no-extractor 11, skill_coef 8, buckets 2). buckets.assign_bucket is the ONE genuine template (0 unknowns across 2120-2336 attrs/class \u2014 the PR#57-59 bucket fixes hold class-agnostically). 7 ranked GENERAL fixes recover the spread, descshapes phrase-grammar widening #1 (unblocks ~70 mults across all 8 classes). The named-[x]-chain extractor (#2) is the one new module + magnitude-dominant (build_estimate ~x1.08 vs true ~x15-40 for Paladin/Warlock/Rogue/SB). scorer cross-class Resolve/Overpower leakage ranks a phantom generic nucleus #1 on all 7 non-Barb classes. Roadmap: pipeline-generalization-roadmap.md.",
+    "provenance": "[data]",
+    "established_by": "Workflow wf_ac1185ec-92d: 8 per-class coverage audits (pipeline output vs d4data formula truth) + ranked roadmap synthesis.",
+    "modalities_used": [
+      "formula-eval",
+      "power-walk",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "bucketed-mult-family-all-additive",
+      "warlock-hole-filled-uptime-cliff-2026-06-13"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "descshapes-phrase-grammar-widened-2026-06-16",
+    "claim": "Roadmap #1 DONE: the descshapes damage-clause grammar is now class-agnostic. The old 3-literal _DMG_PHRASE allow-list was replaced with a matcher tolerating interposed element/skill qualifiers ('increased Fire damage', 'Pyromancy Skill damage', 'Critical Strike Damage'), bonus/additional synonyms, passive/possessive/elided-verb orders (capturing the qualifier as scope), plus the set-seal bare-noun universe. Detection 371 -> 600 x-marked mults \u2014 adversarially audited (PR #65): 0% false-positive rate across all 600 (0 garbage scopes, 0 mis-gated seals). The first cut's polarity guard over-fired (a downstream defensive clause vetoed real first-clause mults); narrowed to the pre-bracket head, recovering 4 mults the old grammar caught (incl. 2 new Warlock per-Wrath uniques now correctly scoped 'Demonology' \u2014 the Wrath-pool mechanic). NO no-regress loss after the fix. Calibration: pinned nucleus package anchors byte-identical (Paladin 1.48, WW Barb 10.6); conditional worn-products correctly INCREASED where newly-detected channeled/conditional mults apply (legendary_generic_135_x2 'while channeling, all damage increased' -> WW Barb worn x8.75->x14.87) \u2014 a detection win, not a regression, and not gate-pinned. per-stack family 8 -> 10. Pure testable _match_damage_clause + 8-class corpus regression (84 cases). Deferred: oblique-subject scope resolution -> #2; bare-%/escaped-x bracket detection -> #3; per-unit/ramp VALUES -> #4.",
+    "provenance": "[data]",
+    "established_by": "Corpus harvested by workflow wf_bc9470c8-e8d (8-class missed-shape harvest); grammar implemented + iterated to full in-scope detection + negatives held; adversarial review (PR #65) independently audited all 600 detections at 0% false-positive rate and caught the polarity-guard over-fire (now narrowed to the pre-bracket head, +4 recovered, re-audited 0 leaks); full suite 447 passed; reprice + golden regen committed with the diff.",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "pipeline-not-a-template-yet-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "roadmap-2-chain-extractor-spec-2026-06-16",
+    "claim": "Roadmap #2 (named-[x]-chain extractor + scope->power resolver) SPEC'd, not yet implemented. 8-class harvest: only 12 TRUE multi-mult chains exist game-wide; most multi-bracket affixes are ramp (1 mult), supersede (max), mutually-exclusive (max), or crit-chance-exclude \u2014 so the emitter must classify bracket ROLE, not emit-all. Scope resolver (new kb/graph/scope_resolve.py) maps ~40 specific-skills->power SNOs, ~60 skill-tags->Skill_* tokens (display-name), ~18 damage-types->eDamageType, ~12 buckets, ~25 unresolvable->carry-listed. CALIBRATION-CRITICAL: #2 MOVES scored damage (applies previously-listed scoped mults to their resolved paths). Pinned PACKAGE anchors (Paladin 1.48/WW Barb 10.6/Banished 25.9) are SAFE (package_multiplier doesn't touch scoped worn mults), but the pinned Banished-era worn_product 2.7 (Cremator's 'Fire Skill Casts' scope) WOULD move when resolved \u2014 correct handling needs the Gladiator-scope safety rule (Fire mult applies only if the build runs Fire) + a cross-class gate (Fireball/Upheaval scopes resolve to OTHER classes' powers). Per standing commitment, flag any pinned-anchor move before merge; validate reprices vs the leaderboard, not the mechanic alone. Fixture: tests/data/chain_extractor_corpus.json.",
+    "provenance": "[data]",
+    "established_by": "Workflow wf_5a348813-380 (8-class chain+scope harvest + consolidated design/consumer-impact/risks). Doc: roadmap-2-chain-extractor-spec-2026-06-16.md.",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep",
+      "power-walk"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "descshapes-phrase-grammar-widened-2026-06-16",
+      "pipeline-not-a-template-yet-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "chain-role-emitter-2026-06-16",
+    "claim": "Roadmap #2a DONE: scan_damage_mult_chains() emits EVERY damage-mult bracket per affix (not just the first), collapses 'up to [F]' ramp ceilings into the base mult's ramp_ceiling (never a 2nd mult), excludes crit-CHANCE brackets (no 'damage' clause), and tags each mult's combine-role (base/stack/alternate/supersede; 'instead'=alternate, 'increases to'=supersede). 8 affixes carry 2+ genuine damage mults; the rest are single (most multi-bracket affixes collapse via ramp/crit-chance per the harvest). NO SCORE MOVE: scan_damage_mults() is now a compat shim returning chain[0] (the head), byte-identical to the pre-chain head, so the 3 consumers (decompose/magnitude/scorer) read the same value as before \u2014 full suite 452 passed. The chain is CONSUMED in 2c (decompose integration, the score-moving step); the scope->power resolver is 2b.",
+    "provenance": "[data]",
+    "established_by": "Implemented against the 21-chain corpus (tests/data/chain_extractor_corpus.json); tests/test_chain_extractor.py (5 cases) + shim-invariant lock; full suite 452 passed.",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "roadmap-2-chain-extractor-spec-2026-06-16",
+      "descshapes-phrase-grammar-widened-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "scope-resolve-module-2026-06-16",
+    "claim": "Roadmap #2b DONE: kb/graph/scope_resolve.py resolve_scope(scope, class) classifies a descshapes mult's raw scope into specific_skill (data-built per-class power-stem index + Skill_<Class>_ rename-tag layer for Warlock Demonform variants) / skill_tag (curated display->token map, every token anchored to GBID group 56) / damage_type (eDamageType element names + DoT folds + union + Non-Physical complement) / bucket (crit_damage/vulnerable/overpower/global, incl. two-axis 'Pyromancy Critical Strike' = tag INTERSECT bucket) / unresolvable (carried, never folded). The CLASS GATE is the load-bearing rule: a specific_skill scope resolves ONLY against the build's own class power set, so a Druid build's 'Fireball' (a classFilter leak to Sorcerer_Fireball) is unresolvable. NO SCORE MOVE: the module has zero consumers yet (decompose integration is 2c); full suite 679 passed, calibration anchors untouched.",
+    "provenance": "[data]",
+    "established_by": "Validated against all 219 rows of all_scope_resolutions in chain_extractor_corpus.json (tests/test_scope_resolve.py): 207 asserted exact (category + resolved token in harvest prose), 12 documented deviations. All resolved power stems verified present in vendor/d4data; all 57 skill_tag tokens verified members of GBID group 56.",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "roadmap-2-chain-extractor-spec-2026-06-16",
+      "chain-role-emitter-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "harvest-resolvable-flag-inconsistent-on-cross-class-2026-06-16",
+    "claim": "The chain_extractor_corpus 8-class harvest's per-row 'resolvable' flag is INTERNALLY INCONSISTENT on cross-class classFilter leaks: the Druid/Necromancer harvest agents marked cross-class skills (Fireball/Rapid Fire/Upheaval) resolvable=True by resolving the STRING to another class's power, while the Sorcerer/Warlock agents marked the identical-source skills (same unique items) unresolvable=False. The class gate is authoritative (a power's owning class is a data fact derivable from the filename-stem class segment), so resolve_scope gates ALL cross-class hits to unresolvable regardless of the harvest flag. Likewise Warlock 'None' was lumped unresolvable though scope=None is the one scope that legitimately multiplies the whole product (the global x% chain). These are the 7 of 12 documented Group-B deviations attributable to harvest judgement, not resolver error.",
+    "provenance": "[data]",
+    "established_by": "Cross-referenced the 6 cross-class rows (Druid+Necro x {Fireball,Rapid Fire,Upheaval}) against the Sorcerer/Warlock rows for the same source unique items in all_scope_resolutions; the gate is encoded + tested in test_scope_resolve.py::test_class_gate_is_symmetric.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "scope-resolve-module-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "none-scope-not-genuinely-global-2026-06-16",
+    "claim": "scope=None resolves to a global BUCKET target at the resolve_scope string interface (resolvable, the only defensible call without the desc), but this does NOT mean it is genuinely global. A PR #68-review census of all 14 Warlock affixes carrying a scope=None damage mult found 0/14 are genuinely 'all damage' shapes: 10 are oblique-subject scope-recovery FAILURES (the skill name is a disconnected sentence subject descshapes did not connect — e.g. 1HSword_Unique_Warlock_001 'Blazing Scream ... deals [x] increased damage', Pants_Unique_Warlock_001 Wall of Agony, Ring_Unique_Warlock_002 Infernal Breath) and 4 are conditional/enemy-debuff. The pattern is cross-class: ~31 scope=None mults across Druid/Rogue/Spiritborn/Paladin/Warlock are recovery failures, not globals. CONSEQUENCE: 2c must NOT fold resolve_scope(None) -> global into the whole-build product without an upstream genuine-global signal (desc contains 'all damage' or a clean 'you deal' with no skill subject); the safe default is list-don't-fold for None until roadmap-#2 oblique-subject recovery lands. The resolver carries reason='global_unverified' as that 2c gate signal. This CORRECTS the earlier over-claim that 'scope=None is the one scope that legitimately multiplies the whole product' — the harvest's unresolvable flag on those rows was more correct.",
+    "provenance": "[data]",
+    "established_by": "PR #68 adversarial review pulled every Warlock scope=None damage-mult affix (14) and classified each desc; generalized the recovery-failure pattern to ~31 cross-class None rows. Locked by test_scope_resolve.py::test_none_scope_is_global_but_flagged_unverified.",
+    "modalities_used": [
+      "attr-id-grep"
+    ],
+    "negative_claim": true,
+    "web_checkable": false,
+    "depends_on": [
+      "scope-resolve-module-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "scope-fold-2c-conservative-separation-2026-06-16",
+    "claim": "Roadmap #2c folds scoped worn mults via a Gladiator-scope gate, but keeps them OUT of the pinned package_multiplier x worn_product = build_estimate identity — folded mults go into a SEPARATE report.scoped_path_product (reported as an upper bound, not collapsed into build_estimate, because that needs a per-path damage split + leaderboard validation). The decompose.py:534 SCOPED branch now: resolve_scope(scope, class); (1) bucket-scoped (crit/vuln/overpower) or unresolvable or None(global_unverified) -> LIST (the nucleus already owns the additive crit/vuln/OP buckets incl. the Banished Lord charm — folding double-counts); (2) affix in report.selection -> LIST (nucleus already priced it); (3) profile.primary_missing -> DEFER (skeleton spec, list); (4) build_runs_path fails -> LIST (Gladiator gate); (5) else fold into scoped_path_product. The build run-profile (kb/graph/build_profile.py derive_build_profile) derives elements from BASE PowerNode.damage_type ONLY (never forced payload types — Whirlwind has forced-fire payloads but is Physical; reading them would fold Cremator's onto a physical WW). EMPIRICAL RESULT: on both Phil WW Barbs nothing folds (Cremator's Skill_Fire gates out, crit bucket-lists) so package/worn/build_estimate are byte-identical (10.6/2.7/28.62 and 25.864/2.7/69.83); the Paladin skeleton spec defers (DivineLance has no power file); a constructed Core-amulet WW build folds scoped_path_product to x1.4 with build_estimate unchanged (separation invariant).",
+    "provenance": "[data]",
+    "established_by": "kb/graph/build_profile.py + decompose.py:534 split; tests/test_build_profile.py (9 cases incl. the forced-fire-payload regression guard + the positive-fold/separation invariant); full suite 689 passed. Anchors verified byte-identical pre/post-2c.",
+    "modalities_used": [
+      "formula-eval",
+      "attr-id-grep"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "scope-resolve-module-2026-06-16",
+      "none-scope-not-genuinely-global-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "meta-build-validation-scorecard-2026-06-16",
+    "claim": "Reproduce-known-builds validation suite (kb/graph/meta_validation.py + tests/test_meta_build_validation.py + tests/data/meta_build_validation.json + docs/effect-graph/meta-validation-scorecard-2026-06-16.md) makes the model's meta-build blindness a re-runnable number. For each of the 8 classes the known meta build's carry mechanisms were resolved to concrete d4data SNOs (grounded in leaderboard + cross-class analysis, NOT guides; 8 ground + 8 adversarial-verify agents, all grounded=true) and carry_status reports whether the CURRENT model PRICES each carry (scored = damage_payoff/cap_raiser/per_stack_mult/support component) vs lists-but-doesn't-price it (remainder = scanned mult with no multiplicative bucket — the named-[x]-chain gap) vs never sees it (absent). BASELINE 2026-06-16 (post roadmap #2): 6/8 BLIND, 2 PARTIAL (Barbarian OP, Paladin Resolve — the only families the scorer prices), 0 fully reproduced; aggregate 3 scored / 23 remainder / 9 absent / 8 unresolved-labels. The model prices the carry on ZERO of the 8 meta builds. Ranked work-list (the 23 remainder carries split into THREE distinct scorer gaps, NOT one — PR #70 review caught the original 'unblocks 23' overclaim): (1) named-[x]-chain scorer pricing of scope-matched desc_has_xmult affixes = 13 carries (the dominant fix; 2b/2c resolve the scopes, the scorer doesn't price them); (1b) set-tier scorer consumption (scorer never reads scan_set_tier_mults) = 3 carries; (1c) oblique-subject scope recovery (skill name is a disconnected sentence subject -> scope=None -> list-don't-fold) = 6 carries; (2) cross-class graph-hygiene (Spiritborn_Gorilla_Passive Resolve leak ranks top-4 on 4 non-SB classes); (3) script-formula/instance-count mechanics (11 absent); (4) Paladin Resolve uncapped-stack. The 24th remainder reading is the Banished Lord charm (bucket-scoped, already decompose-priced via per-stack — scorer-remainder only). 2a-2c wired the scope resolver into DECOMPOSE not the SCORER, so per-class nucleus rankings (this blindness) are the pre-#3 baseline.",
+    "provenance": "[data]",
+    "established_by": "Workflow wf_db882415-02d grounded each carry to a real d4data SNO (verified present, no hallucinations — test_resolved_carry_snos_are_real_not_hallucinated); carry_status recomputes status live; 18 lock tests; full suite 708 passed. Statuses re-baselined from the agents' calls to the canonical priced-kind carry_status (stricter: tagged_mechanic tag-associations are NOT 'scored').",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "scope-fold-2c-conservative-separation-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  },
+  {
+    "id": "named-x-mult-scorer-pricing-2026-06-16",
+    "claim": "Validation work-list #1 DONE: score_nuclei PASS 2.7 prices the scope-matched named-[x] mults the stack-family model was blind to. Each REMAINDER scoped damage mult (scan_damage_mults) whose scope resolves (2b resolve_scope) to specific_skill/skill_tag/damage_type becomes a priced damage_payoff Component on a NEW scope-keyed NucleusCandidate (key 'scope:<category>:<target>'). SURGICAL + anchor-safe: only mults not already PRICED on a stack family are added (existing families' scores untouched); bucket-scoped, compound (st.intersect), cross-class-leak, and None scopes are excluded (they would double-count the additive crit/vuln/OP buckets the nucleus already owns). GAUGE MOVED (intended progress): scored 3->16 (+13), remainder 23->10 (-13), verdicts 6blind/2partial/0agree -> 1blind(Rogue)/6partial/1agree(Sorcerer). All 13 scope-matched desc-xmult carries flipped remainder->scored. ANCHORS BYTE-IDENTICAL (Paladin 1.48 / WW Barb 10.6 / Banished 25.864): the scope nuclei rank #4-5 (count score 4-8) BELOW the OP/Resolve coverage artifact, so decompose's nucleus pick is unchanged. The carries are now VISIBLE/priced but the COUNT-based scorer still ranks generic OP #1 — magnitude-correct ranking (a Skill_Fire nucleus scoring 8 outranking generic OP) is roadmap #5 (scorer re-architecture), deliberately not this fix. Remaining 10 remainder = 3 set-tier (#1b) + 6 scope=None oblique-subject (#1c) + Banished charm (bucket-scoped, decompose-priced).",
+    "provenance": "[data]",
+    "established_by": "kb/graph/scorer.py PASS 2.7; gauge re-baselined (tests/test_meta_build_validation.py) 3->16 scored; anchors verified byte-identical on all 3 calibration builds; full suite 708 passed (only the gauge's own locked tests needed re-baselining — nothing else moved, confirming the change is contained).",
+    "modalities_used": [
+      "attr-id-grep",
+      "formula-eval"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "meta-build-validation-scorecard-2026-06-16",
+      "scope-resolve-module-2026-06-16"
+    ],
+    "status": "standing",
+    "audit_priority": "high"
+  }
+]
