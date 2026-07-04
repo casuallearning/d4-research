@@ -3,12 +3,12 @@
 `resolve_scope(scope, class)` is replayed over EVERY row of
 all_scope_resolutions (219 rows). Two groups:
 
-  GROUP A (207 rows): string + class-deterministic. Asserted EXACTLY — category
+  GROUP A (205 rows): string + class-deterministic. Asserted EXACTLY — category
   must match the harvest, and any resolved token must be the one the harvest
   names. This is the corpus regression lock.
 
-  GROUP B (12 rows): documented, justified deviations from the literal harvest
-  flag. Every entry carries its reason. Three kinds:
+  GROUP B (14 rows): documented, justified deviations from the literal harvest
+  flag. Every entry carries its reason. Four kinds:
     (1) CLASS GATE — the harvest agent for Druid/Necromancer resolved a
         cross-class skill's STRING to another class's power without applying the
         gate the spec mandates (a Druid build's 'Fireball' is a classFilter leak
@@ -32,6 +32,12 @@ all_scope_resolutions (219 rows). Two groups:
         'unresolvable' flag was in fact MORE correct than a blind global fold;
         the resolver returns global with reason='global_unverified' so 2c gates
         the fold behind a genuine-global check (default list-don't-fold).
+    (4) HARVEST FALSE-NEGATIVE — the harvest marked a scope unresolvable because
+        it searched for a same-named token that does not exist, missing the real
+        primary-data path (loop3 #23): 'Judicator' -> Skill_Divine (the seal's
+        Per_Skill_Tag arg; there is no Skill_Judicator), 'Falling Star' ->
+        S12_Wanderer_Paladin_FallingStar (the 'Wanderer' dev-codename stem). Both
+        now resolvable=True.
     Plus one cosmetic category-label difference ('Corrupting and Frostbite':
     harvest 'damage_type/R=False' vs resolver 'unresolvable/no_path' — both mean
     DO NOT FOLD, which is all that matters downstream).
@@ -75,6 +81,17 @@ GROUP_B: dict[tuple[str, str], tuple[str, bool, str]] = {
     ("Barbarian", "Fire Skill Casts"): ("skill_tag", True, "Skill_Fire; element gate at 2c"),
     ("Warlock", "Fire Skill Casts"): ("skill_tag", True, "Skill_Fire; element gate at 2c"),
     ("Barbarian", "Burning"): ("damage_type", True, "fire-DoT; enemy-state is clause ctx at 2c"),
+    # (4) HARVEST FALSE-NEGATIVE, corrected from primary data (loop3 #23). The
+    # harvest flagged these unresolvable because it looked for a same-named token
+    # that does not exist — but the real path is derivable:
+    #   Judicator: seal Talisman_SealAffix_Set_Paladin_03 scales off
+    #     Per_Skill_Tag(Skill_Divine) — 'Judicator' Skills carry Skill_Divine, not
+    #     a (nonexistent) Skill_Judicator. Resolves to that tag.
+    #   Falling Star: S12_Wanderer_Paladin_FallingStar IS the power stem (the
+    #     'Wanderer' dev-codename seasonal prefix, like X1_Barbarian_WeaponThrow);
+    #     aliased to it.
+    ("Paladin", "Judicator"): ("skill_tag", True, "seal Per_Skill_Tag=Skill_Divine; not Skill_Judicator"),
+    ("Paladin", "Falling Star"): ("specific_skill", True, "S12_Wanderer_Paladin_FallingStar power stem"),
     # (3) string-interface global; folding gated to 2c (0/14 Warlock None genuinely global)
     ("Warlock", "None"): ("bucket", True, "global target string-level; 2c must verify before folding"),
     ("Necromancer", "Corrupting and Frostbite"): ("unresolvable", False, "partial DoT — do not fold"),
@@ -245,7 +262,7 @@ def test_unresolvable_never_carries_a_fold_target():
     stays resolvable=False."""
     from kb.graph.scope_resolve import resolve_scope
 
-    for scope, cls in (("Stored", "Sorcerer"), ("Judicator", "Paladin"),
+    for scope, cls in (("Stored", "Sorcerer"), ("Wing Strike", "Paladin"),
                         ("Knocked Down", "Rogue"), ("Inner Sight", "Rogue")):
         st = resolve_scope(scope, cls)
         assert st.category == "unresolvable" and not st.resolvable and st.target == ()

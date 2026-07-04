@@ -1,5 +1,11 @@
 # Web ground-truth reconciliation — 2026-06-12
 
+> **⚠ SUPERSEDED by `web-ground-truth-FRESH-2026-06-12.md`.** This pass fell back to
+> summarizing our own claims-ledger (the "our-data-vs-our-data" loop Phil flagged) because
+> the orchestrator's web lanes returned empty; the FRESH redo via direct web-access agents
+> found the verdict-changing divergence ("OP is overfit") this pass structurally could not.
+> Kept for its per-claim ledger reconciliation; read FRESH for the ground truth.
+
 Triangulation of the model's d4data-derived beliefs against LIVE web sources for the
 current LoH patch. Six web-research lanes (Tidal/aspect cap-raises, Castle/stat-conversion,
 Resolve/Glynn's defense, set-tier mults, charm-roll units, Phil's live build + meta

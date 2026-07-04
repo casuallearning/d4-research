@@ -197,6 +197,34 @@ def test_unknown_class_leaves_collision_ambiguous_never_silent():
     assert r["warning"]
 
 
+# ---------- DOM-route parity (pipeline loop 2 #18) ----------
+
+
+@needs_catalog
+def test_dom_scraped_stats_resolve_class_aware_through_to_build_dict():
+    """#18 unification: the DOM route now carries class_name (populated from the
+    JSON class field in _extract_async), so to_build_dict() with NO explicit
+    class arg resolves the 'Duelist's' shield aspect class-AWARE — dropping the
+    illegal Spiritborn candidate for the Paladin-legal barb aspect with no
+    warning. The pre-#18 class-BLIND DOM path (class_name=None) still returns a
+    deterministic pick but must flag it ambiguous (never-silent), surfacing the
+    illegal candidate the class gate would have dropped."""
+    items = [{"slot": "Shield", "name": "Duelist's"}]
+
+    # class-aware: the resolver confirms legality, so no ambiguity warning.
+    aware = _stats(items, class_name="Paladin").to_build_dict()
+    shield = aware["items"][0]
+    assert shield["aspect_id"] == "legendary_barb_005_x2"
+    assert "resolution_warning" not in shield
+
+    # class-blind (old DOM behavior): can't confirm legality -> warns, and the
+    # illegal Spiritborn aspect is still on the candidate list.
+    blind = _stats(items, class_name=None).to_build_dict()
+    blind_shield = blind["items"][0]
+    assert blind_shield.get("resolution_warning")
+    assert "legendary_spiritborn_013_x1" in blind_shield.get("id_candidates", [])
+
+
 # ---------- unique/item path (pins that must stay unchanged) ----------
 
 

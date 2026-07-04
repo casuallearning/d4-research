@@ -317,6 +317,20 @@ def _slot_matches(slot: str, type_str) -> bool:
 # different aspect is a silent flip.
 _VER_PREFIX_RE = re.compile(r"^x\d+_")     # leading balance-version marker
 _VER_SUFFIX_RE = re.compile(r"_x\d+$")     # trailing balance-version marker
+# CONSTRAINT (accepted risk): these indices MUST stay identical to the game's
+# classFilter class-enum order — the same 0-7 order _CLASS_NAME_TO_INDEX above
+# hard-codes — because _id_class_index's return is compared against classFilter
+# slots / class_index() downstream (the all-false-drop ambiguity guard). That is
+# a SECOND hand-kept copy of the enum order: if Blizzard ever REORDERS the class
+# array (inserts a class mid-enum instead of appending), both maps mis-resolve
+# silently and this one has no test that would catch it independently. Accepted
+# because the enum is season-stable — verified against the catalog `classes`
+# table in PR #79, and re-confirmed by the S14 item-ID convention (legendary_barb_*
+# → Barbarian = 2, *_Paladin_* → 6, *_Warlock_* → 7) — and hard-coding keeps this
+# resolver catalog-free (CI-runnable without the 11 MB data file). Every class to
+# date was APPENDED (Spiritborn 5, Paladin 6, Warlock 7), which never disturbs the
+# existing indices; only a mid-enum reorder would break it, and that would need
+# BOTH maps updated in lockstep.
 _ID_CLASS_TOKENS = {
     "barbarian": 2, "barb": 2, "druid": 1, "necromancer": 4, "necro": 4,
     "rogue": 3, "sorcerer": 0, "sorc": 0, "spiritborn": 5, "paladin": 6,

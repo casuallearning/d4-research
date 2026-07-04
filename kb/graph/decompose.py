@@ -30,6 +30,7 @@ from .descshapes import (
     resolve_formula,
     scan_affixes,
     scan_damage_mults,
+    scan_escaped_x_mults,
 )
 from .evaluate import evaluate_roll
 from .items import _item_record
@@ -143,6 +144,67 @@ def _worn_mult_value(graph, affix_name: str, dm, slot: str) -> float | None:
     return value
 
 
+def _escaped_worn_value(esc) -> tuple[float, str]:
+    """Scored mult FRACTION for a worn escaped-x mult + its value provenance.
+
+    The value is taken from value_source — the d4data arStaticValues slot the
+    baked designer constant was traced to (Cathan 200 -> static_index:1) — not
+    the rendered desc number [PR #12b discipline (c)]: the escaped-x scan derived
+    EscapedXMult.value from the desc, so here we CORROBORATE that number against
+    the static slot it claims, and downgrade the provenance honestly when the
+    d4data file is absent (a fixture without the affix's .aff.json). A ramp shape
+    ('up to N%[x]') scores its sustained CEILING — the same ceiling discipline the
+    bracket path's _worn_mult_value uses."""
+    from .descshapes import _affix_static_values
+
+    frac = esc.ramp_ceiling if esc.ramp_ceiling is not None else esc.value
+    if esc.value_source.startswith("static_index:"):
+        idx = int(esc.value_source.split(":", 1)[1])
+        statics = _affix_static_values(esc.affix_name)
+        if idx < len(statics):
+            # arStaticValues stores the constant as a percent-int (Cathan 200) OR a
+            # fraction (Malice 0.10) — accept either, mirroring _escaped_value_source.
+            if (
+                abs(statics[idx] - esc.value) < 1e-4
+                or abs(statics[idx] / 100.0 - esc.value) < 1e-4
+            ):
+                return frac, esc.value_source
+            # the slot IS present but its constant disagrees with the desc number:
+            # corroboration was attempted and FAILED — keep the desc value, say so
+            # honestly (never claim it was corroborated).
+            return frac, (
+                f"{esc.value_source} [static slot {idx}={statics[idx]:g} disagrees "
+                f"with desc {esc.value:g} — desc value used, uncorroborated]"
+            )
+        # the static file is absent (a fixture without the affix's .aff.json) or the
+        # index is past the loaded array — nothing to corroborate against, so the
+        # desc value stands unconfirmed (NOT "desc-corroborated": no check succeeded).
+        return frac, f"{esc.value_source} [static file absent — desc value used, uncorroborated]"
+    return frac, "desc_literal [no static corroboration]"
+
+
+def _escaped_cleartime_note(esc) -> str:
+    """The cleartime producer's profile for a conditional/proc escaped-x shape,
+    where derivable (design §a/§b) — attached to the conditional line so the
+    consumer's condition tag carries the producer's uptime profile. Empty when the
+    shape can't be profiled (a per-stack ramp driver raises there)."""
+    try:
+        from .cleartime import profile_from_desc_shape
+
+        prof = profile_from_desc_shape(esc).profile
+        if prof.kind == "conditional":
+            # the producer's uptime is INFORMATIONAL — the conditional product folds
+            # at the 1.0 ceiling (below), so flag it as not-applied to avoid reading
+            # as a contradiction of the '100% uptime' fold note it sits beside.
+            return (
+                f" [cleartime: conditional(trigger={prof.trigger!r}, "
+                f"uptime={prof.uptime:g}) — informational, not applied to the fold]"
+            )
+        return f" [cleartime: {prof.kind} — informational, not applied to the fold]"
+    except Exception:
+        return ""
+
+
 def decompose_build(build: dict, name: str = "build") -> DecompositionReport:
     class_name = build.get("class") or "Barbarian"
     graph = build_effect_graph(class_name)
@@ -166,6 +228,7 @@ def decompose_build(build: dict, name: str = "build") -> DecompositionReport:
 
     cap_hits = scan_affixes()
     mults = scan_damage_mults()
+    escaped = scan_escaped_x_mults()  # PR #12b: net-new named-[x] worn consumer
     # Roadmap #2c: the build's run-profile feeds the Gladiator-scope gate below.
     profile = derive_build_profile(graph, build)
     if profile.primary_missing:
@@ -175,6 +238,8 @@ def decompose_build(build: dict, name: str = "build") -> DecompositionReport:
             f"folded (the run-profile can't be trusted to gate a partial skill bar)"
         )
     worn_affixes: list[tuple[str, str]] = []  # (slot, affix)
+    # PR #12b: worn escaped-x mults collected in the vote loop, folded post-nucleus
+    escaped_worn: list[tuple[str, str, object]] = []  # (slot, affix, EscapedXMult)
 
     for item in build.get("items") or []:
         slot = item.get("slot") or "?"
@@ -395,6 +460,18 @@ def decompose_build(build: dict, name: str = "build") -> DecompositionReport:
             report.worn_mults.append(
                 WornMult(f"{slot}: {affix_name}", dm.formula, dm.per_unit, scoreable, note)
             )
+            continue
+        esc = escaped.get(affix_name)
+        if esc is not None and esc.source_class != "set_power":
+            # PR #12b: a net-new escaped-x worn mult (seal / charm-mirror / aspect /
+            # unique / generic — the named-[x] baked constants the bracket detector
+            # is blind to). Collected here, folded post-nucleus with the same
+            # discipline the bracket worn path uses. DEDUP: source_class set_power
+            # is the set-tier path's authority (the 52-overlap; discipline (d)), and
+            # an affix ALSO in scan_damage_mults was already consumed by the `dm is
+            # not None` branch above — so reaching here means escaped-x is its ONLY
+            # shape (structural dedup, no double-count with the bracket path).
+            escaped_worn.append((slot, affix_name, esc))
             continue
         report.remainder.append(
             f"{slot}: {affix_name} [no graph component, no desc shape — "
@@ -647,6 +724,107 @@ def decompose_build(build: dict, name: str = "build") -> DecompositionReport:
             )
         else:
             report.worn_product *= 1 + value
+
+    # -- worn escaped-x mults (PR #12b): the net-new named-[x] baked constants on
+    # equipped seals / charm-mirrors / aspects / uniques / generics — the shapes
+    # scan_set_tier_mults consumes for its 52 set powers, now folded for the 38
+    # non-set-power ones the worn loop was blind to. SAME fold discipline as the
+    # bracket path above: a global flat mult -> the unconditional product; a
+    # gameplay-condition / proc / enemy-amp gate -> the CONDITIONAL product (never
+    # the unconditional one); a scope -> the Gladiator gate's scoped-path product
+    # or listed; a per-resource / per-stack driver -> listed (pool unmodeled). The
+    # value is value_source-traced (never the desc number); imprint 2H/amulet
+    # doubling is NOT applied (unverified for baked escaped-x constants — deferred).
+    for slot, affix_name, esc in escaped_worn:
+        value, vprov = _escaped_worn_value(esc)
+        wm = WornMult(
+            f"{slot}: {affix_name}",
+            f"escaped-x {esc.value * 100:g}%[x]"
+            + (f" (up to {esc.ramp_ceiling * 100:g}%[x])" if esc.ramp_ceiling else ""),
+            esc.per_unit,
+            False,
+            f"escaped-x mult [{esc.source_class}; value {vprov}]",
+        )
+        report.worn_mults.append(wm)
+        if affix_name in report.selection:
+            wm.note += "; already priced by the nucleus (in selection), not double-folded"
+            continue
+        if esc.per_unit is not None:
+            # per-resource / per-point ramp: the pool is unmodeled (the bracket
+            # per-unit discipline) — listed, never multiplied.
+            wm.note += f"; per {esc.per_unit} — resource/stack pool unmodeled, listed"
+            continue
+        if esc.scope is not None:
+            st = resolve_scope(esc.scope, class_name)
+            if st.category in ("bucket", "unresolvable") or st.intersect is not None:
+                # bucket-scoped double-counts the nucleus's own additive bucket;
+                # unresolvable / compound-bucket lists by discipline (mirrors the
+                # bracket scoped path).
+                wm.note += (
+                    f"; SCOPED to '{esc.scope}' ({st.reason}) — listed, not "
+                    f"multiplied (nucleus owns this bucket / unresolvable)"
+                )
+                continue
+            if profile.primary_missing:
+                wm.note += (
+                    f"; SCOPED to '{esc.scope}' -> {st.category} {list(st.target)} "
+                    f"— reprice DEFERRED (build profile incomplete)"
+                )
+                continue
+            if not build_runs_path(st, profile):
+                wm.note += (
+                    f"; SCOPED to '{esc.scope}' -> {st.category} {list(st.target)} "
+                    f"— build does not run this path, listed not folded"
+                )
+                continue
+            wm.value = value
+            wm.scoreable = True
+            wm.conditional = esc.condition
+            wm.note += (
+                f"; SCOPED to '{esc.scope}' -> {st.category} {list(st.target)} "
+                f"— build RUNS this path, folded to scoped-path product (separate "
+                f"from build_estimate)"
+            )
+            report.scoped_path_product *= 1 + value
+            report.scoped_path_mults.append(wm.source)
+            continue
+        # gameplay condition / proc / enemy-amplification -> a CONDITIONAL term: its
+        # realized uptime is a build-dependent INPUT, never folded into the
+        # unconditional product (mirrors the bracket dm.condition path). enemy-amp
+        # requires the enemy to be in the amp state, so it is conditional too.
+        gate = None
+        if esc.condition:
+            gate = esc.condition
+        elif esc.proc:
+            gate = "proc"
+        elif esc.enemy_amp:
+            gate = "enemy in amp state"
+        if gate is not None:
+            wm.value = value
+            wm.scoreable = True
+            wm.conditional = gate
+            ct = _escaped_cleartime_note(esc) if (esc.condition or esc.proc) else ""
+            wm.note += (
+                f"; CONDITIONAL on '{gate}' [folded at the 1.0 uptime CEILING in "
+                f"the conditional product; realized uptime is a build INPUT]{ct}"
+            )
+            report.worn_product_conditional *= 1 + value
+            report.assumptions.append(
+                f"{affix_name}: x{1 + value:.2f} gated on '{gate}' [escaped-x; "
+                f"assumed 100% uptime in the conditional product]"
+            )
+            continue
+        # global flat baked-constant mult -> the unconditional product (a global
+        # named-[x] that holds). ramp ceilings scored at the ceiling, flagged.
+        wm.value = value
+        wm.scoreable = True
+        if esc.ramp_ceiling is not None:
+            report.assumptions.append(
+                f"{affix_name}: escaped-x ramp scored at its CEILING x{1 + value:.2f} "
+                f"(sustained play assumed) [flagged]"
+            )
+        report.worn_product *= 1 + value
+
     report.worn_product_conditional *= report.worn_product
     if report.package_multiplier is not None:
         report.build_estimate = report.package_multiplier * report.worn_product

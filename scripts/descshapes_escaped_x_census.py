@@ -67,6 +67,36 @@ def _reject_reason(name: str, desc: str) -> str:
     return "no_clean_damage_clause"
 
 
+def scanner_disagreements() -> list[dict]:
+    """Set-power affixes where scan_escaped_x_mults and scan_set_tier_mults DISAGREE
+    on proc / condition (PR #88 tag-honesty reconciliation). Both scanners run over
+    the same set-power descs; a disagreement means one of them tags a gate the other
+    misses. proc was reconciled (EscapedXMult grew a proc field mirroring SetTierMult
+    .proc); the residual condition disagreements stem from divergent sentence bounds
+    (set_tier strips the trailing period, so _CONDITION's terminal [,.] fails at an
+    end-of-sentence gate; escaped uses an m.end()+80 window that can over-reach) —
+    enumerated here, auditable, not silently reconciled (a shared sentence-bound is a
+    separate, census-moving change)."""
+    esc = ds.scan_escaped_x_mults()
+    st = ds.scan_set_tier_mults()
+    rows = []
+    for name in sorted(set(esc) & set(st)):
+        e, s = esc[name], st[name]
+        proc_disagree = bool(e.proc) != bool(s.proc)
+        cond_disagree = (e.condition or None) != (s.condition or None)
+        if proc_disagree or cond_disagree:
+            rows.append({
+                "name": name,
+                "kind": "+".join(
+                    ([] if not proc_disagree else ["proc"])
+                    + ([] if not cond_disagree else ["condition"])
+                ),
+                "escaped": {"proc": e.proc, "condition": e.condition},
+                "set_tier": {"proc": s.proc, "condition": s.condition},
+            })
+    return rows
+
+
 def census() -> dict:
     escaped = ds.scan_escaped_x_mults()
     set_tier = ds.scan_set_tier_mults()
@@ -124,5 +154,17 @@ def _print(c: dict) -> None:
             print(f"         {n}")
 
 
+def _print_disagreements(rows: list[dict]) -> None:
+    print("\n=== SCANNER DISAGREEMENTS (escaped-x vs set_tier on proc/condition) ===")
+    if not rows:
+        print("  none — the two set-power scanners agree on every shared affix")
+        return
+    for r in rows:
+        print(f"  [{r['kind']:14s}] {r['name']}")
+        print(f"       escaped : proc={r['escaped']['proc']} cond={r['escaped']['condition']!r}")
+        print(f"       set_tier: proc={r['set_tier']['proc']} cond={r['set_tier']['condition']!r}")
+
+
 if __name__ == "__main__":
     _print(census())
+    _print_disagreements(scanner_disagreements())

@@ -7,6 +7,16 @@ next heavy hitter." This is that slice: the accounting, the extractor, the pins.
 
 Reproducible: `python scripts/descshapes_escaped_x_census.py` (committed alongside).
 
+> **⚠ Counts superseded by pipeline loop 2 #13** — see
+> [[descshapes-condition-capture-2026-07-03]] for the current numbers and the
+> full delta. This doc is the slice-C (#6c) snapshot; #13 later widened the
+> `by another / by an additional N%[x]` adverb family, so the live reproducer now
+> reports **emits 89** (not 87; `aspect` 10 → **12**) and **`no_clean_damage_
+> clause` residual 7** (not 9; `legendary_barb_118` + `legendary_druid_110`
+> recovered). The population (103) and every other figure below are unchanged.
+> Inline figures below are kept as the slice-C record and flagged `→ 89` / `→ 7`
+> where they moved; the successor doc is authoritative.
+
 ## The gap
 
 A multiplicative damage bonus is marked in the catalog **two** ways. The pipe
@@ -43,11 +53,11 @@ just the desc number.
 
 ```
 escaped-x affixes with a damage bracket : 103
-scan_escaped_x_mults emits (total)      :  87
+scan_escaped_x_mults emits (total)      :  87    → 89 after #13 (see banner)
   prior escaped-x coverage (set_tier)   :  52 set-powers
 ```
 
-### Emitted by source class (87)
+### Emitted by source class (87 → 89 after #13; `aspect` 10 → 12)
 
 | source_class | count | note |
 |---|---:|---|
@@ -66,7 +76,7 @@ caught here via the HEAD grammar).
 ## Residual (damage-context escaped-x with NO shape) — auditable, not silent
 
 ```
-  9  no_clean_damage_clause
+  9  no_clean_damage_clause       → 7 after #13 (adverb family recovered; see banner)
   2  self_damage_or_defensive     (correct reject)
   2  resource_cost                (correct reject)
   1  randomfloat_range            (set_tier owns)
@@ -88,7 +98,10 @@ caught here via the HEAD grammar).
   (`by an additional 10%\[x\]`), and `Helm_Unique_Warlock_003` (`increasing by
   100%\[x\]`, elided object). Widening `_DMG_PHRASE_HEAD`'s `by\s*$` anchor to
   tolerate the adverb would recover them **but** the anchor is shared with the
-  pipe-x path — deferred to avoid an unscoped regression, counted here. The other 6
+  pipe-x path — deferred to avoid an unscoped regression, counted here. **(#13
+  update:** `legendary_barb_118` + `legendary_druid_110` were since recovered by
+  the adverb widening → residual 9 → 7; `Helm_Unique_Warlock_003`'s elided object
+  remains deferred. See the banner / successor doc.**)** The other 6
   are true rejects (fraction-of-normal `60%\[x\] of normal damage`, `bonus equal
   to 50%\[x\] of` conversion, defensive `suppressed damage amplified`, and the two
   `to N%\[x\]` set-power supersedes set_tier owns).

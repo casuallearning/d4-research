@@ -486,6 +486,27 @@ def fetch_planner_json(planner_id: str, timeout_s: float = 15.0) -> dict:
     return outer
 
 
+def _class_from_json(url: str) -> str | None:
+    """Best-effort class name for a planner URL, read from the JSON API's top-level
+    `class` field. Returns None on ANY failure so callers degrade gracefully.
+
+    The DOM scrape carries no reliable class token — the stats panel names skills
+    and stats, never the class (see tests/test_planner_extract.py SAMPLE_BODY) — so
+    the class-aware display-name resolver in to_build_dict would fall back to
+    class-BLIND resolution on the DOM path, re-opening the #79 'Duelist's' aspect
+    collision. Reading just this one field keeps the DOM route on the SAME
+    class-aware resolver the JSON route uses, without pulling in the full JSON item
+    walk. Cheap (one GET) next to the headless render, and a JSON-API outage simply
+    leaves class None — the DOM path's pre-#18 behavior."""
+    try:
+        planner_id = _planner_id_from_url(url)
+        if not planner_id:
+            return None
+        return fetch_planner_json(planner_id).get("class") or None
+    except Exception:
+        return None
+
+
 # Map from planner JSON item-slot index → canonical Build slot name.
 # Indices 1-10 are primary gear, 11-12 are alternate weapons (swap set), 13 is
 # the Talisman Seal, 14-19 are the 6 Talisman charm slots (with +1 charm-slot
@@ -763,6 +784,11 @@ async def _extract_async(url: str, timeout_s: float = 45.0) -> PlannerStats:
     stats = stats_from_panel(panel)
     stats.items = items if items else None
     stats.skills = skills if skills else None
+    # Class-aware resolution parity with the JSON route (#18): the DOM scrape has
+    # no class token, so pull just the class field from the JSON API and let
+    # to_build_dict feed it to the collision-safe resolver (#79). None on any
+    # failure keeps the DOM path usable when the JSON API is unavailable.
+    stats.class_name = _class_from_json(url)
     return stats
 
 

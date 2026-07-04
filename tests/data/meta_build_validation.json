@@ -127,7 +127,7 @@
      "mechanism": "Summon-mult layer \u2014 Call of the Ancients / Ancient-skill set [x] mult (Bul-Kathos' Pride, ",
      "sno": "Talisman_SetPower_Barb05_01",
      "agent_call": "remainder",
-     "status": "remainder"
+     "status": "scored"
     },
     {
      "mechanism": "Summon-mult layer \u2014 Damage-during-Call-of-the-Ancients set bonus",
@@ -402,5 +402,113 @@
    "verdict_agent": "blind",
    "verdict_prev": "blind"
   }
- ]
+ ],
+ "clear_time_cases": {
+  "_meta": {
+   "purpose": "The clear-time LAYER (loop 2 #16 slices 4-6, design cleartime-design.md section e). Locks that the effective_dps re-ranker reproduces the KNOWN ladder ORDER, never seconds (ordinal only). This is a distinct axis from carry_signature above (which locks scored/remainder/absent): here we lock that a build's peak degrades toward its realized clear-pace correctly.",
+   "calibration_source": "Ladder ground truth on main (cross-branch caveat RESOLVED -- the season14 board is committed on main at f14f054, so citations do not dangle). Anchor: OP-burst clears 3-9x slower than mobile AoE-spam at the same tier (pit-leaderboard-groundtruth-2026-06-13.md; season14-verified-board-2026-07-02.md).",
+   "discipline": "ORDINAL. Factor magnitudes calibrated to make the re-ranked order INVERT the peak ranking exactly where the ladder does, and only there (case 4 negative control). Coarse fit -- the passing ordinal assertions ARE the calibration target (design section d), not a tuned regression. Re-baseline on drift, do not patch the assertions."
+  },
+  "expected_config": {
+   "note": "Mirror of kb.graph.cleartime_proxy.ProxyConfig calibrated defaults; the test asserts the module still matches these so a silent factor drift fails loudly.",
+   "t_clear": 120.0,
+   "ramp_floor": 0.5,
+   "k_cleave": 3.0,
+   "k_screen": 10.0,
+   "movement_cliff_floor": 0.4
+  },
+  "cases": [
+   {
+    "name": "Sorc Ball Lightning (Cain's Wild Lightning)",
+    "class_name": "Sorcerer",
+    "ladder_ground_truth": "S13 clean #2 ~1:50 @ Pit-150; S14 model leader",
+    "ladder_source": {"file": "docs/effect-graph/season14-verified-board-2026-07-02.md", "line": 39, "commit": "f14f054"},
+    "peak_model_score": 9.0,
+    "peak_score_source": "CONFIRMED ~x9, board leader (season14-board-addendum-2026-07-02.md:12, f14f054)",
+    "profile": {"kind": "sustained", "aoe_shape": "screen", "movement_resilience": 1.0, "engine_requirement": "none", "engine_affix": null},
+    "design_case": 4,
+    "status": "satisfied",
+    "role": "NEGATIVE CONTROL -- high peak AND favorable profile agree; effective_dps must keep it on top. A proxy that penalizes every high-peak build is noise; this earns trust by NOT inverting a build that genuinely wins on both axes."
+   },
+   {
+    "name": "Druid Storm/Wolf (Waxing Gibbous + Tibault's)",
+    "class_name": "Druid",
+    "ladder_ground_truth": "2:03 @ T115 -- day-3 volume+speed leader (the fastest-pace build)",
+    "ladder_source": {"file": "docs/effect-graph/season14-verified-board-2026-07-02.md", "line": 20, "commit": "f14f054"},
+    "peak_model_score": 2.8,
+    "peak_score_source": "UNSCORED by the finder (the coverage miss). Assumed comparable to its storm kin the finder DID score at x2.8 (season14-verified-board-2026-07-02.md:31) -- the honest floor: even at the SAME peak as the losing variant, the profile lifts it above.",
+    "profile": {"kind": "sustained", "aoe_shape": "screen", "movement_resilience": 1.0, "engine_requirement": "named", "engine_affix": "Tibault's Will (Unstoppable-window engine)"},
+    "design_case": 1,
+    "status": "ranking-half satisfied; coverage-half awaiting-coverage",
+    "role": "TWO failures in one case (design section e). (a) COVERAGE: the finder missed this build entirely -- outside this axis (descshapes/finder gap, roadmap #1-2), so NOT asserted here. (b) CLEAR-TIME RANKING: once hand-fed as a profile fixture, its effective_dps must rank ABOVE the x2.8 the sweep gave the losing Hunter's-Zenith variant. The edge is its resilient mobility engine (Tibault Unstoppable) -- exactly what the peak-damage axis cannot see."
+   },
+   {
+    "name": "Druid Hunter's-Zenith storm (the losing variant)",
+    "class_name": "Druid",
+    "ladder_ground_truth": "NOT the pace leader -- the storm build the finder scored INSTEAD of the winner",
+    "ladder_source": {"file": "docs/effect-graph/season14-verified-board-2026-07-02.md", "line": 31, "commit": "f14f054"},
+    "peak_model_score": 2.8,
+    "peak_score_source": "the x2.8 the finder actually scored (season14-verified-board-2026-07-02.md:31)",
+    "profile": {"kind": "sustained", "aoe_shape": "screen", "movement_resilience": 0.3, "engine_requirement": "none", "engine_affix": null},
+    "design_case": 1,
+    "status": "satisfied",
+    "role": "The comparison target for case 1. Same peak (x2.8) as the winner, same screen AoE, but NO mobility engine -> lower movement_resilience (decays). The winner outranks it on movement_factor alone -- the required inversion at equal peak.",
+    "deviations": "movement_resilience 0.3 is an INPUT (slice-3 wiring blocked); set below the winner's 1.0 to model the absent Tibault mobility engine."
+   },
+   {
+    "name": "Spiritborn Eagle-Kiting Quill Volley",
+    "class_name": "Spiritborn",
+    "ladder_ground_truth": "5:35 @ T130 -- ladder #1 by TIER (the class that cannot roll Duelist), but a SLOWER pace than the Druid",
+    "ladder_source": {"file": "docs/effect-graph/season14-verified-board-2026-07-02.md", "line": 18, "commit": "f14f054"},
+    "peak_model_score": 3.6,
+    "peak_score_source": "DOWNGRADED x4.5 -> x3.6 (season14-board-addendum-2026-07-02.md:16,31, f14f054). CRUCIAL: the x3.6 is ALREADY the uptime-weighted number -- the addendum computed it as ((1+0.9x0.5)x(1+0.75x2.0)) BECAUSE Quill Volley is a stationary cast that only lands the x3.0 term inside the post-movement grace (:32). So the stationary-cast penalty is priced INTO the peak.",
+    "profile": {"kind": "sustained", "aoe_shape": "screen", "movement_resilience": 1.0, "engine_requirement": "none", "engine_affix": null},
+    "design_case": 3,
+    "status": "UNRESOLVED -- SB movement axis contested; the Druid-above-SB assertion is sensitive to mr in [0.6,0.7] and not defensibly assertable, so it is NOT locked (see resolution below).",
+    "role": "Tier-vs-pace tension: SB reaches the HIGHEST tier but a SLOWER pace than the mobile Druid. The design wanted the proxy to rank Druid-pace above SB. It CANNOT do so honestly -- see resolution.",
+    "resolution": "Reverted to the design-table 'resilient' reading (movement_resilience 1.0), for TWO independent reasons the goatee audit surfaced: (1) DOUBLE-COUNT -- the x3.6 peak already prices the stationary-cast penalty (peak_score_source above), so also lowering mr counts the same penalty twice; (2) DEFINITION MISMATCH -- our movement_resilience is CAST-GAP survival (does the chain survive a 4s cast gap), but the addendum's collapse trigger is standing STILL. A kiting build stutter-steps and keeps the Eagle-Kiting grace buff up while MOVING, so on the cast-gap axis it reads RESILIENT (exactly the design-table tag). At mr=1.0 the proxy ranks SB (3.6xscreenxresilient=36) ABOVE the Druid pace leader (28) -- coherent with SB's higher TIER but the OPPOSITE of the design's pace intent. The proxy is a throughput-ish scalar, not a pure pace proxy, and this tier-vs-pace case is below its resolution. Honest status: unresolved. The earlier mr=0.3 'satisfied' was CIRCULAR (it manufactured the result via the contested input) and is retracted."
+   },
+   {
+    "name": "Barb OP No-Swap Duelist (Double Swing)",
+    "class_name": "Barbarian",
+    "ladder_ground_truth": "4:26 @ T120 (first Barb of season) -- a burst archetype, SLOW pace vs the mobile AoE builds",
+    "ladder_source": {"file": "docs/effect-graph/season14-verified-board-2026-07-02.md", "line": 19, "commit": "f14f054"},
+    "peak_model_score": 11.0,
+    "peak_score_source": "DOWNGRADED to the x8-14 band (season14-board-addendum-2026-07-02.md:13, f14f054); 11.0 = band midpoint. Holds across the PEAK band at the calibrated default config (Barb ranks last at peak 8, 11, AND 14).",
+    "profile": {"kind": "ramp", "t_ramp": 4.0, "aoe_shape": "cleave", "movement_resilience": 0.0, "engine_requirement": "named", "engine_affix": "Amulet_Unique_Generic_101 (Banished-Lord)"},
+    "design_case": 2,
+    "status": "satisfied (at the calibrated default config; see factor_corner_caveat)",
+    "role": "THE HEADLINE INVERSION. Highest peak on the board (peak rank #1), yet its effective_dps must rank BELOW the mobile AoE screen builds (Sorc, Druid winner). Cleave (not screen) + an OP engine-cliff (movement_resilience 0.0, the Banished-Lord collapse-on-cast-gap) degrade the large single-hit peak that the ladder does not reward.",
+    "factor_corner_caveat": "The inversion is NOT robust to every corner of the documented factor ranges. At the extreme corner k_cleave=4 (max) AND k_screen=6 (min) AND peak>=11, Barb (11x0.98x4x0.4=17.3) rises to #2, ABOVE the Druid winner (2.8x1.0x6x1.0=16.8) -- it stays below Sorc, but the Barb-below-Druid half of the inversion breaks (goatee grid: 25/27). The calibrated DEFAULT (k_cleave=3, k_screen=10) holds it with margin; a reviewer tightening k_cleave toward its ceiling should widen k_screen in step. This is the honest boundary of a coarse fit, not a claim of universal robustness.",
+    "deviations": "movement_resilience 0.0 is an INPUT (slice-3 wiring blocked); the OP nucleus is engine-bound at realistic Fury and its 4s stack window collapses on a cast gap (op_stack_engine memory; season14 board item 2)."
+   },
+   {
+    "name": "Paladin Duelist's Juggernaut",
+    "class_name": "Paladin",
+    "ladder_ground_truth": "ABSENT from top-15 on day 3 despite unanimous guide S-tier -- zero solo Pit-150 clears (a 4-man GROUP role)",
+    "ladder_source": {"file": "docs/effect-graph/season14-verified-board-2026-07-02.md", "line": 22, "commit": "f14f054"},
+    "peak_model_score": 3.0,
+    "peak_score_source": "DOWNGRADED x10.5 -> x3.0 (season14-board-addendum-2026-07-02.md:18, f14f054)",
+    "profile": {"kind": "conditional", "trigger": "group/defense-gated (Resolve-spend)", "uptime": 0.4, "aoe_shape": "cleave", "movement_resilience": 1.0, "engine_requirement": "none", "engine_affix": null},
+    "design_case": 5,
+    "status": "satisfied",
+    "role": "The 'modeled-strong / ladder-absent' honesty case. Must NOT rank as a top SOLO clear -- the group-vs-solo constraint is a tagged INPUT (uptime 0.4, group/defense-gated), never inferred. The board notes 'an unmodeled constraint (defense/clear-time) is binding' (season14-verified-board-2026-07-02.md:97).",
+    "group_context_flag": "SOLO ladder. The guide 'S-tier' is a group role; no static data distinguishes a solo-carry from a group-buff-bot (design section a), so the group/defense gate is an input, not a derivation."
+   }
+  ],
+  "assertions": [
+   {"kind": "is_top", "build": "Sorc Ball Lightning (Cain's Wild Lightning)", "design_case": 4, "desc": "NEGATIVE CONTROL: peak and clear-time agree, effective_dps keeps Sorc #1."},
+   {"kind": "ranks_below", "build": "Barb OP No-Swap Duelist (Double Swing)", "others": ["Sorc Ball Lightning (Cain's Wild Lightning)", "Druid Storm/Wolf (Waxing Gibbous + Tibault's)"], "design_case": 2, "desc": "THE inversion: the highest-peak build ranks below the mobile AoE screen builds."},
+   {"kind": "ranks_above", "build": "Druid Storm/Wolf (Waxing Gibbous + Tibault's)", "others": ["Druid Hunter's-Zenith storm (the losing variant)"], "design_case": 1, "desc": "Ranking half of case 1: the missed winner outranks the x2.8 losing variant at equal peak (its mobility engine)."},
+   {"kind": "ranks_below", "build": "Paladin Duelist's Juggernaut", "others": ["Sorc Ball Lightning (Cain's Wild Lightning)", "Druid Storm/Wolf (Waxing Gibbous + Tibault's)", "Spiritborn Eagle-Kiting Quill Volley"], "design_case": 5, "desc": "Modeled-strong / ladder-absent: not a top solo clear (group/defense gate)."}
+  ],
+  "_case_3_note": "The design's case-3 assertion (Druid pace ABOVE Spiritborn) is deliberately NOT in the assertions array above: at the honest mr=1.0 the proxy ranks SB above the Druid (SB reaches the higher TIER), so the pace assertion is not honestly satisfiable. Locking it would require the retracted circular mr=0.3. See the Spiritborn case `resolution` field. Status: UNRESOLVED, not satisfied.",
+  "case_status_summary": {
+   "case_1_druid_winner": "ranking-half SATISFIED (inversion asserted); coverage-half AWAITING-COVERAGE (surfacing the missed hybrid is roadmap #1-2, outside this axis)",
+   "case_2_barb_op_burst": "SATISFIED (must-pass) -- the headline inversion",
+   "case_3_spiritborn_tier_vs_pace": "UNRESOLVED -- SB movement axis contested; assertion sensitive to mr in [0.6,0.7]. Reverted to the design-table resilient reading (mr=1.0) because (1) the x3.6 peak already prices the stationary-cast penalty [double-count] and (2) our mr is cast-gap survival while the addendum's collapse trigger is standing still [definition mismatch]. The proxy honestly ranks SB above the Druid (higher tier), the opposite of the design's pace intent, so no assertion is locked. The earlier 'satisfied' at mr=0.3 was circular and is retracted.",
+   "case_4_sorc_negative_control": "SATISFIED (must-pass) -- the negative control",
+   "case_5_paladin_group_gated": "SATISFIED -- not a top solo clear"
+  }
+ }
 }

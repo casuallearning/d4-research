@@ -135,7 +135,24 @@ def census() -> dict:
         if _is_defensive(desc, m, tail, head):
             correct["defensive_or_self_damage"].append((name, desc))
             continue
-        fam_hits[_family(desc, m, tail, head, name)].append((name, desc))
+        fam = _family(desc, m, tail, head, name)
+        if fam == "set_power_bare_x_damage":
+            # NOT a phrase-grammar miss — a CORRECT rejection. A Talisman_SetPower_
+            # pipe-x bare-'Damage' tier belongs to the GATED set-tier scanner
+            # (scan_set_tier_mults), not this worn/generic damage-clause grammar.
+            # Emitting it as a phrase-grammar DescMult would score a piece-gated set
+            # power (Small_Generic01_01 = required_pieces 2, _02 = 3) as an ungated
+            # worn mult — the exact SetItemBonus-gate bypass the piece gate was added
+            # to prevent (the Kwatli's Grace / Everflame 5pc miss). So the grammar
+            # rightly declines it. The genuine residual is a scan_set_tier_mults
+            # PIPE-x extension (it reads escaped-x N%[x] only) plus dual-source
+            # Affix_Value formula resolution (the value lives in the catalog
+            # attributes, e.g. _01 Affix_Value_1=0.1 -> a global x1.10; _02 is
+            # Elite-scoped) — the census's deferred "slice B", tracked in the doc,
+            # NOT a gap in this grammar.
+            correct["set_power_owned_by_set_tier_scanner"].append((name, desc))
+            continue
+        fam_hits[fam].append((name, desc))
     return {
         "affixes_with_pipex_damage_bracket": n_with_pipex_damage,
         "extracted": len(extracted),

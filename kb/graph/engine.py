@@ -177,17 +177,48 @@ def stack_system(owner_power_name: str) -> StackSystem:
     return system
 
 
-def sustained_stacks(
+@dataclass
+class SustainResult:
+    """The full sustain estimate for a stack engine — sustained ceiling PLUS the
+    ramp shape the clear-time axis needs (pipeline loop 2 #11). `sustained_stacks`
+    is the back-compat 2-tuple projection; the clear-time producer
+    (kb/graph/cleartime.py) reads `t_ramp` + `binding` to classify the profile.
+
+    binding ∈ {cap-bound, engine-bound, None}: cap-bound = the engine fills to
+    the (possibly clamped) cap; engine-bound = it plateaus below the cap (the
+    Banished-Lord cliff, sustain < ceiling). None only when spend_rate ≤ 0 (no
+    generation at all). bInfinite and the assume-cap duration fallback report
+    cap-bound (they DO reach the cap) but carry no t_ramp.
+
+    t_ramp: seconds to climb to `stacks` at the derived trigger cadence
+    (t_ramp ≈ (stacks / stacks_per_trigger) × interval, interval = threshold /
+    spend_rate) [derived, given the spend_rate INPUT]. None when the shape has no
+    finite ramp to time (spend_rate ≤ 0, bInfinite no-decay, or underivable
+    duration) — those are 'sustained' or degenerate, not ramps."""
+
+    stacks: float
+    t_ramp: float | None
+    binding: str | None
+    assumptions: list[str] = field(default_factory=list)
+    spend_rate: float | None = None  # the INPUT spend_rate this sustain rests on,
+    # mirroring the assumptions' 'spend_rate=…/s' line as a NUMERIC field so the
+    # cleartime producer records it in inputs_used without the caller re-passing it
+    # — a [derived] t_ramp must name the input it depends on (PR #88 goatee finding).
+
+
+def sustained_profile(
     profile: EngineProfile,
     system: StackSystem,
     *,
     spend_rate: float,
     cap: float,
-) -> tuple[float, list[str]]:
-    """Sustained stack estimate under the refresh assumption.
+) -> SustainResult:
+    """Sustained ceiling + ramp shape under the refresh assumption.
 
-    spend_rate: primary resource spent per second [INPUT — rotation
-    unmodeled]. Returns (stacks, assumptions)."""
+    spend_rate: primary resource spent per second [INPUT — rotation unmodeled].
+    Surfaces `t_ramp` (the design's item-9 §a ask: "the machinery exists; only
+    t_ramp needs to be surfaced as a return value") without changing the
+    long-standing `sustained_stacks` 2-tuple contract its callers unpack."""
     assumptions = list(profile.assumptions)
     assumptions.append(f"spend_rate={spend_rate}/s [given; rotation unmodeled]")
     effective_cap = cap
@@ -199,18 +230,20 @@ def sustained_stacks(
                 f"{system.enforced_max:g} [data:tMaxStackCount]"
             )
     if spend_rate <= 0:
-        return 0.0, assumptions
+        return SustainResult(0.0, None, None, assumptions, spend_rate=spend_rate)
     if system.infinite_duration:
         assumptions.append(
             "stacks do not time-decay (bInfinite) [data] — any positive "
             "generation eventually reaches the cap"
         )
-        return effective_cap, assumptions
+        # no finite ramp to time: a bInfinite buff holds, so cleartime reads
+        # this as sustained (t_ramp None), not ramp.
+        return SustainResult(effective_cap, None, "cap-bound", assumptions, spend_rate=spend_rate)
     if system.stack_duration is None:
         assumptions.append(
             "stack duration underivable → assume-cap fallback [assumed]"
         )
-        return effective_cap, assumptions
+        return SustainResult(effective_cap, None, "cap-bound", assumptions, spend_rate=spend_rate)
     assumptions.append(
         f"stack grants refresh a shared {system.stack_duration:g}s window "
         f"(accumulate while interval < duration) [assumed]; below one window "
@@ -224,4 +257,32 @@ def sustained_stacks(
         f"engine raw sustain {raw:g} vs cap {effective_cap:g} → {binding} "
         f"[derived]"
     )
-    return min(effective_cap, raw), assumptions
+    sustained = min(effective_cap, raw)
+    # time to climb to the sustained plateau: one trigger every `interval`s
+    # grants `stacks_per_trigger`, so reaching `sustained` takes
+    # (sustained / stacks_per_trigger) triggers × interval [derived]. Surfaced on
+    # the SustainResult FIELD only — deliberately NOT appended to `assumptions`,
+    # which chassis consumes into the committed build reports; adding a line there
+    # would drift those docs (a consumer change this slice must not make).
+    t_ramp = (
+        (sustained / profile.stacks_per_trigger) * interval
+        if profile.stacks_per_trigger > 0
+        else None
+    )
+    return SustainResult(sustained, t_ramp, binding, assumptions, spend_rate=spend_rate)
+
+
+def sustained_stacks(
+    profile: EngineProfile,
+    system: StackSystem,
+    *,
+    spend_rate: float,
+    cap: float,
+) -> tuple[float, list[str]]:
+    """Sustained stack estimate under the refresh assumption.
+
+    spend_rate: primary resource spent per second [INPUT — rotation
+    unmodeled]. Returns (stacks, assumptions). Back-compat 2-tuple projection of
+    `sustained_profile` (whose SustainResult also carries t_ramp/binding)."""
+    res = sustained_profile(profile, system, spend_rate=spend_rate, cap=cap)
+    return res.stacks, res.assumptions

@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 from kb.sim.formula_eval import EvalContext, FormulaEvalError, evaluate
 
-from .d4data import power_formula_tables
+from .d4data import AFFIX_DIR, attribute_formula_entries, power_formula_tables
 
 _PITY_ALIAS = re.compile(r"FloatRandomRangeWithIntervalUniqueAffixPityBonus")
 _SLEVEL = re.compile(r"\bsLevel\b")
@@ -73,6 +73,60 @@ def _graph_table(idx: int, x: int) -> float:
 
 _RANGE_FN = re.compile(r"RandomInt|RandomFloat|RangeWithInterval")
 
+# The dual-source Affix_Value cross-ref: `Affix_Value_N#AffixName` — a power
+# formula pulling in the rolled value of attribute `Affix_Value_N` on ANOTHER
+# affix file (e.g. Boulder's SF_43 = `Affix_Value_1#Amulet_Unique_Druid_100 *
+# SF_0`). Distinct from the `Affix_Value_N(sno)` FUNCTION form and from the many
+# other `Name#Power` runtime stats (`Percent_Bonus_*_Per_Power#…`), which stay
+# unresolved (not-evaluable) by design — only this exact pattern resolves.
+_AFFIX_VALUE_REF = re.compile(r"\bAffix_Value_(\d+)#([A-Za-z_]\w*)")
+_AFFIX_XREF_MAX_DEPTH = 2  # an affix value that itself pulls another affix value
+
+
+def _resolve_affix_value_ref(
+    n: int, affix_name: str, *, item_power: int, roll: str, _depth: int
+) -> tuple[float | None, str | None]:
+    """Resolve `Affix_Value_{n}#{affix_name}` to its rolled numeric value at the
+    pinned roll. Returns (value, error). NEVER guesses: a missing file, missing
+    `Affix_Value_n` attribute, or a value formula that itself fails to evaluate
+    all return (None, <named reason>) so the whole payload is marked
+    not-evaluable with the offending ref named."""
+    from .affixes import parse_affix_file
+
+    ref = f"Affix_Value_{n}#{affix_name}"
+    path = AFFIX_DIR / f"{affix_name}.aff.json"
+    if not path.exists():
+        return None, f"affix cross-ref {ref}: affix file not found"
+    try:
+        node = parse_affix_file(path, attribute_formula_entries())
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return None, f"affix cross-ref {ref}: cannot parse affix ({exc})"
+
+    attr_name = f"Affix_Value_{n}"
+    attr = next((a for a in node.attributes if a.attr_name == attr_name), None)
+    if attr is None:
+        return None, f"affix cross-ref {ref}: no {attr_name} attribute on affix"
+
+    spec = attr.value
+    if spec.kind == "inline" and spec.inline_formula:
+        value_formula = spec.inline_formula
+    elif spec.kind == "gbid" and spec.ranges:
+        # item-power-segmented live roll: pick the highest tier at/below IP.
+        eligible = [r for r in spec.ranges if r.item_power_start <= item_power]
+        chosen = max(
+            eligible or spec.ranges, key=lambda r: r.item_power_start
+        )
+        value_formula = chosen.formula
+    else:
+        return None, f"affix cross-ref {ref}: {attr_name} has no evaluable value source"
+
+    inner = evaluate_roll(
+        value_formula, item_power=item_power, roll=roll, _affix_depth=_depth + 1
+    )
+    if inner.value is None:
+        return None, f"affix cross-ref {ref}: value formula not evaluable ({inner.error})"
+    return inner.value, None
+
 
 def evaluate_roll(
     formula: str,
@@ -84,15 +138,50 @@ def evaluate_roll(
     total_affix_bonus: float = 1.0,
     masterwork_rank: int | None = None,
     attacks_per_second: float | None = None,
+    mod_flags: dict[str, bool] | None = None,
+    _affix_depth: int = 0,
 ) -> EvalResult:
-    """Evaluate one graph formula string. roll: 'min' | 'expected' | 'max'."""
+    """Evaluate one graph formula string. roll: 'min' | 'expected' | 'max'.
+
+    mod_flags supplies the skill-modifier upgrade assignment (`Mod.UpgradeB`,
+    `Mod.Shapeshift_Default`, …) for this evaluation — the caller enumerates the
+    combinations. `Affix_Value_N#AffixName` cross-refs are resolved through the
+    affix loaders at the pinned roll; an unresolvable one returns value=None with
+    the ref named (never a guess)."""
     if roll not in _ROLL_MODES:
         return EvalResult(None, (), error=f"unknown roll mode {roll!r}")
+    if _affix_depth > _AFFIX_XREF_MAX_DEPTH:
+        return EvalResult(
+            None, (), error="affix cross-ref nesting exceeded depth limit"
+        )
 
     assumptions: list[str] = []
     text = formula
     for pat, repl in _CASE_ALIASES:
         text = pat.sub(repl, text)
+
+    # Resolve dual-source Affix_Value cross-refs to numeric literals BEFORE the
+    # sim parses (the `#` would otherwise be read as a Python comment). Each
+    # resolved ref rides an assumption; the first unresolvable one fails the
+    # whole expression with its name in the error.
+    affix_error: list[str] = []
+
+    def _sub_affix(m: re.Match) -> str:
+        if affix_error:
+            return m.group(0)
+        n, affix_name = int(m.group(1)), m.group(2)
+        value, err = _resolve_affix_value_ref(
+            n, affix_name, item_power=item_power, roll=roll, _depth=_affix_depth
+        )
+        if value is None:
+            affix_error.append(err or "affix cross-ref unresolved")
+            return m.group(0)
+        assumptions.append(f"Affix_Value_{n}#{affix_name}={value:.4g} [{roll} roll]")
+        return f"({value!r})"
+
+    text = _AFFIX_VALUE_REF.sub(_sub_affix, text)
+    if affix_error:
+        return EvalResult(None, tuple(assumptions), error=affix_error[0])
 
     if _PITY_ALIAS.search(text):
         text = _PITY_ALIAS.sub("FloatRandomRangeWithInterval", text)
@@ -129,10 +218,18 @@ def evaluate_roll(
             "expected roll = range midpoint (distribution semantics open) [assumed]"
         )
 
+    if mod_flags:
+        assumptions.append(
+            "Mod flags: "
+            + ", ".join(f"{k}={'on' if v else 'off'}" for k, v in sorted(mod_flags.items()))
+            + " [assigned]"
+        )
+
     ctx = EvalContext(
         item_power=item_power,
         legendary_rank=legendary_rank,
         roll_quality=_ROLL_MODES[roll],
+        mod_flags=mod_flags,
         get_total_affix_bonus=lambda: total_affix_bonus,
         get_power_table=_graph_table,
     )

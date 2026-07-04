@@ -157,6 +157,100 @@ def test_c_ternary_preprocessed():
     assert evaluate("CurrentWorldTier()>3?1:0", ctx_t2) == 0
 
 
+# --- Real ternary parser: precedence, nesting, Mod-flags (d4data power SFs) ---
+
+
+def test_ternary_binds_tighter_than_addition():
+    """The engine binds `?:` TIGHTER than `+`: `1 + flag ? 0.05 : 0` is a +5%
+    multiplier (1.05 when set), NOT `(1+flag) ? 0.05 : 0` (always 0.05). This is
+    the Druid_Boulder / Cataclysm / CycloneArmor shape — get it wrong and the
+    flag becomes dead code."""
+    on = EvalContext(mod_flags={"Shapeshift_Default": True})
+    off = EvalContext(mod_flags={"Shapeshift_Default": False})
+    assert evaluate("1 + Mod.Shapeshift_Default ? 0.05 : 0", on) == 1.05
+    assert evaluate("1 + Mod.Shapeshift_Default ? 0.05 : 0", off) == 1.0
+
+
+def test_ternary_binds_tighter_than_subtraction_and_mult():
+    """Bash `5 - flag ? SF_30 : 0` and DoubleSwing `60 * flag ? a : b`: the
+    condition is the immediately-preceding primary, never the whole arithmetic
+    span."""
+    on = EvalContext(mod_flags={"Upgrade2": True, "UpgradeC": True})
+    off = EvalContext(mod_flags={"Upgrade2": False, "UpgradeC": False})
+    assert evaluate("5 - Mod.Upgrade2 ? 3 : 0", on) == 2  # 5 - 3
+    assert evaluate("5 - Mod.Upgrade2 ? 3 : 0", off) == 5  # 5 - 0
+    # DoubleSwing shape: `60 * (UpgradeC ? 7 : 1) * 2` — the false branch is JUST
+    # `1`; the trailing `* 2` ESCAPES the ternary (per the engine's compiled RPN,
+    # branches scope to a single tight operand). on = 60*7*2 = 840; off = 60*1*2.
+    assert evaluate("60 * Mod.UpgradeC ? 7 : 1 * 2", on) == 840
+    assert evaluate("60 * Mod.UpgradeC ? 7 : 1 * 2", off) == 120
+
+
+def test_ternary_branch_trailing_operator_escapes():
+    """Regression pins from d4data's compiled RPN bytecode (goatee decode): a
+    trailing operator after a ternary branch is NOT part of the branch — the
+    branch scopes to a single tight operand.
+
+      DoubleSwing `2.3 * flag ? SF_37 : 1 * SF_13` -> `(2.3*(flag?SF_37:1))*SF_13`
+      TailWhip    `flag ? a : b - c`              -> `(flag?a:b) - c`
+      Upheaval    `flag ? (x*y) : z * w`          -> `(flag?(x*y):z) * w`
+    """
+    on = EvalContext(mod_flags={"F": True})
+    off = EvalContext(mod_flags={"F": False})
+    # DoubleSwing: (2.3*(F?7:1))*5
+    assert evaluate("2.3 * Mod.F ? 7 : 1 * 5", on) == pytest.approx(2.3 * 7 * 5)
+    assert evaluate("2.3 * Mod.F ? 7 : 1 * 5", off) == pytest.approx(2.3 * 1 * 5)
+    # TailWhip: (F?5:10) - 3   (the `- 3` escapes the ternary and applies to the
+    # whole result, regardless of which branch was taken)
+    assert evaluate("Mod.F ? 5 : 10 - 3", on) == 2   # 5 - 3
+    assert evaluate("Mod.F ? 5 : 10 - 3", off) == 7  # 10 - 3
+    # Upheaval: (F?(2*3):4) * 5   (the `* 5` escapes the false branch)
+    assert evaluate("Mod.F ? (2 * 3) : 4 * 5", on) == 30   # 6 * 5
+    assert evaluate("Mod.F ? (2 * 3) : 4 * 5", off) == 20  # 4 * 5
+
+
+def test_ternary_condition_may_be_parenthesized_comparison():
+    """WarCry shape: `(sLevel > 0) ? a : b` — a parenthesized comparison is a
+    valid primary condition."""
+    hi = EvalContext(s_level=15)
+    lo = EvalContext(s_level=0)
+    assert evaluate("(sLevel > 0) ? 10 : 0", hi) == 10
+    assert evaluate("(sLevel > 0) ? 10 : 0", lo) == 0
+
+
+def test_ternary_nested_right_associative():
+    """`a ? x : b ? y : z` nests right-associatively (C semantics). Kick's
+    mutually-exclusive upgrade chain."""
+    ctx = EvalContext(mod_flags={"UpgradeA": False, "UpgradeB": False, "UpgradeC": True})
+    assert evaluate("Mod.UpgradeA ? 0 : (Mod.UpgradeB ? 0 : (Mod.UpgradeC ? 5 : 1))", ctx) == 5
+
+
+def test_mod_flag_unresolved_raises_never_defaults():
+    """A `Mod.X` with no assignment raises (never a silent 0) — the never-guess
+    contract at the grammar level."""
+    with pytest.raises(FormulaEvalError, match="unresolved skill-modifier flag Mod.UpgradeB"):
+        evaluate("Mod.UpgradeB ? 1 : 0", EvalContext())
+    # a provided-but-different flag doesn't satisfy an unlisted one
+    with pytest.raises(FormulaEvalError, match="Mod.UpgradeC"):
+        evaluate("Mod.UpgradeC ? 1 : 0", EvalContext(mod_flags={"UpgradeB": True}))
+
+
+def test_non_mod_attribute_access_raises():
+    """`Owner.Weapon_Damage_Min_Total` (a runtime combat stat, not a payload
+    coefficient) is not resolvable here — it raises, it is not guessed."""
+    with pytest.raises(FormulaEvalError, match="unsupported attribute access"):
+        evaluate("Owner.Weapon_Damage_Min_Total", EvalContext())
+
+
+def test_non_ternary_formula_is_byte_identical_fast_path():
+    """No `?` → the desugarer returns the formula untouched, so the entire
+    non-ternary corpus is unaffected by the restructuring parser."""
+    from kb.sim.formula_eval import _preprocess
+
+    for f in ("1+2*3", "Round(GetTotalAffixBonus())", "-0.5*(IPower()-241)"):
+        assert _preprocess(f) == f
+
+
 # --- Real Maxroll corpus samples ---
 
 

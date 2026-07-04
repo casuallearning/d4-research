@@ -94,8 +94,13 @@ affixes descshapes extracts a mult   : 613   (+13, verified real / 0 garbage / 0
 GENUINE PHRASE-GRAMMAR MISSES        :   2   (only the deferred set_power family)
 ```
 
+> **Superseded by pipeline loop 2 #14** (see the update section at the bottom):
+> the 2 `set_power` tiers were reclassified from a genuine miss to a **correct
+> rejection** (they belong to the gated set-tier scanner, not this grammar), so
+> the reproducer now reports **0 genuine phrase-grammar misses**.
+
 **Closed 12 of the 14 misses.** Per family: verb_bare 6→0, grant_crit_vuln_op
-4→0, enemy_amp 2→0, set_power 2→2 (deferred). Mult count `600 → 613` (+13
+4→0, enemy_amp 2→0, set_power 2→2 (deferred — since reclassified, below). Mult count `600 → 613` (+13
 affixes; `legendary_druid_075_x2` emits a 2-mult Companion/Crit chain, and the
 pre-existing `1HTotem_Unique_Druid_01_x2` gained its previously-dropped
 `gain [x] Critical Strike Damage` clause alongside its already-caught Poisoning
@@ -111,10 +116,14 @@ whole-catalog no-duplicate-shape overlap guard.
 
 ## For slices B/C — recommended next families
 
-1. **`set_power_bare_x_damage` (2, the only residual in THIS population)** —
-   `x[Affix_Value_1*100|%x|] Damage` in `Talisman_SetPower_*` tiers. This is a
-   `scan_set_tier_mults` extension (pipe-x, not escaped-x), overlapping roadmap
-   #3. Small but closes this population to zero.
+1. **`set_power_bare_x_damage` (2)** — `x[Affix_Value_1*100|%x|] Damage` in
+   `Talisman_SetPower_*` tiers. **Reclassified in loop 2 #14 as a correct
+   rejection of THIS grammar** (see the update below): a piece-gated set power
+   must be scored by the gated `scan_set_tier_mults`, never the worn/generic
+   phrase grammar. The genuine remaining work is a `scan_set_tier_mults` PIPE-x
+   extension (it reads escaped-x `N%[x]` only) plus dual-source `Affix_Value`
+   resolution — overlapping roadmap #3. Small, but a set-tier-scanner slice, not
+   a phrase-grammar one.
 2. **The polarity-guard `reduced damage` false-veto** (out of this population —
    it's an already-partially-handled affix, not a zero-shape miss, so not in the
    14). `legendary_necro_053` "*your Minions take [x] reduced damage and you deal
@@ -128,3 +137,41 @@ whole-catalog no-duplicate-shape overlap guard.
    damage to Injured*") is ~dozens of mechanics and is the natural next heavy
    hitter once the pipe-x phrase grammar is closed. Recommend B or C picks up #3
    as its own slice rather than folding it into phrase-grammar.
+
+## Update — pipeline loop 2 #14: the `set_power` residual, resolved
+
+The 2-affix `set_power_bare_x_damage` residual was investigated affix-by-affix
+and **reclassified as a correct rejection** of the phrase grammar (the reproducer
+now prints `GENUINE PHRASE-GRAMMAR MISSES: 0` / `CORRECT REJECTIONS: 2`).
+
+The two affixes:
+
+| affix | tiers | pipe-x mult | value (`Affix_Value_1`) |
+|---|---:|---|---|
+| `Talisman_SetPower_Small_Generic01_01` | 2pc | `x[..\|%x\|] Damage` (global) | 0.1 → global ×1.10 |
+| `Talisman_SetPower_Small_Generic01_02` | 3pc | `x[..\|%x\|] Damage to Elites` (scoped) | 0.15 → ×1.15 vs Elites (Affix_Value_1=0.15; the file's 0.1 is Affix_Value_2) |
+
+Both are **real, piece-gated** set powers (`required_pieces` 2 and 3, from the
+SetItemBonus group-109 gate) with a genuinely multiplicative damage buff — so
+they are extractable *in principle*. But the honest disposition is **not** to
+route them through this grammar:
+
+- **Wrong consumer.** `scan_damage_mult_chains` feeds the worn/generic-mult path,
+  which has **no SetItemBonus piece gate**. Emitting a piece-gated set power there
+  would score it as an independently-equippable worn mult — the exact miss the
+  `required_pieces` gate was added to prevent (Kwatli's Grace / Everflame 5pc,
+  pipeline loop #1). The grammar **rightly declines** it.
+- **Correct consumer is the gated set-tier scanner.** These belong to
+  `scan_set_tier_mults`, which today reads only **escaped-x** `N%[x]` constants
+  and so is blind to their **pipe-x** brackets. Closing them is a
+  `scan_set_tier_mults` extension: (a) a pipe-x bracket path, and (b) resolving
+  `Affix_Value_1*100` — whose value lives in the **catalog attributes**
+  (positional `{id,value}`), a different source than `resolve_formula`'s loader
+  `Affix_Value_N` names — plus re-pinning the `set_tier_mults (52)` count and any
+  build-estimate anchors it moves. That is a set-tier-scanner **slice** (the
+  deferred "slice B" / roadmap #3 overlap), **not a phrase-grammar polish item**,
+  so it is left tracked here rather than half-wired through the wrong path.
+
+Change: `scripts/descshapes_miss_census.py` now routes the `set_power_bare_x_
+damage` family into `correct_rejections` (`set_power_owned_by_set_tier_scanner`)
+with the reasoning inline. No extraction code changed; no scored value moved.

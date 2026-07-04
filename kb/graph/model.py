@@ -111,6 +111,16 @@ class PowerNode:
     buffs: list[BuffSpec]
     resource_costs: list[ResourceCost]
     linked_passives: tuple[str, ...]
+    # clear-time / uptime axis raw fields (loop 2 #16 slice 2) — RAW strings/enum,
+    # never evaluated here (the powers pass stays extraction-only; evaluation lives
+    # in power_shape.py). Defaulted so the pre-existing keyword constructors (and
+    # the payload_eval / stackpair test fixtures) that don't set them keep working.
+    cooldown_formula: str | None = None  # tCooldownTime raw [data]; the granting-power
+    # cooldown that turns a proc's buff duration into burst(window, cooldown)
+    targeting_type: int | None = None  # ePowerTargetingType enum raw [data] — a
+    # targeting MECHANISM (actor / self / ground / cone), a partial aoe signal only
+    attack_radius_formula: str | None = None  # tAttackRadius raw [data]; the declared
+    # search/area radius (often a Mod-flag formula, so not always evaluable)
     issues: list[str] = field(default_factory=list)
 
 

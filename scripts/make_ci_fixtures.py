@@ -86,6 +86,10 @@ AFFIX_FILES = [
     "CoreStat_StrengthPercent",
     "legendary_paladin_031",
     "legendary_barb_005_x2",
+    # Boulder's dual-source Affix_Value cross-ref target (loop2 #15): payload 10
+    # resolves `Affix_Value_1#Amulet_Unique_Druid_100` through this affix, so the
+    # real-Boulder evaluability test runs in CI against the fixture.
+    "Amulet_Unique_Druid_100",
 ]
 
 # Named Power files pinned by parse_power_file / engine / stackpair tests.
@@ -103,6 +107,17 @@ POWER_FILES = [
     "Overpower_Power",
     "Spiritborn_Gorilla_Passive",
     "Talisman_SetPower_Barb01_03",
+    # loop2 #15: the marquee mod-flag + ternary + affix-cross-ref payload. Its
+    # SF_0 carries `Mod.Shapeshift_Default ? SF_15 : 0` and payload 10 pulls
+    # Affix_Value_1#Amulet_Unique_Druid_100 — the real-Boulder evaluability test.
+    "Druid_Boulder",
+    # loop2 #16 clear-time shape extraction (test_graph_power_shape fixtures): Bash
+    # is the type-0 single-target melee (radius 1 → single), the discriminator vs
+    # Hammer of the Ancients (radius 1.5 → cleave) INSIDE targeting type 0; Call of
+    # the Ancients is a type-7 self-buff ultimate (declares no damage area → shape
+    # None) carrying a real cooldown [data].
+    "Barbarian_Bash",
+    "Barbarian_CalloftheAncients",
 ]
 
 # scan_legendary_conversions asserts an exact count (8) over the whole

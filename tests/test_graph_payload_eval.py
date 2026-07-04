@@ -91,6 +91,71 @@ def test_clean_coefficient_buff_flows_through_unchanged_payload():
     assert abs(net.ratio_lo - 1.4) < 1e-6
 
 
+# --- Mod-flag ternaries (loop2 #15), pure/no-d4data ---
+
+
+def test_mod_flag_ternary_enumerated_as_tagged_variants():
+    """Boulder shape without Table (pure): payload 10 gains a `* SF_0` factor
+    where SF_0 carries a `(1 + Mod.Shapeshift_Default ? 0.05 : 0)` ternary. The
+    engine-precedence parse makes the flag a +5% multiplier, and the two
+    combinations are emitted as TAGGED variants (never one silently chosen)."""
+    sf0 = "1 * (1 + Mod.Shapeshift_Default ? 0.05 : 0)"
+    old = _power("D", {10: "SF_9"}, {9: "2", 0: sf0})
+    new = _power("D", {10: "SF_9 * SF_0"}, {9: "2", 0: sf0})
+    net = evaluate_power_net(old, new, roll="max")
+    assert net.evaluable
+    p10 = next(n for n in net.payload_nets if n.payload_id == 10)
+    assert p10.old_value == 2.0
+    assert abs(p10.ratio - 1.0) < 1e-9  # baseline = flag off
+    labels = {v.label: v.ratio for v in p10.variants}
+    assert abs(labels["Shapeshift_Default=off"] - 1.0) < 1e-9
+    assert abs(labels["Shapeshift_Default=on"] - 1.05) < 1e-9
+    # the range spans both flag states honestly
+    assert abs(net.ratio_hi - 1.05) < 1e-9
+
+
+def test_flag_invariant_payload_collapses_no_variants():
+    """A flag that appears IDENTICALLY on both sides cancels in the old/new
+    ratio (ratio 1.0 for every combination) — the variant spread is collapsed so
+    the report stays quiet, even though the payload references a mod flag."""
+    sf0 = "3 * (1 + Mod.UpgradeB ? 0.4 : 0)"
+    old = _power("P", {0: "SF_0"}, {0: sf0})
+    new = _power("P", {0: "SF_0"}, {0: sf0})
+    net = evaluate_power_net(old, new, roll="max")
+    p0 = next(n for n in net.payload_nets if n.payload_id == 0)
+    assert p0.kind == "ratio" and abs(p0.ratio - 1.0) < 1e-9
+    assert p0.variants == ()  # collapsed: the flag carries no ratio signal
+
+
+def test_mod_flag_combination_cap_is_not_evaluable_never_truncated():
+    """A payload whose formula selects on more flags than the cap is marked
+    not-evaluable with the flags named — never silently truncated to a subset."""
+    from kb.graph.payload_eval import _MAX_MOD_FLAGS
+
+    flags = " + ".join(
+        f"(Mod.Upgrade{i} ? 1 : 0)" for i in range(_MAX_MOD_FLAGS + 1)
+    )
+    old = _power("P", {0: "SF_0"}, {0: flags})
+    new = _power("P", {0: "SF_0 * 2"}, {0: flags})
+    net = evaluate_power_net(old, new, roll="max")
+    p0 = next(n for n in net.payload_nets if n.payload_id == 0)
+    assert p0.kind == "unevaluable"
+    assert "exceed" in p0.reason and "cap" in p0.reason
+
+
+def test_unresolved_mod_flag_style_stays_not_evaluable():
+    """Sanity: a payload whose ternary condition is an UNRESOLVABLE runtime
+    function (not a Mod flag) stays not-evaluable — the mod-flag machinery does
+    not accidentally resolve a non-flag selector."""
+    old = _power("P", {0: "SF_0"}, {0: "1.5"})
+    new = _power("P", {0: "SF_0"},
+                 {0: 'GetCollectiblePowerEquippedSlotIndex(SNO.X) > -1 ? 1 : 0.5'})
+    net = evaluate_power_net(old, new, roll="max")
+    assert not net.evaluable
+    p0 = next(n for n in net.payload_nets if n.payload_id == 0)
+    assert p0.kind == "unevaluable"
+
+
 def test_no_payloads_is_not_evaluable_but_not_a_failure():
     """A pure buff/SF power (like the real Oath_Judgement) has no arPayloads;
     the NET is n/a, distinct from an evaluation FAILURE."""

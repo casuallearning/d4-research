@@ -16,7 +16,7 @@ claims rules exist to prevent.
 from __future__ import annotations
 
 from .assemble import build_effect_graph
-from .candidates import _enforce_claims_discipline
+from .candidates import _enforce_claims_discipline, scoped_surface_lines
 from .chassis import ChassisBuild, build_chassis
 from .scorer import score_nuclei
 
@@ -237,6 +237,8 @@ def render_builds(class_name: str) -> str:
         "(validates the refresh-window assumption)",
         "",
     ]
+
+    out += scoped_surface_lines(ranked, graph)
 
     text = "\n".join(out)
     _enforce_claims_discipline(text)

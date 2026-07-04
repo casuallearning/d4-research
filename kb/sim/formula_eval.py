@@ -48,6 +48,13 @@ class FormulaEvalError(Exception):
     """Raised when a formula references an unknown identifier or has a parse error."""
 
 
+def _attr_dotted(node: "ast.Attribute") -> str:
+    """Best-effort dotted name for an Attribute node, for error messages."""
+    if isinstance(node.value, ast.Name):
+        return f"{node.value.id}.{node.attr}"
+    return f"?.{node.attr}"
+
+
 @dataclass
 class EvalContext:
     item_power: int = 925
@@ -55,6 +62,12 @@ class EvalContext:
     legendary_rank: int = 16
     masterwork_rank: int = 12
     roll_quality: Literal["min", "median", "max"] = "max"
+    # Skill-modifier upgrade flags (`Mod.UpgradeB`, `Mod.Shapeshift_Default`, …).
+    # These booleans select which upgrade path a power's formula takes. A power
+    # can carry several; the caller (payload_eval) enumerates the combinations
+    # and passes ONE assignment here per evaluation. None = no flags provided;
+    # any `Mod.X` the formula references then raises (never a silent default).
+    mod_flags: dict[str, bool] | None = None
     # Skill-specific context (used by skill-payload + DoT formulas in Phase 8).
     s_level: int = 60                        # skill effective level (rank + bonuses)
     attacks_per_second_total: float = 1.0    # base AS × (1 + AS bonuses)
@@ -68,18 +81,169 @@ class EvalContext:
 
 
 # --- Preprocess: C-ternary `cond ? a : b` → Python `(a if cond else b)` ---
-# Maxroll's corpus has exactly 1 C-ternary (`CurrentWorldTier()>3?1:0`). The
-# greedy regex handles that one case. If a future formula uses nested
-# ternaries we'd need a real parser pass.
-_C_TERNARY = re.compile(r"^(.+?)\s*\?\s*(.+?)\s*:\s*(.+)$")
+# A real recursive-descent desugarer (NOT a regex): Maxroll's corpus has one
+# whole-formula ternary (`CurrentWorldTier()>3?1:0`), but the d4data power
+# script-formulas the graph reprices are dense with them — 1,074 SF strings,
+# 194 precedence-sensitive, 77 nested (survey: docs/effect-graph/
+# ternary-modflag-survey.md). Two facts the regex could not honour and this
+# parser does:
+#
+#   * PRECEDENCE. The game engine binds `?:` TIGHTER than +/-/*/÷ but looser
+#     than comparison. `1 + Mod.Shapeshift_Default ? SF_15 : 0` means
+#     `1 + (flag ? SF_15 : 0)` (a +5% multiplier), NOT `(1+flag) ? SF_15 : 0`
+#     (which is always SF_15 — dead code). Proven across the corpus: Bash
+#     `5 - flag ? SF_30 : 0`, IronMaelstrom `1.8 * Table * flag ? (1+SF_23) : 1`
+#     — all only make sense with the condition scoped to the immediately
+#     preceding primary. The condition MAY be a comparison, but only of
+#     primaries (`(sLevel>0) ? …`, `CurrentWorldTier()>3 ? …`); comparisons
+#     never cross an arithmetic operator in the corpus, so the one grammar
+#     serves both Maxroll and d4data.
+#   * NESTING. `SF_39 ? SF_38 : SF_48 ? SF_38 : 0` and parenthesized chains
+#     nest right-associatively, exactly as C.
+#
+# Non-ternary formulas take a zero-touch fast path (returned byte-identical), so
+# the 99.9% of the Maxroll corpus without a `?` is unaffected.
+_TOKEN_RE = re.compile(
+    r"""
+      \s+
+    | (?P<num>\d*\.\d+|\d+\.?\d*)
+    | (?P<name>[A-Za-z_][A-Za-z0-9_.]*)
+    | (?P<op><=|>=|==|!=|[-+*/%<>(),?:])
+    """,
+    re.VERBOSE,
+)
+_ADD_OPS = {"+", "-"}
+_MUL_OPS = {"*", "/", "%"}
+_CMP_OPS = {"<", ">", "<=", ">=", "==", "!="}
+
+
+def _tokenize(formula: str) -> list[str]:
+    tokens: list[str] = []
+    pos = 0
+    n = len(formula)
+    while pos < n:
+        m = _TOKEN_RE.match(formula, pos)
+        if not m or m.end() == pos:
+            raise FormulaEvalError(
+                f"cannot tokenize {formula!r} at offset {pos} ({formula[pos:pos+12]!r})"
+            )
+        pos = m.end()
+        if m.lastgroup is not None:  # skip whitespace (no named group)
+            tokens.append(m.group())
+    return tokens
+
+
+class _TernaryParser:
+    """Rebuilds a formula's `?:` into Python `(t if c else f)` with the game
+    engine's precedence. Emits a Python-parseable string; all non-ternary spans
+    pass through verbatim. Never evaluates — it only restructures."""
+
+    def __init__(self, tokens: list[str]) -> None:
+        self.toks = tokens
+        self.i = 0
+
+    def _peek(self) -> str | None:
+        return self.toks[self.i] if self.i < len(self.toks) else None
+
+    def _next(self) -> str:
+        tok = self.toks[self.i]
+        self.i += 1
+        return tok
+
+    def parse(self) -> str:
+        out = self._add()
+        if self.i != len(self.toks):
+            raise FormulaEvalError(
+                f"unexpected token {self._peek()!r} in ternary formula"
+            )
+        return out
+
+    def _add(self) -> str:
+        s = self._mul()
+        while self._peek() in _ADD_OPS:
+            op = self._next()
+            s = f"{s} {op} {self._mul()}"
+        return s
+
+    def _mul(self) -> str:
+        s = self._cmp_ternary()
+        while self._peek() in _MUL_OPS:
+            op = self._next()
+            s = f"{s} {op} {self._cmp_ternary()}"
+        return s
+
+    def _cmp_ternary(self) -> str:
+        # A comparison of primaries, then an optional `?:` whose condition is
+        # that comparison — this is where `?:` sits in the precedence tower:
+        # tighter than +/-/*, looser than comparison.
+        #
+        # BRANCHES recurse back into `_cmp_ternary` (NOT `_add`): the engine
+        # scopes each branch to a single tight operand, so a trailing +/-/*
+        # ESCAPES the ternary. Ground truth from d4data's compiled RPN bytecode
+        # (szAttributeFormula.compiled): `2.3 * Mod ? SF_37 : 1 * SF_13` compiles
+        # `(2.3*(Mod?SF_37:1))*SF_13` (false branch is just `1`); `a?b:c-d` is
+        # `(a?b:c)-d`; `Mod?(x*y):z*w` is `(Mod?(x*y):z)*w`. A compound branch is
+        # parenthesized in the corpus, and `(…)` still parses a full expression.
+        # Recursing here (rather than `_cmp`) keeps right-associative nested
+        # ternaries (`a?b:c?d:e`) working.
+        cond = self._cmp()
+        if self._peek() == "?":
+            self._next()
+            true_branch = self._cmp_ternary()
+            if self._peek() != ":":
+                raise FormulaEvalError("ternary missing ':' branch separator")
+            self._next()
+            false_branch = self._cmp_ternary()
+            return f"(({true_branch}) if ({cond}) else ({false_branch}))"
+        return cond
+
+    def _cmp(self) -> str:
+        s = self._unary()
+        if self._peek() in _CMP_OPS:
+            op = self._next()
+            s = f"{s} {op} {self._unary()}"
+        return s
+
+    def _unary(self) -> str:
+        if self._peek() in ("+", "-"):
+            op = self._next()
+            return f"{op}{self._unary()}"
+        return self._primary()
+
+    def _primary(self) -> str:
+        tok = self._peek()
+        if tok is None:
+            raise FormulaEvalError("unexpected end of ternary formula")
+        if tok == "(":
+            self._next()
+            inner = self._add()
+            if self._peek() != ")":
+                raise FormulaEvalError("unbalanced parenthesis in ternary formula")
+            self._next()
+            return f"({inner})"
+        self._next()
+        is_name = tok[0].isalpha() or tok[0] == "_"
+        if is_name and self._peek() == "(":  # function call
+            self._next()
+            args: list[str] = []
+            if self._peek() != ")":
+                args.append(self._add())
+                while self._peek() == ",":
+                    self._next()
+                    args.append(self._add())
+            if self._peek() != ")":
+                raise FormulaEvalError("unbalanced call parenthesis in ternary")
+            self._next()
+            return f"{tok}({', '.join(args)})"
+        return tok  # bare name or number literal
 
 
 def _preprocess(formula: str) -> str:
-    m = _C_TERNARY.match(formula)
-    if m:
-        cond, a, b = m.groups()
-        return f"({a} if ({cond}) else {b})"
-    return formula
+    # Fast path: no ternary → return byte-identical (protects the whole
+    # non-ternary Maxroll corpus from the restructuring parser).
+    if "?" not in formula:
+        return formula
+    return _TernaryParser(_tokenize(formula)).parse()
 
 
 # --- Bare identifiers ---
@@ -246,6 +410,23 @@ def _walk(node: ast.AST, ctx: EvalContext) -> float:
         if node.id in _FUNCTIONS:
             return _FUNCTIONS[node.id]([], ctx)
         raise FormulaEvalError(f"unknown bare identifier {node.id!r}")
+
+    if isinstance(node, ast.Attribute):
+        # `Mod.<Flag>` — a skill-modifier upgrade boolean. Resolved to 1.0/0.0
+        # so it composes in arithmetic AND reads truthily as a ternary
+        # condition. An unprovided flag is NOT defaulted (never-guess): the
+        # caller must supply an assignment for every flag the formula names.
+        if isinstance(node.value, ast.Name) and node.value.id == "Mod":
+            flags = ctx.mod_flags
+            if flags is None or node.attr not in flags:
+                raise FormulaEvalError(
+                    f"unresolved skill-modifier flag Mod.{node.attr} "
+                    "(no flag assignment provided)"
+                )
+            return 1.0 if flags[node.attr] else 0.0
+        raise FormulaEvalError(
+            f"unsupported attribute access {_attr_dotted(node)!r}"
+        )
 
     if isinstance(node, ast.UnaryOp):
         v = _walk(node.operand, ctx)

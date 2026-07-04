@@ -200,6 +200,12 @@ _TAG_BY_CLASS: dict[str, dict[str, str]] = {
         "zealot": "Skill_Zealot",
         "juggernaut": "Skill_Juggernaut",
         "disciple": "Skill_Disciple",
+        # 'Judicator' Skills carry the Skill_Divine tag, NOT a Skill_Judicator
+        # (which does not exist in group 56). Data-derived: the seal affix
+        # Talisman_SealAffix_Set_Paladin_03_JudicatorSkillDamage scales off
+        # Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(Skill_Divine). The
+        # earlier 'judicator'->no_tag lexicon miss looked only for Skill_Judicator.
+        "judicator": "Skill_Divine",
         # soft: no Skill_Justice family tag; 'Justice Skills' best-maps to the
         # slot family head. Flagged in resolve_scope (reason='soft').
         "justice": "Skill_Primary_Justice",
@@ -226,10 +232,22 @@ _SOFT_TAGS = {("Paladin", "justice")}
 _SKILL_ALIAS: dict[tuple[str, str], str] = {
     ("Barbarian", "mighty throw"): "X1_Barbarian_WeaponThrow",
     ("Rogue", "smoke grenade"): "Rogue_SmokeBomb",
+    # display 'Shadow Imbuement' -> power stem 'Rogue_ShadowImbue' (the display
+    # 'Imbuement' suffix, file 'Imbue' — the plural/suffix collider in _keys can't
+    # bridge 'imbuement'!='imbue'). Cold/Poison Imbuement share the pattern but no
+    # affix scopes to them today, so only the referenced one is aliased.
+    ("Rogue", "shadow imbuement"): "Rogue_ShadowImbue",
     ("Druid", "shred"): "Druid_Shred_NEW",
+    # 'Earth Spike' -> Druid_Earthspike_Instant (the only Earthspike power stem;
+    # the '_Instant' suffix keeps 'earthspike' out of the stem index).
+    ("Druid", "earth spike"): "Druid_Earthspike_Instant",
     ("Spiritborn", "soar"): "Spiritborn_Soar_Override",
     ("Paladin", "advance"): "Paladin_Advance_lunge",
     ("Paladin", "judgement"): "Keyword_Judgement",  # Oath keyword, no single power file
+    # 'Falling Star' -> S12_Wanderer_Paladin_FallingStar (the Paladin dev-codename
+    # 'Wanderer' seasonal stem, the analogue of X1_Barbarian_WeaponThrow). The
+    # stale 'falling star'->no_power lexicon miss predated crediting that stem.
+    ("Paladin", "falling star"): "S12_Wanderer_Paladin_FallingStar",
     ("Sorcerer", "meteorites"): "Sorcerer_Meteor",  # Meteor's falling projectiles
 }
 
@@ -242,13 +260,25 @@ _UNRESOLVABLE_LEXICON = {
     "skills": "capture_artifact",  # bare generic capture — not a trustworthy global
     "knocked down": "enemy_state",
     "inner sight": "enemy_state",
-    "judicator": "no_tag",  # Oath name, no Skill_Judicator
-    "wing strike": "no_power",  # no Paladin_WingStrike
-    "falling star": "no_power",
+    "wing strike": "no_power",  # Arbiter-form attack, no Paladin_WingStrike power SNO
     "berserking": "buff_self_mult",  # mult-on-the-buff's-own-bonus, not a damage path
     "command fallen": "summon_sno",
     "abodian": "summon_sno",
     "laalish": "summon_sno",
+    # 'You deal [x] increased damage to enemies in Base Sigil [areas]' — a
+    # POSITIONAL enemy-state gate (Warlock04_03 set capstone), not a skill named
+    # 'Base Sigil'. The 'Sigil' skill_tag (Skill_Primary_Sigil) still resolves.
+    "base sigil": "positional_area",
+    # 'Profane and Macabre Skills' — LoH Necro set-flavor families with NO
+    # data-layer tag (no Skill_Profane / Skill_Macabre in group 56).
+    "profane and macabre": "no_tag",
+    # 'Crackling Energy deals [x] increased damage' — a Sorc RESOURCE-proc pool
+    # (Sorcerer_CracklingEnergy_{Passive,Pickup,Spawn} variants, no single
+    # cast-skill damage path); folding to any one variant is a wrong-scope guess.
+    "crackling energy": "bespoke_mechanic",
+    # 'Your Lightning Bolts deal [x] increased damage' — the aspect's own proc
+    # payload (legendary_druid_130), no player Lightning Bolt skill SNO.
+    "lightning bolts": "no_power",
 }
 
 # leading filler words stripped from a specific_skill scope before name lookup
@@ -513,9 +543,17 @@ def _lookup_tag(text: str, class_name: str) -> str | None:
     m = re.fullmatch(r"([a-z]+)\s+skills?", low)
     if m and m.group(1) in _ELEMENT_SKILL_TAG:
         return _ELEMENT_SKILL_TAG[m.group(1)]
-    if low in _TAG_GENERIC:
-        return _TAG_GENERIC[low]
-    return _TAG_BY_CLASS.get(class_name, {}).get(low)
+    # plural/singular collide (the map keys are singular — 'companion', 'minion' —
+    # but a scope can be plural: 'Companions deal...', 'Your Minions deal...'). Try
+    # the raw form first, then its singular, exactly the bidirectional collapse the
+    # specific_skill path already gets from _singular in _keys.
+    byclass = _TAG_BY_CLASS.get(class_name, {})
+    for key in (low, _singular(low)):
+        if key in _TAG_GENERIC:
+            return _TAG_GENERIC[key]
+        if key in byclass:
+            return byclass[key]
+    return None
 
 
 def _resolve_damage_type(scope: str) -> ScopeTarget | None:

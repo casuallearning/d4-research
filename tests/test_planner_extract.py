@@ -162,6 +162,33 @@ def test_extracted_stats_run_through_simulator():
     assert out.total > 0
 
 
+def test_class_from_json_best_effort(monkeypatch):
+    """#18: the DOM extractor populates class_name from the JSON API's class
+    field so to_build_dict resolves class-aware; ANY fetch failure degrades to
+    None (the DOM path stays usable), matching pre-#18 behavior."""
+    import kb.planners.maxroll as m
+
+    url = "https://maxroll.gg/d4/planner/vp2yy01r"
+    monkeypatch.setattr(m, "fetch_planner_json", lambda pid, **k: {"class": "Paladin"})
+    assert m._class_from_json(url) == "Paladin"
+
+    # empty/missing class -> None (never an empty-string class)
+    monkeypatch.setattr(m, "fetch_planner_json", lambda pid, **k: {"class": ""})
+    assert m._class_from_json(url) is None
+    monkeypatch.setattr(m, "fetch_planner_json", lambda pid, **k: {})
+    assert m._class_from_json(url) is None
+
+    # JSON-API failure -> None (graceful degrade, DOM path still usable)
+    def boom(pid, **k):
+        raise m.PlannerExtractionError("bot-blocked")
+
+    monkeypatch.setattr(m, "fetch_planner_json", boom)
+    assert m._class_from_json(url) is None
+
+    # non-planner URL (no id) -> None, without touching the network
+    assert m._class_from_json("https://example.com/not-a-planner") is None
+
+
 @pytest.mark.skipif(os.environ.get("RUN_LIVE_PLANNER") != "1", reason="live extractor disabled by default")
 def test_live_extract_smoke():
     """Live integration: actually fetch a known planner URL via Playwright."""

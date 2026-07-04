@@ -73,6 +73,11 @@ _FULL_CATALOG_MODULES = {
 _FULL_D4DATA_FUNCS = {
     "test_build_profile.py::test_run_path_mult_folds_to_separate_product_not_build_estimate",
     "test_build_profile.py::test_scoped_fold_does_not_move_pinned_anchors",
+    # the cleartime producer's Banished fixture reads the charm's passive-power
+    # file to derive the EngineProfile — the same full-corpus need that keeps
+    # test_graph_engine's banished_profile local-only (the subset omits the
+    # charm's passive power, so banished_shape_profile returns None there).
+    "test_cleartime_producer.py::test_fixture_banished_overpower_named_engine",
     "test_graph_affixes.py::test_barb_pass_coverage",
     "test_graph_affixes.py::test_barb_pass_includes_generic_excludes_other_class",
     "test_graph_affixes.py::test_class_index_order",
@@ -96,6 +101,14 @@ _FULL_D4DATA_FUNCS = {
     "test_graph_chassis.py::test_resolve_chassis_scores_post_data_attributes",
     "test_graph_chassis.py::test_unvalidated_components_excluded_not_scored",
     "test_graph_decompose.py::test_banished_era_spec_still_anchors_the_calibration",
+    # PR #12b escaped-x worn consumer: each drives decompose_build on a NON-Barb
+    # spec (full class graph) and/or asserts value_source provenance from the
+    # d4data static files — neither in the curated subset. The value-resolver unit
+    # test (test_escaped_worn_value_provenance) is pure and stays CI-runnable.
+    "test_graph_decompose.py::test_worn_escaped_x_seals_and_charm_mirror_fold",
+    "test_graph_decompose.py::test_worn_escaped_x_scoped_and_per_unit_listed",
+    "test_graph_decompose.py::test_cathan_capstone_via_set_tier_at_5pc_not_4pc",
+    "test_graph_decompose.py::test_escaped_x_deduped_against_bracket_path",
     "test_graph_engine.py::test_banished_profile_is_primary_sourced",
     "test_graph_engine.py::test_sustain_curve_shows_the_cliff",
     "test_graph_magnitude.py::test_charm_semantics_earned_per_charm",
@@ -110,6 +123,17 @@ _FULL_D4DATA_FUNCS = {
     "test_graph_scorer.py::test_no_silent_caps_reporting",
     "test_graph_scorer.py::test_resolve_visible_cross_class",
     "test_graph_scorer.py::test_wiring_gate_op_nucleus_on_barb",
+    # PASS 2.8 escaped-x scope arm (pipeline loop2 #12c): both need the whole
+    # Barb/Necro graph + full catalog for scan_escaped_x_mults to see the scoped
+    # named-[x] population (S05_BSK Earthquake, the per-unit Bone mult + its mirror).
+    "test_graph_scorer.py::test_escaped_scope_arm_prices_and_dedups_on_barb",
+    "test_graph_scorer.py::test_escaped_scope_per_unit_and_charm_listed_not_priced",
+    # PASS 2.9 set-tier gate + the stack-pair ceiling (pipeline loop2 #17): both
+    # need the whole Paladin/Warlock graph (the scoped set-tier capstone + the
+    # per-stack scope payoffs whose affix pairs the subset omits). The pure helper
+    # tests (_set_tier_payoff / _pair_ceiling_corroborated routing) stay CI-runnable.
+    "test_graph_scorer.py::test_set_tier_gate_pin_on_paladin",
+    "test_graph_scorer.py::test_stack_pair_ceiling_and_regression",
     "test_graph_slots.py::test_defensive_group_disjoint_from_offensive",
     "test_graph_slots.py::test_op_temper_budget_reproduces_phils_eight",
     "test_graph_slots.py::test_pair_allocation_respects_shared_labels",
@@ -144,8 +168,12 @@ _FULL_CATALOG_FUNCS = {
     "test_descshapes_escaped_x.py::test_cathan_capstone_pin",
     "test_descshapes_escaped_x.py::test_source_class_and_gate_by_universe",
     "test_descshapes_escaped_x.py::test_value_source_static_index_provenance",
+    # PASS 2.8 escaped-x scope arm: the population census (scan over the whole
+    # catalog) — the subset ships only the 2 Barb specs' affixes, not 14 scoped.
+    "test_graph_scorer.py::test_escaped_scope_population_pin",
     "test_graph_defense.py::test_converter_scan_finds_the_family",
     "test_planner_name_collision.py::test_cross_class_all_false_drop_stays_silent",
+    "test_planner_name_collision.py::test_dom_scraped_stats_resolve_class_aware_through_to_build_dict",
     "test_planner_name_collision.py::test_duelists_on_paladin_resolves_to_barb_aspect_not_spiritborn",
     "test_planner_name_collision.py::test_duelists_on_spiritborn_picks_the_spiritborn_aspect",
     "test_planner_name_collision.py::test_earthstrikers_all_false_drop_flags_ambiguous_never_silent",

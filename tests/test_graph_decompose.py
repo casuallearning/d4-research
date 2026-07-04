@@ -280,3 +280,155 @@ def test_catalog_missing_set_gated_from_primary_source(monkeypatch):
     assert not any(
         "neither the catalog" in s for s in r.remainder
     )  # loader supplied the gates
+
+
+# ---- PR #12b: EscapedXMult worn consumer -------------------------------------
+def test_escaped_worn_value_provenance():
+    """The value resolver takes the SCORED fraction from value_source (the d4data
+    arStaticValues slot the baked constant was traced to), never the rendered desc,
+    and downgrades provenance honestly when the affix has no static file. Pure —
+    no catalog/graph, so it runs wherever the module runs (fixture-covered CI)."""
+    from kb.graph.decompose import _escaped_worn_value
+    from kb.graph.descshapes import EscapedXMult
+
+    def mk(**kw):
+        base = dict(
+            affix_name="synthetic_x", source_class="generic", value=0.1,
+            value_source="desc_literal", scope=None, condition=None, per_unit=None,
+            ramp_ceiling=None, enemy_amp=False, required_pieces=None, proc=False,
+            desc="",
+        )
+        base.update(kw)
+        return EscapedXMult(**base)
+
+    # desc_literal: value carried, flagged as un-corroborated by any static index.
+    v, p = _escaped_worn_value(mk(value=0.1, value_source="desc_literal"))
+    assert v == pytest.approx(0.1) and "desc_literal" in p and "no static" in p
+    # static_index but a SYNTHETIC affix has no d4data file -> value still 0.1,
+    # provenance downgraded (never a silent guess).
+    v, p = _escaped_worn_value(mk(value=0.1, value_source="static_index:0"))
+    assert v == pytest.approx(0.1) and "static file absent" in p
+    # a ramp shape scores its sustained CEILING (0.5), not the 0.1 base tick.
+    v, _ = _escaped_worn_value(
+        mk(value=0.1, ramp_ceiling=0.5, value_source="desc_literal")
+    )
+    assert v == pytest.approx(0.5)
+
+
+def test_worn_escaped_x_seals_and_charm_mirror_fold():
+    """Net-new escaped-x mults on equipped seals + a charm-mirror — the shapes the
+    worn loop was blind to — fold with the bracket path's discipline. Pipeline loop
+    2 #13 flipped the TWO global mults the flat While-only condition detector missed
+    (the enemy-state / kill-window gates it couldn't see) from global→conditional;
+    the Barrier seal was ALREADY conditional via its plain 'while' gate (captured in
+    #12a), so #13 did NOT flip it:
+      Malice seal  10%[x] 'to enemies affected by your DoT' -> CONDITIONAL (target)   [flipped in #13]
+      Ring_103 charm-mirror 2%[x] 'Every 15 kills ...'      -> CONDITIONAL (trigger)  [flipped in #13]
+      Tenacity seal 10%[x] 'while Barrier active'           -> CONDITIONAL (gameplay) [already, via the While gate from #12a]
+    So the unconditional product is now empty (worn_product = 1.0), and the
+    conditional product carries all three at the 1.0 uptime CEILING: 1.10 (Malice) *
+    1.10 (Tenacity) * 1.02 (Ring) = 1.2342 (unchanged from before the flip, since
+    worn_product_conditional folds the unconditional product in — only the split
+    between the two products moved). Each value is value_source-traced; none of the
+    three leak to the remainder (conservation preserved)."""
+    from kb.graph.decompose import decompose_build
+
+    spec = {
+        "class": "Paladin", "items": [],
+        "talisman_seal": [
+            "Talisman_SealAffix_Normal_Malice_01",     # 10%[x] to DoT-affected enemies
+            "Talisman_SealAffix_Normal_Tenacity_01",   # 10%[x] while Barrier active
+        ],
+        "talisman_charms": ["Talisman_Charm_Unique_Ring_Unique_Generic_103"],  # 2%[x] kill-window
+    }
+    r = decompose_build(spec, name="escaped-worn")
+    # #13: nothing is unconditional any more; the conditional product is unchanged.
+    assert r.worn_product == pytest.approx(1.0)
+    assert r.worn_product_conditional == pytest.approx(1.2342, abs=1e-3)
+    malice = next(w for w in r.worn_mults if "Malice" in w.source)
+    # #13 part (a): the enemy-state postfix is now the mult's condition (target gate).
+    assert malice.value == pytest.approx(0.10)
+    assert malice.conditional == "target: affected by your Damage Over Time"
+    assert "set_seal" in malice.note and "static_index:0" in malice.note
+    assert "cleartime: conditional" in malice.note
+    charm = next(w for w in r.worn_mults if "Ring_Unique_Generic_103" in w.source)
+    # #13 part (b): the kill-window is now the charm-mirror's trigger condition.
+    assert charm.value == pytest.approx(0.02) and "charm_mirror" in charm.note
+    assert charm.conditional == "trigger: every 15 kills"
+    ten = next(w for w in r.worn_mults if "Tenacity" in w.source)
+    # gameplay gate: scored, tagged with the gate + cleartime profile, conditional.
+    assert ten.value == pytest.approx(0.10) and ten.conditional == "Barrier active"
+    assert "cleartime: conditional" in ten.note
+    # conservation: none of the three sit in the remainder any more.
+    for tok in ("Malice", "Tenacity", "Ring_Unique_Generic_103"):
+        assert not any(tok in x for x in r.remainder)
+
+
+def test_worn_escaped_x_scoped_and_per_unit_listed():
+    """Discipline on the LISTED (never-folded) escaped-x branches:
+      Bravery_03 1%[x] scoped 'Critical Strike' -> bucket the nucleus owns: LISTED
+      Clarity_02 0.2%[x] per point of Resource   -> pool unmodeled: LISTED
+    Neither enters worn_product (stays 1.0) — the same guard the bracket path
+    applies to bucket-scoped / per-resource mults."""
+    from kb.graph.decompose import decompose_build
+
+    spec = {
+        "class": "Rogue", "items": [],
+        "talisman_seal": [
+            "Talisman_SealAffix_Normal_Bravery_03",   # Critical Strike bucket
+            "Talisman_SealAffix_Normal_Clarity_02",   # per point of Resource
+        ],
+        "talisman_charms": [],
+    }
+    r = decompose_build(spec, name="escaped-listed")
+    assert r.worn_product == pytest.approx(1.0)
+    brav = next(w for w in r.worn_mults if "Bravery_03" in w.source)
+    assert brav.value is None and "SCOPED to 'Critical Strike'" in brav.note
+    clar = next(w for w in r.worn_mults if "Clarity_02" in w.source)
+    assert clar.value is None and "pool unmodeled" in clar.note
+
+
+def test_cathan_capstone_via_set_tier_at_5pc_not_4pc():
+    """Cathan's 200%[x] Zealot capstone (Pala02_03, x3.00, 5pc gate) appears in the
+    decomposition ONLY when the spec carries 5 Cathan charms — the piece gate the
+    set-tier path enforces (PR #76). DEDUP (PR #12b discipline (d)): Pala02_03 is a
+    set_power, so the escaped-x worn consumer skips it entirely and scan_set_tier_
+    mults stays authoritative — the capstone is surfaced exactly once, by the set
+    path, whether at 4 or 5 charms."""
+    from kb.graph.decompose import decompose_build
+
+    base = json.loads(
+        pathlib.Path("kb/builds/specs/phil_paladin_zealot_lance.json").read_text()
+    )
+    # as committed: 4 Cathan charms + 1 unique charm -> 5pc NOT active.
+    r4 = decompose_build(base, name="cathan-4")
+    assert not any("5pc ACTIVE: x3.00" in s for s in r4.set_mults)
+    assert any("5pc NOT active (4/5 charms)" in s for s in r4.remainder)
+    # 5 Cathan charms -> the x3.00 Zealot capstone surfaces (via set_tier).
+    five = dict(base)
+    five["talisman_charms"] = [f"Talisman_Charm_Set_Pala_02_0{i}" for i in range(1, 6)]
+    r5 = decompose_build(five, name="cathan-5")
+    cap = [s for s in r5.set_mults if "5pc ACTIVE: x3.00" in s and "Zealot" in s]
+    assert len(cap) == 1  # exactly once — no escaped-x double of the set power
+    assert not any("Talisman_SetPower_Pala02_03" in w.source for w in r5.worn_mults)
+
+
+def test_escaped_x_deduped_against_bracket_path():
+    """An affix carried by BOTH scanners (1HFocus_Unique_Warlock_002: a bracket
+    x-mark AND an escaped-x) is consumed exactly once, by the bracket path — the
+    escaped-x consumer never double-folds it (structural dedup: the `dm is not
+    None` branch continues before the escaped-x check is reached)."""
+    from kb.graph.decompose import decompose_build
+
+    spec = {
+        "class": "Warlock",
+        "items": [{
+            "slot": "Weapon_Off", "item_id": "1HFocus_Unique_Warlock_002",
+            "affixes": [], "tempers": [], "gems": [],
+        }],
+        "talisman_seal": [], "talisman_charms": [],
+    }
+    r = decompose_build(spec, name="warlock-dedup")
+    focus = [w for w in r.worn_mults if "1HFocus_Unique_Warlock_002" in w.source]
+    assert len(focus) == 1
+    assert "escaped-x mult" not in focus[0].note  # consumed as a bracket mult

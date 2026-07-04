@@ -267,18 +267,41 @@ def test_net_flurry_is_a_clean_coefficient_buff(repriced):
     assert abs(net.ratio_lo - 1.4) < 1e-3 and abs(net.ratio_hi - 1.4) < 1e-3
 
 
-def test_net_boulder_honestly_not_evaluable(repriced):
-    """The flagship sign-inversion (Druid_Boulder / Amulet_Unique_Druid_100) is
-    NOT silently guessed: its payloads route through SF_0, which carries a
-    `Mod.Shapeshift_Default ? ... : ...` runtime ternary the sim can't parse,
-    and an `Affix_Value_1#...` cross-file ref. So the real Boulder lands in the
-    not-evaluable tally (has payloads, none evaluable) — the honest state, with
-    Mod-flag + affix resolution flagged as the follow-up. The SHAPE is proven
-    evaluable by the pinned unit fixture test_boulder_flat_to_coeff_is_a_nerf."""
+def test_net_boulder_evaluates_with_modflags_and_affix_xref(repriced):
+    """The flagship sign-inversion (Druid_Boulder / Amulet_Unique_Druid_100) now
+    evaluates end-to-end (loop2 #15): SF_0's `Mod.Shapeshift_Default ? SF_15 : 0`
+    ternary is parsed with the engine's precedence and enumerated as tagged
+    flag variants, and payload 10's `Affix_Value_1#Amulet_Unique_Druid_100`
+    cross-ref resolves through the affix loader — no silent guess anywhere.
+
+    Hand arithmetic at sLevel=15, max roll (from Druid_Boulder.pow.json):
+      SF_1=0.6, Table(34,15)=2.55, SF_15=0.05
+      SF_0 = 0.6 * 2.55 * (1 + Shapeshift?0.05:0)
+           = 1.53 (flag off, baseline)  |  1.6065 (flag on)
+      payload 10 old = Affix_Value_1#Amulet_Unique_Druid_100 = 0.9/1.5 = 0.6
+      payload 10 new = 0.6 * SF_0  ->  ratio = SF_0 = x1.53 (off) .. x1.61 (on)
+    The power-only diff (SF_43 gained `* SF_0`) reads as a coefficient multiply;
+    the affix VALUE nerf that completes the sign-inversion lives in the affix
+    pass, out of the power reprice's cross-file scope (see the unit fixture
+    test_boulder_flat_to_coeff_is_a_nerf for the combined shape)."""
     _entries, report = repriced
     net = report.power_nets.get("Druid_Boulder")
     assert net is not None
-    assert net.has_payloads and not net.evaluable
+    assert net.has_payloads and net.evaluable
+    # baseline SF_0 rides payloads 0/1/2/12 as an unchanged wash (x1.00)
+    p0 = next(n for n in net.payload_nets if n.payload_id == 0)
+    assert p0.kind == "ratio" and abs(p0.ratio - 1.0) < 1e-9
+    assert abs(p0.old_value - 1.53) < 1e-3
+    # payload 10: the `* SF_0` coefficient multiply, flag-variant-tagged
+    p10 = next(n for n in net.payload_nets if n.payload_id == 10)
+    assert abs(p10.old_value - 0.6) < 1e-3
+    assert abs(p10.ratio - 1.53) < 1e-2  # baseline (Shapeshift off)
+    labels = {v.label: v.ratio for v in p10.variants}
+    assert abs(labels["Shapeshift_Default=off"] - 1.53) < 1e-2
+    assert abs(labels["Shapeshift_Default=on"] - 1.6065) < 1e-2
+    # the power's range spans the wash floor and the flag-on coefficient ceiling
+    assert abs(net.ratio_lo - 1.0) < 1e-9
+    assert abs(net.ratio_hi - 1.6065) < 1e-2
 
 
 def test_net_not_emitted_for_buffs_only_power(repriced):

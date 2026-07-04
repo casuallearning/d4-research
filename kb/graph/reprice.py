@@ -270,9 +270,12 @@ def render_reprice_report(
             "The **net** line leads each power: its payloads evaluated old vs new",
             "at sLevel=15, max roll (the rank-15 Table anchor), reported as the",
             "ratio range across evaluable payloads. Field diffs stay below it as",
-            "[data] evidence. Payloads with unresolved external terms (cross-power",
-            "imports, `Mod.*` flags, affix values) are counted not-evaluable, not",
-            "guessed — see the header tally.",
+            "[data] evidence. `Mod.*` upgrade flags are enumerated per-combination",
+            "(tagged variants) and `Affix_Value_N#…` cross-refs resolved at the",
+            "pinned roll; payloads whose formula still carries an unresolved term",
+            "(cross-power `PowerTag` imports, runtime combat stats, seasonal-perk",
+            "functions) are counted not-evaluable, not guessed — see the header",
+            "tally.",
             "",
         ]
     else:
@@ -451,7 +454,14 @@ def reprice_affixes(
     classify (pass 2). The split exists because the schema-noise filter needs
     the GLOBAL id-shift population — a systemic slot-insertion cascade vs a lone
     repoint — before it can collapse renumber churn (3.1.0: 2,725/2,852 affix
-    deltas were the +3 cascade)."""
+    deltas were the +3 cascade).
+
+    NO product-delta fold here (unlike reprice_powers' `stack_pair` entry): a
+    detected AffixStackPair whose per-stack coeff AND cap static both move stays
+    two independent deltas. Deferred, not overlooked — see KNOWN_GAPS.md
+    "reprice_affixes product-delta path" (74/78 pairs carry a symbolic per-stack
+    coeff product_delta skips; the magnitude lives in the out-of-scope gbid
+    table; the fingerprint pass never builds the node detect_affix_pair needs)."""
     from .d4data import AFFIX_DIR, attribute_formula_entries
 
     sha = resolve_ref(old_ref) or old_ref

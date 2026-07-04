@@ -187,3 +187,167 @@ Sim-says: **Overpower** carries the strongest scoreable package on Spiritborn at
 - [ ] Seal cap-raise tooltip (any class): seal GTAB is UNDERIVED since the +8 anchor moved to the Tidal aspect (2026-06-12); one max-OP/Resolve seal read sets the constant
 - [ ] Fortify uptime on the build: Tidal's raise is Fortify-conditioned [maxroll-desc]; the model assumes 100%
 - [ ] Engine sustain: buff-bar stack count under sustained spend (validates the refresh-window assumption)
+
+## Scoped surfaces (scope-resolved named-[x] ceilings — NOT build scores, NOT in the ranking above)
+
+Per-skill / skill-tag / damage-type mult surfaces the scorer resolved
+from the named-[x], escaped-x and set-tier chains the stack-family
+model is blind to (scorer PASS 2.7-2.9). Each is a SEPARATE scope-keyed
+nucleus: it carries no cap raiser, so it is never `complete`, never
+enters the ranking above, and never folds into any aggregate number.
+Its 'structural score' is `(1 + payoff count)` — a COUNT of how many
+priced mult surfaces share the scope, a ceiling inventory, NOT a
+magnitude and NOT a build score. Conditional / proc / ramp payoffs are
+priced at their uptime=1.0 CEILING with the gate tagged verbatim in
+detail + provenance (the scorer has no conditional lane — the same
+discipline as the main payoffs), never laundered as unconditional;
+set-tier payoffs carry their SetItemBonus piece gate, so a capstone is
+one payoff, never a free-standing charm.
+
+### `scope:skill_tag:Skill_Spirit_Sky` — structural score 6
+
+Scope: `skill_tag` → `Skill_Spirit_Sky` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (5; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Spiritborn_04_EagleDamage` → scope 'Eagle' -> skill_tag Skill_Spirit_Sky, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-1691089489)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SealAffix_Set_Spiritborn_05_EagleDamage` → scope 'Eagle' -> skill_tag Skill_Spirit_Sky, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-1691089489)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SetPower_Spirit04_01` → set-tier 'Eagle' -> skill_tag Skill_Spirit_Sky [2pc set gate], bucket `damage_multiplicative`, roll `60%[x]` — `[scope-resolved:skill_tag; set-tier[Talisman_SetPower_Spirit04_01]; set-tier-gate:2pc[SetItemBonus-109]]`
+- `Talisman_SetPower_Spirit04_03` → set-tier 'Your Eagle' -> skill_tag Skill_Spirit_Sky [5pc set gate] [gated on 'moving'; uptime=1.0 ceiling assumed], bucket `damage_multiplicative`, roll `200%[x]` — `[scope-resolved:skill_tag; set-tier[Talisman_SetPower_Spirit04_03]; set-tier-gate:5pc[SetItemBonus-109]; conditional('moving')-priced-at-ceiling]`
+- `legendary_spiritborn_024_x1` → scope 'Eagle' -> skill_tag Skill_Spirit_Sky, bucket `damage_multiplicative`, roll `(0.2+(CurrentLegendaryRank()-1)*0.01)*100` — `[scope-resolved:skill_tag]`
+
+### `scope:skill_tag:Skill_Primary_Potency` — structural score 4
+
+Scope: `skill_tag` → `Skill_Primary_Potency` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Quarterstaff_Unique_Spiritborn_001` → scope 'Potency' -> skill_tag Skill_Primary_Potency [per-stack × cap 5 ceiling], bucket `damage_multiplicative`, roll `((FloatRandomRangeWithIntervalUniqueAffixPityBonus(5, 20, 25))) * 5` — `[scope-resolved:skill_tag; stack-pair-ceiling(per-stack=Affix_Value_1, cap=5)[data:Quarterstaff_Unique_Spiritborn_001 buff tMaxStackCount = Affix.Quarterstaff_Unique_Spiritborn_001."Static Value 1" (5); per-stack = attr 1173]]`
+- `S10_Quarterstaff_Unique_Spiritborn_001` → scope 'Potency' -> skill_tag Skill_Primary_Potency [per-stack × cap 10 ceiling], bucket `damage_multiplicative`, roll `((25 * (1+ PowerTag.S10ChaosTuningPerClass."Script Formula 6"))) * 10` — `[scope-resolved:skill_tag; stack-pair-ceiling(per-stack=Affix_Value_1, cap=10)[data:S10_Quarterstaff_Unique_Spiritborn_001 buff tMaxStackCount = Affix.S10_Quarterstaff_Unique_Spiritborn_001."Static Value 1" (10); per-stack = attr 1173]]`
+- `Talisman_Charm_Affix_Quarterstaff_Unique_Spiritborn_001` → scope 'Potency' -> skill_tag Skill_Primary_Potency [per-stack × cap 10 ceiling], bucket `damage_multiplicative`, roll `((FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 15, 25))) * 10` — `[scope-resolved:skill_tag; stack-pair-ceiling(per-stack=Affix_Value_1, cap=10)[data:Quarterstaff_Unique_Spiritborn_001 buff tMaxStackCount = Affix.Talisman_Charm_Affix_Quarterstaff_Unique_Spiritborn_001."Static Value 1" (10); per-stack = attr 1173]]`
+
+### `scope:skill_tag:Skill_Spirit_Forest` — structural score 4
+
+Scope: `skill_tag` → `Skill_Spirit_Forest` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Spiritborn_02_GorillaDamage` → scope 'Gorilla' -> skill_tag Skill_Spirit_Forest, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(600118123)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SealAffix_Set_Spiritborn_05_GorillaDamage` → scope 'Gorilla' -> skill_tag Skill_Spirit_Forest, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(600118123)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SetPower_Spirit02_03` → set-tier 'Your Gorilla' -> skill_tag Skill_Spirit_Forest [5pc set gate], bucket `damage_multiplicative`, roll `125%[x]` — `[scope-resolved:skill_tag; set-tier[Talisman_SetPower_Spirit02_03]; set-tier-gate:5pc[SetItemBonus-109]]`
+
+### `scope:skill_tag:Skill_Spirit_Plains` — structural score 4
+
+Scope: `skill_tag` → `Skill_Spirit_Plains` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Spiritborn_03_JaguarDamage` → scope 'Jaguar' -> skill_tag Skill_Spirit_Plains, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(987307551)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SealAffix_Set_Spiritborn_05_JaguarDamage` → scope 'Jaguar' -> skill_tag Skill_Spirit_Plains, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(987307551)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SetPower_Spirit03_03` → set-tier 'Jaguar' -> skill_tag Skill_Spirit_Plains [5pc set gate] [gated on '5 stacks of Prowess'; uptime=1.0 ceiling assumed], bucket `damage_multiplicative`, roll `25%[x]` — `[scope-resolved:skill_tag; set-tier[Talisman_SetPower_Spirit03_03]; set-tier-gate:5pc[SetItemBonus-109]; conditional('5 stacks of Prowess')-priced-at-ceiling]`
+
+### `scope:skill_tag:Skill_Spirit_Soil` — structural score 4
+
+Scope: `skill_tag` → `Skill_Spirit_Soil` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Spiritborn_01_CentipedeDamage` → scope 'Centipede' -> skill_tag Skill_Spirit_Soil, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(28625647)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SealAffix_Set_Spiritborn_05_CentipedeDamage` → scope 'Centipede' -> skill_tag Skill_Spirit_Soil, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(28625647)*100` — `[scope-resolved:skill_tag]`
+- `legendary_spiritborn_018_x1` → scope 'Centipede' -> skill_tag Skill_Spirit_Soil, bucket `damage_multiplicative`, roll `(0.3+(CurrentLegendaryRank()-1)*0.01)*100` — `[scope-resolved:skill_tag]`
+
+### `scope:damage_type:fire` — structural score 4
+
+Scope: `damage_type` → `fire` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Legendary_Druid_116_x2` → scope 'Non-Physical' -> damage_type fire, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1))` — `[scope-resolved:damage_type]`
+- `legendary_sorc_100` → scope 'Burning' -> damage_type fire, bucket `damage_multiplicative`, roll `(25+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+- `legendary_sorc_102` → scope 'Burning' -> damage_type fire, bucket `damage_multiplicative`, roll `(10+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+
+### `scope:damage_type:poison` — structural score 4
+
+Scope: `damage_type` → `poison` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Legendary_Druid_116_x2` → scope 'Non-Physical' -> damage_type poison, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1))` — `[scope-resolved:damage_type]`
+- `Legendary_Druid_119_x2` → scope 'Poisoning' -> damage_type poison, bucket `damage_multiplicative`, roll `(0.2+(CurrentLegendaryRank()-1)*0.01)*100` — `[scope-resolved:damage_type]`
+- `Talisman_SealAffix_Set_Spiritborn_01_PoisonDamage` → scope 'Poison' -> damage_type poison, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Type_Percent_Bonus(4)*100` — `[scope-resolved:damage_type]`
+
+### `scope:damage_type:shadow` — structural score 4
+
+Scope: `damage_type` → `shadow` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Legendary_Druid_116_x2` → scope 'Non-Physical' -> damage_type shadow, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1))` — `[scope-resolved:damage_type]`
+- `legendary_necro_106` → scope 'Shadow' -> damage_type shadow, bucket `damage_multiplicative`, roll `(45+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+- `x1_legendary_necro_128` → scope 'Shadow and Cold' -> damage_type shadow, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+
+### `scope:skill_tag:Skill_Primary_Basic` — structural score 3
+
+Scope: `skill_tag` → `Skill_Primary_Basic` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (2; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Generic_08_BasicSkillDamage` → scope 'Basic' -> skill_tag Skill_Primary_Basic, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-954965341)*100` — `[scope-resolved:skill_tag]`
+- `legendary_generic_120` → scope 'Basic' -> skill_tag Skill_Primary_Basic, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:skill_tag]`
+
+### `scope:skill_tag:Skill_Primary_Ultimate` — structural score 3
+
+Scope: `skill_tag` → `Skill_Primary_Ultimate` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (2; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Spiritborn_05_UltimateDamage` → scope 'Ultimate' -> skill_tag Skill_Primary_Ultimate, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(1856650534)*100` — `[scope-resolved:skill_tag]`
+- `legendary_generic_126` → scope 'Ultimate' -> skill_tag Skill_Primary_Ultimate [per-stack × cap 10 ceiling], bucket `damage_multiplicative`, roll `((6+(CurrentLegendaryRank()-1)*0.2)) * 10` — `[scope-resolved:skill_tag; stack-pair-ceiling(per-stack=Affix_Value_1, cap=10)[data:legendary_generic_126 buff tMaxStackCount = Affix.legendary_generic_126."Static Value 0" (10); per-stack = attr 1173]]`
+
+### `scope:damage_type:cold` — structural score 3
+
+Scope: `damage_type` → `cold` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (2; scoped ceilings, not build scores):
+- `Legendary_Druid_116_x2` → scope 'Non-Physical' -> damage_type cold, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1))` — `[scope-resolved:damage_type]`
+- `x1_legendary_necro_128` → scope 'Shadow and Cold' -> damage_type cold, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+
+### `scope:damage_type:lightning` — structural score 3
+
+Scope: `damage_type` → `lightning` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (2; scoped ceilings, not build scores):
+- `Legendary_Druid_116_x2` → scope 'Non-Physical' -> damage_type lightning, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1))` — `[scope-resolved:damage_type]`
+- `Talisman_SealAffix_Set_Spiritborn_04_LightningDamage` → scope 'Lightning' -> damage_type lightning, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Type_Percent_Bonus(2)*100` — `[scope-resolved:damage_type]`
+
+### `scope:specific_skill:S12_Wanderer_Spiritborn_RushingClaw` — structural score 2
+
+Scope: `specific_skill` → `S12_Wanderer_Spiritborn_RushingClaw` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_spiritborn_050` → scope 'Rushing Claw' -> specific_skill S12_Wanderer_Spiritborn_RushingClaw, bucket `damage_multiplicative`, roll `(0.1+(CurrentLegendaryRank()-1)*0.01)*100` — `[scope-resolved:specific_skill]`
+
+### `scope:skill_tag:Skill_Fire` — structural score 2
+
+Scope: `skill_tag` → `Skill_Fire` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_fireUser_001_x2` → scope 'Fire Skill Casts' -> skill_tag Skill_Fire, bucket `damage_multiplicative`, roll `(45 + ((CurrentLegendaryRank()-1) * 2/3))` — `[scope-resolved:skill_tag]`
+
+### `scope:skill_tag:Skill_Incarnate` — structural score 2
+
+Scope: `skill_tag` → `Skill_Incarnate` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Spiritborn_05_IncarnateDamage` → scope 'Incarnate' -> skill_tag Skill_Incarnate, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(256351827)*100` — `[scope-resolved:skill_tag]`
+
+### `scope:specific_skill:Spiritborn_Soar_Override` — structural score 2
+
+Scope: `specific_skill` → `Spiritborn_Soar_Override` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Boots_Unique_Spiritborn_008_x1` → scope 'Soar' -> specific_skill Spiritborn_Soar_Override, bucket `damage_multiplicative`, roll `(FloatRandomRangeWithIntervalUniqueAffixPityBonus(5, 1.25, 1.5))*100` — `[scope-resolved:specific_skill]`
+
+### `scope:specific_skill:Spiritborn_Swarm` — structural score 2
+
+Scope: `specific_skill` → `Spiritborn_Swarm` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_spiritborn_016_x1` → scope 'Pestilent Swarms' -> specific_skill Spiritborn_Swarm, bucket `damage_multiplicative`, roll `(30+(CurrentLegendaryRank()-1))` — `[scope-resolved:specific_skill]`
+
+### `scope:damage_type:holy` — structural score 2
+
+Scope: `damage_type` → `holy` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Legendary_Druid_116_x2` → scope 'Non-Physical' -> damage_type holy, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1))` — `[scope-resolved:damage_type]`

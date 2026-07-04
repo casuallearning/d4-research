@@ -182,3 +182,179 @@ the theoretical ceiling, clamped at the enforced 20.
 - [ ] Seal cap-raise tooltip (any class): seal GTAB is UNDERIVED since the +8 anchor moved to the Tidal aspect (2026-06-12); one max-OP/Resolve seal read sets the constant
 - [ ] Fortify uptime on the build: Tidal's raise is Fortify-conditioned [maxroll-desc]; the model assumes 100%
 - [ ] Engine sustain: buff-bar stack count under sustained spend (validates the refresh-window assumption)
+
+## Scoped surfaces (scope-resolved named-[x] ceilings — NOT build scores, NOT in the ranking above)
+
+Per-skill / skill-tag / damage-type mult surfaces the scorer resolved
+from the named-[x], escaped-x and set-tier chains the stack-family
+model is blind to (scorer PASS 2.7-2.9). Each is a SEPARATE scope-keyed
+nucleus: it carries no cap raiser, so it is never `complete`, never
+enters the ranking above, and never folds into any aggregate number.
+Its 'structural score' is `(1 + payoff count)` — a COUNT of how many
+priced mult surfaces share the scope, a ceiling inventory, NOT a
+magnitude and NOT a build score. Conditional / proc / ramp payoffs are
+priced at their uptime=1.0 CEILING with the gate tagged verbatim in
+detail + provenance (the scorer has no conditional lane — the same
+discipline as the main payoffs), never laundered as unconditional;
+set-tier payoffs carry their SetItemBonus piece gate, so a capstone is
+one payoff, never a free-standing charm.
+
+### `scope:damage_type:fire` — structural score 7
+
+Scope: `damage_type` → `fire` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (6; scoped ceilings, not build scores):
+- `Helm_Unique_Barb_101_x1` → scope 'Fire' -> damage_type fire, bucket `damage_multiplicative`, roll `(FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(),20, 40, 60))` — `[scope-resolved:damage_type]`
+- `Helm_Unique_Barb_101_x2` → scope 'Fire' -> damage_type fire, bucket `damage_multiplicative`, roll `(FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 0.45, 0.60))*100` — `[scope-resolved:damage_type]`
+- `S10_Helm_Unique_Barb_101_x1` → scope 'Fire' -> damage_type fire, bucket `damage_multiplicative`, roll `(60 * (1+ PowerTag.S10ChaosTuningPerClass."Script Formula 1"))` — `[scope-resolved:damage_type]`
+- `legendary_burningUser_001_x2` → scope 'Fire' -> damage_type fire, bucket `damage_multiplicative`, roll `(15 + (CurrentLegendaryRank()-1) * 0.5)` — `[scope-resolved:damage_type]`
+- `legendary_sorc_100` → scope 'Burning' -> damage_type fire, bucket `damage_multiplicative`, roll `(25+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+- `legendary_sorc_102` → scope 'Burning' -> damage_type fire, bucket `damage_multiplicative`, roll `(10+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+
+### `scope:skill_tag:Skill_Primary_Basic` — structural score 5
+
+Scope: `skill_tag` → `Skill_Primary_Basic` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (4; scoped ceilings, not build scores):
+- `S05_BSK_Generic_004` → scope 'Basic' -> skill_tag Skill_Primary_Basic, bucket `damage_multiplicative`, roll `(FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 70, 100))` — `[scope-resolved:skill_tag]`
+- `Talisman_SealAffix_Set_Barbarian_03_BasicSkillDamage` → scope 'Basic' -> skill_tag Skill_Primary_Basic, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-954965341)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SealAffix_Set_Generic_08_BasicSkillDamage` → scope 'Basic' -> skill_tag Skill_Primary_Basic, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-954965341)*100` — `[scope-resolved:skill_tag]`
+- `legendary_generic_120` → scope 'Basic' -> skill_tag Skill_Primary_Basic, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:skill_tag]`
+
+### `scope:skill_tag:Skill_Ancient` — structural score 4
+
+Scope: `skill_tag` → `Skill_Ancient` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (3; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Barbarian_05_AncientSkillDamage` → scope 'Ancient' -> skill_tag Skill_Ancient, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-2005545408)*100` — `[scope-resolved:skill_tag]`
+- `Talisman_SetPower_Barb05_01` → set-tier 'Ancient' -> skill_tag Skill_Ancient [2pc set gate], bucket `damage_multiplicative`, roll `50%[x]` — `[scope-resolved:skill_tag; set-tier[Talisman_SetPower_Barb05_01]; set-tier-gate:2pc[SetItemBonus-109]]`
+- `Talisman_SetPower_Barb05_03` → set-tier 'Ancient' -> skill_tag Skill_Ancient [5pc set gate], bucket `damage_multiplicative`, roll `200%[x]` — `[scope-resolved:skill_tag; set-tier[Talisman_SetPower_Barb05_03]; set-tier-gate:5pc[SetItemBonus-109]]`
+
+### `scope:specific_skill:Barbarian_Earthquake` — structural score 3
+
+Scope: `specific_skill` → `Barbarian_Earthquake` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (2; scoped ceilings, not build scores):
+- `S05_BSK_Barbarian_003` → escaped-x -> specific_skill Barbarian_Earthquake [ramp ceiling 100%[x], sustained], bucket `damage_multiplicative`, roll `100%[x]` — `[scope-resolved:specific_skill; escaped-x[aspect]; value static_index:0; ramp-ceiling(sustained-uptime=1.0)]`
+- `legendary_barb_117` → scope 'Earthquakes' -> specific_skill Barbarian_Earthquake, bucket `damage_multiplicative`, roll `(40+CurrentLegendaryRank()-1)` — `[scope-resolved:specific_skill]`
+
+### `scope:skill_tag:Skill_Primary_Core` — structural score 3
+
+Scope: `skill_tag` → `Skill_Primary_Core` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (2; scoped ceilings, not build scores):
+- `Amulet_Unique_Barb_104_x2` → scope 'Core' -> skill_tag Skill_Primary_Core, bucket `damage_multiplicative`, roll `(FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 0.30, 0.40))*100` — `[scope-resolved:skill_tag]`
+- `Talisman_Charm_Affix_Amulet_Unique_Barb_104_x2` → scope 'Core' -> skill_tag Skill_Primary_Core, bucket `damage_multiplicative`, roll `(FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 0.30, 0.40))*100` — `[scope-resolved:skill_tag]`
+
+### `scope:damage_type:shadow` — structural score 3
+
+Scope: `damage_type` → `shadow` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (2; scoped ceilings, not build scores):
+- `legendary_necro_106` → scope 'Shadow' -> damage_type shadow, bucket `damage_multiplicative`, roll `(45+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+- `x1_legendary_necro_128` → scope 'Shadow and Cold' -> damage_type shadow, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+
+### `scope:specific_skill:Barbarian_DustDevils` — structural score 2
+
+Scope: `specific_skill` → `Barbarian_DustDevils` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_barb_006_x2` → scope 'or Dust Devils' -> specific_skill Barbarian_DustDevils, bucket `damage_multiplicative`, roll `(39+CurrentLegendaryRank()*1)` — `[scope-resolved:specific_skill]`
+
+### `scope:specific_skill:Barbarian_GroundStomp` — structural score 2
+
+Scope: `specific_skill` → `Barbarian_GroundStomp` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Boots_Unique_Barb_100_x2` → scope 'Ground Stomp's' -> specific_skill Barbarian_GroundStomp, bucket `damage_multiplicative`, roll `(FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 0.2, 0.25))*100` — `[scope-resolved:specific_skill]`
+
+### `scope:specific_skill:Barbarian_HammeroftheAncients` — structural score 2
+
+Scope: `specific_skill` → `Barbarian_HammeroftheAncients` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Chest_Unique_Barb_102_x2` → scope 'Hammer of the Ancients' -> specific_skill Barbarian_HammeroftheAncients [per-stack × cap 3 ceiling], bucket `damage_multiplicative`, roll `((FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 0.225, 0.30))*100) * 3` — `[scope-resolved:specific_skill; stack-pair-ceiling(per-stack=Affix_Value_1*100, cap=3)[data:Chest_Unique_Barb_102_x2 buff tMaxStackCount = Affix.Chest_Unique_Barb_102_x2."Static Value 0" (3); per-stack = attr 1173]]`
+
+### `scope:specific_skill:Barbarian_IronMaelstrom` — structural score 2
+
+Scope: `specific_skill` → `Barbarian_IronMaelstrom` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Amulet_Unique_Barb_101_x2` → scope 'Iron Maelstrom' -> specific_skill Barbarian_IronMaelstrom, bucket `damage_multiplicative`, roll `(FloatRandomRangeWithIntervalUniqueAffixPityBonus(10, 0.25, 0.3))*100` — `[scope-resolved:specific_skill]`
+
+### `scope:specific_skill:Barbarian_Kick` — structural score 2
+
+Scope: `specific_skill` → `Barbarian_Kick` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_barb_040` → scope 'or Kick' -> specific_skill Barbarian_Kick, bucket `damage_multiplicative`, roll `(3.6+CurrentLegendaryRank()*0.4)` — `[scope-resolved:specific_skill]`
+
+### `scope:specific_skill:Barbarian_Rupture` — structural score 2
+
+Scope: `specific_skill` → `Barbarian_Rupture` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Barbarian_04_RuptureDamage` → scope 'Rupture' -> specific_skill Barbarian_Rupture, bucket `damage_multiplicative`, roll `Multiplicative_Power_Damage_Percent_Bonus(215027)*100` — `[scope-resolved:specific_skill]`
+
+### `scope:specific_skill:Barbarian_Upheaval` — structural score 2
+
+Scope: `specific_skill` → `Barbarian_Upheaval` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `2HMace_Unique_Barb_001` → scope 'Upheaval' -> specific_skill Barbarian_Upheaval, bucket `damage_multiplicative`, roll `(FloatRangeWithIntervalUniqueAffixPityBonus(SharedRandomFloat(),15, 0.75, 1.5))*100` — `[scope-resolved:specific_skill]`
+
+### `scope:skill_tag:Skill_Fire` — structural score 2
+
+Scope: `skill_tag` → `Skill_Fire` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_fireUser_001_x2` → scope 'Fire Skill Casts' -> skill_tag Skill_Fire, bucket `damage_multiplicative`, roll `(45 + ((CurrentLegendaryRank()-1) * 2/3))` — `[scope-resolved:skill_tag]`
+
+### `scope:skill_tag:Skill_Primary_Brawling` — structural score 2
+
+Scope: `skill_tag` → `Skill_Primary_Brawling` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_barb_020` → scope 'Brawling' -> skill_tag Skill_Primary_Brawling, bucket `damage_multiplicative`, roll `(39+CurrentLegendaryRank()*1)` — `[scope-resolved:skill_tag]`
+
+### `scope:skill_tag:Skill_Primary_Ultimate` — structural score 2
+
+Scope: `skill_tag` → `Skill_Primary_Ultimate` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_generic_126` → scope 'Ultimate' -> skill_tag Skill_Primary_Ultimate [per-stack × cap 10 ceiling], bucket `damage_multiplicative`, roll `((6+(CurrentLegendaryRank()-1)*0.2)) * 10` — `[scope-resolved:skill_tag; stack-pair-ceiling(per-stack=Affix_Value_1, cap=10)[data:legendary_generic_126 buff tMaxStackCount = Affix.legendary_generic_126."Static Value 0" (10); per-stack = attr 1173]]`
+
+### `scope:skill_tag:Skill_Primary_Weapon_Mastery` — structural score 2
+
+Scope: `skill_tag` → `Skill_Primary_Weapon_Mastery` (provenance `[scope-resolved:skill_tag]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Barbarian_03_WeaponMasteryDamage` → scope 'Weapon Mastery' -> skill_tag Skill_Primary_Weapon_Mastery, bucket `damage_multiplicative`, roll `Multiplicative_Damage_Percent_Bonus_Per_Skill_Tag(-2052962417)*100` — `[scope-resolved:skill_tag]`
+
+### `scope:specific_skill:X1_Barbarian_WeaponThrow` — structural score 2
+
+Scope: `specific_skill` → `X1_Barbarian_WeaponThrow` (provenance `[scope-resolved:specific_skill]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `legendary_barb_117_x1` → scope 'Mighty Throw' -> specific_skill X1_Barbarian_WeaponThrow, bucket `damage_multiplicative`, roll `(.25+(CurrentLegendaryRank()-1)*.01)*100` — `[scope-resolved:specific_skill]`
+
+### `scope:damage_type:bleed` — structural score 2
+
+Scope: `damage_type` → `bleed` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Talisman_SealAffix_Set_Barbarian_04_BleedDamage` → scope 'Bleeding' -> damage_type bleed, bucket `damage_multiplicative`, roll `Multiplicative_DOT_DPS_Bonus_Percent_Per_Damage_Type(0)*100` — `[scope-resolved:damage_type]`
+
+### `scope:damage_type:cold` — structural score 2
+
+Scope: `damage_type` → `cold` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `x1_legendary_necro_128` → scope 'Shadow and Cold' -> damage_type cold, bucket `damage_multiplicative`, roll `(40+(CurrentLegendaryRank()-1)*1)` — `[scope-resolved:damage_type]`
+
+### `scope:damage_type:poison` — structural score 2
+
+Scope: `damage_type` → `poison` (provenance `[scope-resolved:damage_type]`)
+
+Priced payoffs (1; scoped ceilings, not build scores):
+- `Legendary_Druid_119_x2` → scope 'Poisoning' -> damage_type poison, bucket `damage_multiplicative`, roll `(0.2+(CurrentLegendaryRank()-1)*0.01)*100` — `[scope-resolved:damage_type]`

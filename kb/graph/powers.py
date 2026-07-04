@@ -116,6 +116,13 @@ def parse_power_file(path: Path) -> PowerNode:
             for p in raw.get("arLinkedPassivePowers") or []
             if (name := (p or {}).get("name")) is not None
         ),
+        # clear-time axis raw fields (loop 2 #16 slice 2). tCooldownTime unblocks
+        # burst(window, cooldown); ePowerTargetingType + tAttackRadius are the
+        # declared-shape evidence power_shape.py reads. Kept RAW (unevaluated) —
+        # this pass is extraction-only; a Mod-flag/SF cooldown resolves later.
+        cooldown_formula=_formula(raw.get("tCooldownTime")),
+        targeting_type=raw.get("ePowerTargetingType"),
+        attack_radius_formula=_formula(raw.get("tAttackRadius")),
         issues=issues,
     )
 

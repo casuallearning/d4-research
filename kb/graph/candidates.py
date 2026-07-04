@@ -36,6 +36,26 @@ def _fmt_roll(roll: str | None) -> str:
     return f", roll `{roll}`{suffix}"
 
 
+def _scoped_roll(comp, graph) -> str | None:
+    """The scoped-surface 'formula ceiling' the doc promises: the payoff roll with
+    the desc bracket's self-affix `Affix_Value_N` refs substituted for the affix's
+    attribute formulas (loop3 #23). RENDER-ONLY — the scorer's Component.roll keeps
+    the raw `Affix_Value_N` symbol so nucleus_magnitude/decompose evaluate it as
+    (correctly) unevaluable and a lone scoped mult never inflates a scope nucleus
+    into a build's selected nucleus. Falls back to the raw roll when the affix or a
+    referenced attribute is absent, or on a dual-source `#` cross-ref (never a
+    guess). Rolls with no Affix_Value ref (escaped-x `N%[x]`, seal runtime-stat
+    formulas) pass through unchanged."""
+    from .descshapes import resolve_affix_value_refs
+
+    if graph is None or not comp.roll:
+        return comp.roll
+    affix = graph.affixes_by_name.get(comp.affix_name)
+    if affix is None:
+        return comp.roll
+    return resolve_affix_value_refs(comp.roll, affix) or comp.roll
+
+
 def _component_lines(cand: NucleusCandidate) -> list[str]:
     lines = []
     for kind, title in (
@@ -85,6 +105,76 @@ def _component_lines(cand: NucleusCandidate) -> list[str]:
     for c in sorted(engines, key=lambda x: x.affix_name):
         lines.append(f"- `{c.affix_name}` grants `{c.detail}` — `[{c.provenance}]`")
     lines.append("")
+    return lines
+
+
+def _is_scope_nucleus(cand: NucleusCandidate) -> bool:
+    """Scope-resolved surfaces (scorer PASS 2.7-2.9) carry a
+    'scope-resolved:<category>' family provenance and never a cap raiser, so
+    they are never `complete`. Stack families ('keyword-tag' /
+    'maxstacks-owner+name-vote') never match this prefix."""
+    return cand.family.provenance.startswith("scope-resolved:")
+
+
+def scoped_surface_lines(ranked: list[NucleusCandidate], graph=None) -> list[str]:
+    """Render the scope-resolved surfaces as a CEILING INVENTORY, never a build
+    score. These are the per-skill / skill-tag / damage-type named-[x],
+    escaped-x and set-tier mult surfaces the stack-family model is blind to
+    (scorer PASS 2.7-2.9): each is a SEPARATE scope-keyed nucleus with no cap
+    raiser, so it is not `complete`, never enters the ranking, and never folds
+    into any aggregate. The section exists so surfaces the scorer already knows
+    about (e.g. Barbarian_Earthquake's scoped mults) stop being invisible.
+
+    HONESTY DISCIPLINE (mirrors the scorer provenance verbatim): the 'structural
+    score' here is `(1 + payoff count)` — a COUNT of how many priced mult
+    surfaces share the scope, NOT a magnitude and NOT a build score; conditional
+    / proc / ramp payoffs are priced at their uptime=1.0 CEILING with the gate
+    tagged in detail + provenance, never laundered as unconditional. Rendering
+    only — zero scoring change."""
+    scope_cands = [c for c in ranked if _is_scope_nucleus(c)]
+
+    lines = [
+        "## Scoped surfaces (scope-resolved named-[x] ceilings — NOT build "
+        "scores, NOT in the ranking above)",
+        "",
+        "Per-skill / skill-tag / damage-type mult surfaces the scorer resolved",
+        "from the named-[x], escaped-x and set-tier chains the stack-family",
+        "model is blind to (scorer PASS 2.7-2.9). Each is a SEPARATE scope-keyed",
+        "nucleus: it carries no cap raiser, so it is never `complete`, never",
+        "enters the ranking above, and never folds into any aggregate number.",
+        "Its 'structural score' is `(1 + payoff count)` — a COUNT of how many",
+        "priced mult surfaces share the scope, a ceiling inventory, NOT a",
+        "magnitude and NOT a build score. Conditional / proc / ramp payoffs are",
+        "priced at their uptime=1.0 CEILING with the gate tagged verbatim in",
+        "detail + provenance (the scorer has no conditional lane — the same",
+        "discipline as the main payoffs), never laundered as unconditional;",
+        "set-tier payoffs carry their SetItemBonus piece gate, so a capstone is",
+        "one payoff, never a free-standing charm.",
+        "",
+    ]
+    if not scope_cands:
+        lines += ["No scope-resolved surfaces on this class.", ""]
+        return lines
+
+    for cand in scope_cands:
+        category = cand.family.provenance.removeprefix("scope-resolved:")
+        scope_key = f"scope:{category}:{cand.family.token}"
+        payoffs = sorted(cand.of_kind("damage_payoff"), key=lambda x: x.affix_name)
+        lines += [
+            f"### `{scope_key}` — structural score {cand.score:g}",
+            "",
+            f"Scope: `{category}` → `{cand.family.token}` "
+            f"(provenance `[{cand.family.provenance}]`)",
+            "",
+            f"Priced payoffs ({len(payoffs)}; scoped ceilings, not build scores):",
+        ]
+        for c in payoffs:
+            bucket = f", bucket `{c.bucket}`" if c.bucket else ""
+            lines.append(
+                f"- `{c.affix_name}` → {c.detail}{bucket}{_fmt_roll(_scoped_roll(c, graph))}"
+                f" — `[{c.provenance}]`"
+            )
+        lines.append("")
     return lines
 
 
@@ -155,6 +245,8 @@ def render_candidates(class_name: str) -> str:
                 f"count) with `{caps[0].affix_name}` equipped"
             )
     out.append("")
+
+    out += scoped_surface_lines(ranked, graph)
 
     text = "\n".join(out)
     _enforce_claims_discipline(text)

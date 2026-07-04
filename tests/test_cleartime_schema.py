@@ -42,12 +42,25 @@ def test_uptime_profile_full_shape():
         provenance=("profile=sustained [data:bInfinite]", "aoe=screen [assumed:keyword]"),
         inputs_used={"spend_rate": 100.0},
     )
-    assert tag.profile.kind == "sustained"
+    # every field carries the value it was constructed with (the old
+    # `all(f is not None for f in dataclasses.fields(tag))` was a no-op: fields()
+    # yields Field descriptors, which are always truthy — it asserted nothing).
+    assert tag.profile == Profile(kind="sustained")
     assert tag.aoe_shape == "screen"
+    assert tag.movement_resilience == 1.0
+    assert tag.engine_requirement == "named"
     assert tag.engine_affix == "Pants_Unique_Druid_001"
-    assert tag.inputs_used["spend_rate"] == 100.0
+    assert tag.provenance == (
+        "profile=sustained [data:bInfinite]",
+        "aoe=screen [assumed:keyword]",
+    )
+    assert tag.inputs_used == {"spend_rate": 100.0}
+    # the record exposes exactly the seven documented fields, no more
+    assert {f.name for f in dataclasses.fields(tag)} == {
+        "profile", "aoe_shape", "movement_resilience", "engine_requirement",
+        "engine_affix", "provenance", "inputs_used",
+    }
     # frozen — the tag is an immutable record, like the extractor dataclasses
-    assert all(f is not None for f in dataclasses.fields(tag))
     with pytest.raises(dataclasses.FrozenInstanceError):
         tag.aoe_shape = "single"  # type: ignore[misc]
 
@@ -85,3 +98,66 @@ def test_uptime_profile_invariants(kwargs, match):
     base.update(kwargs)
     with pytest.raises(ValueError, match=match):
         UptimeProfile(**base)  # type: ignore[arg-type]
+
+
+def test_engine_affix_without_named_is_a_contradiction():
+    """An engine_affix names a SPECIFIC engine, so it is meaningless unless the
+    requirement is 'named'. Both non-named requirements carrying an affix must
+    raise (the inverse of the 'named requires affix' rule)."""
+    for req in ("none", "generic_spend"):
+        with pytest.raises(ValueError, match="only meaningful for 'named'"):
+            UptimeProfile(
+                profile=Profile(kind="sustained"),
+                aoe_shape="single",
+                movement_resilience=1.0,
+                engine_requirement=req,  # type: ignore[arg-type]
+                engine_affix="Amulet_Unique_Generic_101",
+            )
+
+
+# --- Profile kind × param invariant matrix (each kind carries EXACTLY its
+# params). Valid constructions first, then every malformed one. -------------
+
+_VALID_PROFILES = [
+    dict(kind="sustained"),
+    dict(kind="ramp", t_ramp=3.9),
+    dict(kind="ramp", t_ramp=0.0),  # a zero-length ramp is degenerate-but-valid
+    dict(kind="burst", window=4.0, cooldown=20.0),
+    dict(kind="burst", window=4.0, cooldown=0.0),  # off-cooldown burst
+    dict(kind="conditional", trigger="Healthy", uptime=0.9),
+    dict(kind="conditional", trigger="Injured", uptime=0.0),
+]
+
+
+@pytest.mark.parametrize("kwargs", _VALID_PROFILES)
+def test_profile_valid_matrix(kwargs):
+    assert Profile(**kwargs).kind == kwargs["kind"]
+
+
+@pytest.mark.parametrize(
+    "kwargs, match",
+    [
+        # ramp: t_ramp required, no foreign params, range-checked
+        (dict(kind="ramp"), "requires t_ramp"),
+        (dict(kind="ramp", t_ramp=-1.0), "must be >= 0"),
+        (dict(kind="ramp", t_ramp=3.0, window=4.0), "must not set window"),
+        # burst: window + cooldown required, no foreign params, range-checked
+        (dict(kind="burst", cooldown=20.0), "requires window"),
+        (dict(kind="burst", window=4.0), "requires cooldown"),
+        (dict(kind="burst", window=0.0, cooldown=20.0), "window .* must be > 0"),
+        (dict(kind="burst", window=4.0, cooldown=-1.0), "cooldown .* must be >= 0"),
+        (dict(kind="burst", window=4.0, cooldown=20.0, t_ramp=1.0), "must not set t_ramp"),
+        # conditional: trigger + uptime required, no foreign params, range-checked
+        (dict(kind="conditional", uptime=0.5), "requires trigger"),
+        (dict(kind="conditional", trigger="Healthy"), "requires uptime"),
+        (dict(kind="conditional", trigger="", uptime=0.5), "non-empty string"),
+        (dict(kind="conditional", trigger="Healthy", uptime=1.5), "out of \\[0,1\\]"),
+        (dict(kind="conditional", trigger="Healthy", uptime=0.5, window=4.0), "must not set window"),
+        # sustained: every param must stay None
+        (dict(kind="sustained", t_ramp=1.0), "must not set t_ramp"),
+        (dict(kind="sustained", uptime=0.5), "must not set uptime"),
+    ],
+)
+def test_profile_invalid_matrix(kwargs, match):
+    with pytest.raises(ValueError, match=match):
+        Profile(**kwargs)  # type: ignore[arg-type]
