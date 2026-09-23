@@ -1,6 +1,10 @@
 # Fire Whirlwind Barbarian — proposed build (2026-09-23)
 
-**Status:** proposal. Sim-priced relative deltas plus one hand-priced layer. Not playtested. **`d4_validate_build` has NOT been run on this spec**: `vendor/d4data` wasn't available in the authoring session. Overheating's pants legality was checked by hand only (catalog `itemLabels` + wowhead). Run the validator before equipping.
+**Status:** proposal. Sim-priced relative deltas plus one hand-priced layer. Not playtested. **Validation is inconclusive.**
+- `d4_validate_build` was run against a d4data checkout at commit dated 2026-09-16. It returned the **same 17 errors** for `phil_ww_barb` and for this spec, so the Overheating swap added none.
+- The error set itself isn't credible for this snapshot. It reports Barb-only Gohr's Devastating Grips as "allowed: Necromancer" and Strength affixes as Necro/Spiritborn-only, which points to a class-index shift in the newer d4data (see ledger `class-index-order`).
+- The validator also crashes on `{affix_id, values}` affix dicts; it had to be fed bare IDs.
+- Overheating's pants legality was checked by hand (catalog `itemLabels` + wowhead).
 **Spec:** `kb/builds/specs/fire_ww_barb_proposed.json` (load with `d4_load_build_spec("fire_ww_barb_proposed")`)
 **Catalog:** Maxroll `data.min.json` 3.1.3.73224, synced 2026-09-23. Live season is S15 [web: maxroll WW guide, updated 2026-09-22].
 
