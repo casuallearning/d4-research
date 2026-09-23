@@ -1,0 +1,1061 @@
+{
+  "class": "Barbarian",
+  "items": [
+    {
+      "slot": "Helm",
+      "item_id": "Helm_Unique_Generic_004",
+      "affixes": [
+        {
+          "affix_id": "Helm_Unique_Generic_004",
+          "values": [
+            80
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_CritChance_HeirOfPerdition",
+          "values": [
+            0.12
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Luck_HeirOfPerdition",
+          "values": [
+            0.2
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Movement_Speed_HeirOfPerdition",
+          "values": [
+            0.2
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_SkillRankBonus_Generic_Category_Core_HeirOfPerdition",
+          "values": [
+            3
+          ],
+          "greater": true,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_LifeMax_Tier3",
+          "values": [
+            1500
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [
+        null,
+        null
+      ],
+      "aspect_id": null,
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Chest",
+      "item_id": "Chest_Unique_Generic_127",
+      "affixes": [
+        {
+          "affix_id": "Chest_Unique_Generic_127",
+          "values": [
+            3
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_DamageReduction_TyraelsMight",
+          "values": [
+            0.2
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Movement_Speed_TyraelsMight",
+          "values": [
+            0.165
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Resistance_All_TyraelsMight",
+          "values": [
+            400
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_ResistanceMax_All_TyraelsMight",
+          "values": [
+            0.25
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [],
+      "gems": [
+        null,
+        null
+      ],
+      "aspect_id": null,
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Weapon_Alt_Main",
+      "item_id": "2HMace_Legendary_Generic_006",
+      "affixes": [
+        {
+          "affix_id": "X2_CoreStat_Strength_Greater",
+          "values": [
+            360
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_Life_Greater",
+          "values": [
+            4400
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_CritDamage",
+          "values": [
+            0.5
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_Slow_Weapon_Damage_2HMace",
+          "values": [
+            383
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.2
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [
+        null,
+        null
+      ],
+      "aspect_id": "legendary_necro_109",
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Weapon_Alt_Off",
+      "item_id": "2HSword_Unique_Generic_001",
+      "affixes": [
+        {
+          "affix_id": "2HSword_Unique_Generic_001",
+          "values": [
+            150
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_CoreStats_All_Grandfather",
+          "values": [
+            220
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Damage_All_Grandfather",
+          "values": [
+            3
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_FlatLife_Grandfather",
+          "values": [
+            6564.691629
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Resource_Max_AllClasses_Grandfather",
+          "values": [
+            20
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.2
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [
+        null,
+        null
+      ],
+      "aspect_id": null,
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Weapon_Main",
+      "item_id": "1HSword_Unique_Generic_002",
+      "affixes": [
+        {
+          "affix_id": "1HSword_Unique_Generic_002",
+          "values": [
+            10
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_CoreStats_All_Doombringer",
+          "values": [
+            200
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_FlatLife_Greater",
+          "values": [
+            3250
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_UBERUNIQUE_Damage_All",
+          "values": [
+            0.375
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_UBERUNIQUE_SkillRankBonus_AllSkills",
+          "values": [
+            7
+          ],
+          "greater": true,
+          "upgrade": 1
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.15000000000000002
+          ],
+          "greater": true,
+          "upgrade": 0
+        }
+      ],
+      "gems": [
+        "Gem_Ruby_06"
+      ],
+      "aspect_id": null,
+      "item_power": 900,
+      "masterwork_rank": 25
+    },
+    {
+      "slot": "Weapon_Off",
+      "item_id": "1HSword_Legendary_Generic_001",
+      "affixes": [
+        {
+          "affix_id": "S04_CritDamage",
+          "values": [
+            0.25
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_CoreStat_Strength_Greater",
+          "values": [
+            180
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_Life_Greater",
+          "values": [
+            2200
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_Fast_Weapon_Damage_1HSword",
+          "values": [
+            157
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.1
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [
+        null
+      ],
+      "aspect_id": "legendary_fireUser_001_x2",
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Gloves",
+      "item_id": "Gloves_Unique_Barb_001",
+      "affixes": [
+        {
+          "affix_id": "Gloves_Unique_Barb_001_x2",
+          "values": [
+            0.9
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_CritChance",
+          "values": [
+            0.085
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_SkillRankBonus_Barb_Core_Whirlwind",
+          "values": [
+            3
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_CoreStat_Strength_Greater",
+          "values": [
+            180
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_CritDamage_Greater",
+          "values": [
+            0.5
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.125
+          ],
+          "greater": true,
+          "upgrade": null
+        }
+      ],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Pants",
+      "item_id": "Pants_Legendary_Generic_053",
+      "affixes": [
+        {
+          "affix_id": "S04_CoreStat_Strength",
+          "values": [
+            121
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_Life",
+          "values": [
+            1450
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_Resource_Per_Second_Fury",
+          "values": [
+            4
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "X2_Armor_Greater",
+          "values": [
+            2450
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [],
+      "gems": [
+        null,
+        null
+      ],
+      "aspect_id": "legendary_burningUser_001_x2",
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Boots",
+      "item_id": "Boots_Legendary_Generic_053",
+      "affixes": [
+        {
+          "affix_id": "S04_CoreStat_Strength",
+          "values": [
+            121
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_Life",
+          "values": [
+            1450
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_Movement_Speed",
+          "values": [
+            0.24
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_Resource_Per_Second_Fury",
+          "values": [
+            4
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_MovementSpeed_Generic_Tier3",
+          "values": [
+            0.25
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [],
+      "aspect_id": "legendary_generic_123_x2",
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Ring1",
+      "item_id": "Ring_Legendary_Generic_027",
+      "affixes": [
+        {
+          "affix_id": "S04_CoreStat_Strength",
+          "values": [
+            121
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_CritChanceJewelry",
+          "values": [
+            0.05
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_CritDamage",
+          "values": [
+            0.25
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "S04_ResourceGain",
+          "values": [
+            0.15
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.1
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [
+        "Gem_Ruby_06"
+      ],
+      "aspect_id": "legendary_generic_135_x2",
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Ring2",
+      "item_id": "Ring_Unique_Generic_101",
+      "affixes": [
+        {
+          "affix_id": "Ring_Unique_Generic_101",
+          "values": [
+            10
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_AttackSpeed_RingofStarlessSkies",
+          "values": [
+            0.15
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_CritChance_RingofStarlessSkies",
+          "values": [
+            0.12
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Luck_RingofStarlessSkies",
+          "values": [
+            0.125
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_SkillRankBonus_Generic_Category_Core_RingofStarlessSkies",
+          "values": [
+            2
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.1
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [
+        "Gem_Diamond_06"
+      ],
+      "aspect_id": null,
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Amulet",
+      "item_id": "Amulet_Unique_Generic_100",
+      "affixes": [
+        {
+          "affix_id": "Amulet_Unique_Generic_100",
+          "values": [],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_PrimaryStat_Percent_MeltedHeartofSelig",
+          "values": [
+            0.12
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Luck_MeltedHeartofSelig",
+          "values": [
+            0.15
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_Movement_Speed_MeltedHeartofSelig",
+          "values": [
+            0.25
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "UBERUNIQUE_ResourceGain_MeltedHeartofSelig",
+          "values": [
+            0.2
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [
+        {
+          "affix_id": "Tempered_Generic_Overpower_DamagePerStack_Tier3",
+          "values": [
+            0.1
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "gems": [
+        "Gem_Diamond_06"
+      ],
+      "aspect_id": "S05_BSK_Barbarian_001_x2",
+      "item_power": 900,
+      "masterwork_rank": 12
+    },
+    {
+      "slot": "Talisman_Seal",
+      "item_id": "Talisman_Seal_MythicUnique_01",
+      "affixes": [
+        {
+          "affix_id": "Talisman_SealAffix_Ancestral_01",
+          "values": [
+            1,
+            -1
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "Talisman_SealAffix_AdditionalCharmSlot",
+          "values": [
+            1
+          ],
+          "greater": false,
+          "upgrade": null
+        },
+        {
+          "affix_id": "Talisman_SealAffix_Normal_CritChance",
+          "values": [
+            0.1
+          ],
+          "greater": false,
+          "upgrade": null
+        }
+      ],
+      "tempers": [],
+      "gems": [],
+      "aspect_id": null,
+      "item_power": 900,
+      "masterwork_rank": 12
+    }
+  ],
+  "skills": [
+    "Barbarian_RallyingCry",
+    "Barbarian_Whirlwind",
+    "Barbarian_ChallengingShout",
+    "Barbarian_WarCry",
+    "Barbarian_WrathoftheBerserker",
+    "Barbarian_IronSkin"
+  ],
+  "paragon_boards": [],
+  "glyphs": {},
+  "talisman_charms": [
+    "Talisman_Charm_Set_Barb_01_05",
+    "Talisman_Charm_Set_Barb_01_01",
+    "Talisman_Charm_Set_Barb_01_03",
+    "Talisman_Charm_Set_Barb_01_02",
+    "Talisman_Charm_Set_Barb_01_04",
+    "Talisman_Charm_Unique_1HSword_Unique_Barb_101"
+  ],
+  "talisman_seal": [],
+  "technique": "Barbarian_WeaponExpertise_2HMace",
+  "profile_skill_tree_data": {
+    "396": 15,
+    "397": 1,
+    "407": 1,
+    "422": 1,
+    "471": 15,
+    "474": 1,
+    "482": 15,
+    "484": 15,
+    "485": 4,
+    "660": 1,
+    "662": 1,
+    "664": 0,
+    "700": 1,
+    "703": 1,
+    "705": 1,
+    "735": 1,
+    "736": 1,
+    "739": 1,
+    "741": 1,
+    "742": 1,
+    "745": 1,
+    "747": 1,
+    "793": 1,
+    "796": 1,
+    "799": 1
+  },
+  "profile_paragon_data": [
+    {
+      "id": "Paragon_Barb_00",
+      "nodes": {
+        "10": 1,
+        "31": 1,
+        "32": 1,
+        "53": 1,
+        "74": 1,
+        "95": 1,
+        "116": 1,
+        "136": 1,
+        "137": 1,
+        "157": 1,
+        "178": 1,
+        "179": 1,
+        "180": 1,
+        "201": 1,
+        "222": 1,
+        "242": 1,
+        "243": 1,
+        "244": 1,
+        "264": 1,
+        "283": 1,
+        "284": 1,
+        "285": 1
+      },
+      "rotation": 0,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "glyph": "Rare_024_Strength_Main",
+      "glyphLevel": 150
+    },
+    {
+      "id": "Paragon_Barb_06",
+      "nodes": {
+        "10": 1,
+        "31": 1,
+        "32": 1,
+        "53": 1,
+        "54": 1,
+        "55": 1,
+        "56": 1,
+        "57": 1,
+        "78": 1,
+        "99": 1,
+        "118": 1,
+        "119": 1,
+        "120": 1,
+        "121": 1,
+        "122": 1,
+        "136": 1,
+        "137": 1,
+        "138": 1,
+        "139": 1,
+        "143": 1,
+        "151": 1,
+        "152": 1,
+        "162": 1,
+        "163": 1,
+        "164": 1,
+        "171": 1,
+        "172": 1,
+        "173": 1,
+        "174": 1,
+        "175": 1,
+        "180": 1,
+        "181": 1,
+        "182": 1,
+        "183": 1,
+        "184": 1,
+        "185": 1,
+        "186": 1,
+        "192": 1,
+        "196": 1,
+        "197": 1,
+        "198": 1,
+        "199": 1,
+        "201": 1,
+        "207": 1,
+        "208": 1,
+        "210": 1,
+        "211": 1,
+        "212": 1,
+        "213": 1,
+        "218": 1,
+        "222": 1,
+        "229": 1,
+        "230": 1,
+        "237": 1,
+        "238": 1,
+        "239": 1,
+        "241": 1,
+        "243": 1,
+        "244": 1,
+        "245": 1,
+        "258": 1,
+        "259": 1,
+        "261": 1,
+        "262": 1,
+        "263": 1,
+        "265": 1,
+        "266": 1,
+        "280": 1,
+        "282": 1,
+        "284": 1,
+        "285": 1,
+        "286": 1,
+        "287": 1,
+        "301": 1,
+        "302": 1,
+        "303": 1,
+        "305": 1,
+        "324": 1,
+        "325": 1,
+        "345": 1,
+        "366": 1,
+        "367": 1,
+        "388": 1,
+        "409": 1,
+        "430": 1
+      },
+      "rotation": 0,
+      "position": {
+        "x": 0,
+        "y": -1
+      },
+      "glyph": "Rare_035_Willpower_Side",
+      "glyphLevel": 150
+    },
+    {
+      "id": "Paragon_Barb_05",
+      "nodes": {
+        "80": 1,
+        "100": 1,
+        "101": 1,
+        "121": 1,
+        "142": 1,
+        "143": 1,
+        "144": 1,
+        "165": 1,
+        "166": 1,
+        "187": 1,
+        "208": 1,
+        "229": 1,
+        "230": 1,
+        "235": 1,
+        "245": 1,
+        "246": 1,
+        "247": 1,
+        "248": 1,
+        "249": 1,
+        "250": 1,
+        "256": 1,
+        "257": 1,
+        "258": 1,
+        "266": 1,
+        "277": 1,
+        "278": 1,
+        "284": 1,
+        "285": 1,
+        "286": 1,
+        "287": 1,
+        "296": 1,
+        "297": 1,
+        "298": 1,
+        "301": 1,
+        "305": 1,
+        "315": 1,
+        "316": 1,
+        "317": 1,
+        "319": 1,
+        "320": 1,
+        "322": 1,
+        "326": 1,
+        "341": 1,
+        "342": 1,
+        "343": 1,
+        "344": 1,
+        "345": 1,
+        "346": 1,
+        "347": 1,
+        "364": 1,
+        "365": 1,
+        "382": 1,
+        "383": 1,
+        "384": 1,
+        "385": 1,
+        "403": 1,
+        "404": 1,
+        "405": 1
+      },
+      "rotation": 0,
+      "position": {
+        "x": -1,
+        "y": -1
+      },
+      "glyph": "Rare_030_Dexterity_Side",
+      "glyphLevel": 150
+    },
+    {
+      "id": "Paragon_Barb_04",
+      "nodes": {
+        "157": 1,
+        "173": 1,
+        "174": 1,
+        "175": 1,
+        "176": 1,
+        "177": 1,
+        "178": 1,
+        "179": 1,
+        "180": 1,
+        "181": 1,
+        "182": 1,
+        "183": 1,
+        "194": 1,
+        "196": 1,
+        "202": 1,
+        "210": 1,
+        "211": 1,
+        "212": 1,
+        "213": 1,
+        "214": 1,
+        "215": 1,
+        "234": 1,
+        "255": 1,
+        "256": 1,
+        "257": 1,
+        "258": 1,
+        "259": 1,
+        "276": 1,
+        "280": 1,
+        "297": 1,
+        "301": 1,
+        "302": 1,
+        "303": 1,
+        "304": 1,
+        "325": 1
+      },
+      "rotation": 0,
+      "position": {
+        "x": 1,
+        "y": -1
+      },
+      "glyph": "Rare_021_Strength_Main",
+      "glyphLevel": 150
+    },
+    {
+      "id": "Paragon_Barb_03",
+      "nodes": {
+        "177": 1,
+        "178": 1,
+        "179": 1,
+        "180": 1,
+        "201": 1,
+        "216": 1,
+        "217": 1,
+        "222": 1,
+        "238": 1,
+        "243": 1,
+        "259": 1,
+        "262": 1,
+        "263": 1,
+        "264": 1,
+        "280": 1,
+        "283": 1,
+        "301": 1,
+        "302": 1,
+        "303": 1,
+        "304": 1,
+        "325": 1,
+        "346": 1,
+        "367": 1,
+        "388": 1,
+        "409": 1,
+        "430": 1
+      },
+      "rotation": 0,
+      "position": {
+        "x": 0,
+        "y": -2
+      },
+      "glyph": "Rare_025_Strength_Main",
+      "glyphLevel": 150
+    }
+  ]
+}

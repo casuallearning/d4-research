@@ -2160,5 +2160,37 @@
     ],
     "status": "standing",
     "audit_priority": "high"
+  },
+  {
+    "id": "bursting-ww-converts-to-fire-2026-09-23",
+    "claim": "The Whirlwind 'Bursting' upgrade (skillTreeRewards Barb_Mod_Whirlwind_UpgradeB, skill-tree node 397, mod 2686060810) converts Whirlwind's damage to Fire ('Whirlwind now deals Fire damage'; mod tag Damage_Override_Fire). The phil_ww_barb spec takes node 397 at rank 1, so it is a Fire-converted WW build.",
+    "provenance": "[data]",
+    "established_by": "Maxroll catalog 3.1.3.73224: skills.Barbarian_Whirlwind.mods[0] desc + tags; skillTreeRewards maps UpgradeB -> mod 2686060810; skillTrees.Barbarian node 397 -> Barb_Mod_Whirlwind_UpgradeB. Cross-checked against the fextralife 'Bursting' page text.",
+    "modalities_used": [
+      "desc-text",
+      "mod-tag-grep",
+      "skill-tree-node-map",
+      "web"
+    ],
+    "negative_claim": false,
+    "web_checkable": true,
+    "depends_on": [],
+    "status": "standing"
+  },
+  {
+    "id": "ww-skill-tags-no-skill-fire-2026-09-23",
+    "claim": "In the Maxroll catalog, Barbarian_Whirlwind's tags are [Skill_Channeled, Skill_Whirlwind, Skill_Martial], and the Bursting mod's tags are [Search_Damage, Search_Fire, Damage_Override_Fire, Search_Burn]. Neither list carries Skill_Fire, the tag Cremator's 'Fire Skill Casts' scope resolves to (scope_resolve: skill_tag Skill_Fire).",
+    "provenance": "[data]",
+    "established_by": "Direct read of skills.Barbarian_Whirlwind.tags and .mods[0].tags in Maxroll catalog 3.1.3.73224.",
+    "modalities_used": [
+      "tag-read"
+    ],
+    "negative_claim": false,
+    "web_checkable": false,
+    "depends_on": [
+      "bursting-ww-converts-to-fire-2026-09-23"
+    ],
+    "caveat": "This is a statement about the Maxroll catalog's tag lists only. It does NOT establish that Cremator's fails to apply to Bursting WW in-game: the game may resolve 'Fire Skill Casts' by damage type, and d4data power/buff files were not walked. The in-game A/B in docs/effect-graph/fire-ww-barb-2026-09-23.md decides it.",
+    "status": "standing"
   }
 ]
